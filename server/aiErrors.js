@@ -1,11 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { AiRequestError, GeminiError, ProviderNotConfiguredError } from './aiJson.js'
+import { AiRequestError, GeminiError, OllamaError, ProviderNotConfiguredError } from './aiJson.js'
 
 const NOT_CONFIGURED = 'El servicio de IA no está configurado.'
 const BUSY = 'El servicio de IA está ocupado. Intenta en un minuto.'
 
 /** Maps an AI failure to the HTTP answer the page shows. */
 export function aiErrorResponse(error, tag) {
+  if (error instanceof OllamaError) {
+    return Response.json({ error: error.message }, { status: 503 })
+  }
   if (error instanceof AiRequestError) {
     return Response.json({ error: error.message }, { status: 400 })
   }
@@ -27,6 +30,10 @@ export function aiErrorResponse(error, tag) {
   }
   if (error instanceof Anthropic.RateLimitError) {
     return Response.json({ error: BUSY }, { status: 503 })
+  }
+  if (error instanceof TypeError && error.message === 'fetch failed') {
+    console.error(`${tag}: sin conexión con el servicio de IA`, error.cause?.code ?? '')
+    return Response.json({ error: 'No hay conexión con la IA en este momento. Revisa internet e intenta de nuevo.' }, { status: 503 })
   }
   console.error(`${tag}:`, error)
   return Response.json({ error: 'La IA no pudo responder. Intenta de nuevo.' }, { status: 502 })

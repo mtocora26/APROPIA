@@ -40,21 +40,6 @@ export function revealedAnswer(exercise, context) {
   return exercise.type === 'open' || exercise.type === 'code' ? exercise.modelAnswer : correctAnswerText(exercise, context)
 }
 
-/** Items always visible before the answer (hints for open questions stay hidden). */
-export function exerciseMaterial(exercise) {
-  switch (exercise.type) {
-    case 'choice':
-      return exercise.options
-    case 'reorder':
-    case 'hunt':
-      return exercise.tokens
-    case 'match':
-      return exercise.pairs.map(([left]) => left)
-    default:
-      return []
-  }
-}
-
 /** Index of the first exercise slide, or -1 if the lesson has none. */
 export function firstExerciseIndex(slides) {
   return slides.findIndex((slide) => slide.kind === 'exercise')

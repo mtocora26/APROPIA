@@ -335,7 +335,7 @@ function FeriaPage() {
       </a>
 
       <header className="feria__top">
-        <Link to="/" className="app-brand" aria-label="APROPIA, plataforma">
+        <Link to="/inicio" className="app-brand" aria-label="APROPIA, plataforma">
           <Logo />
         </Link>
       </header>

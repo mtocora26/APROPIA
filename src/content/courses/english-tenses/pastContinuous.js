@@ -341,6 +341,7 @@ export const PAST_CONTINUOUS = {
     },
     {
       id: 'pc-l5-lectura-1',
+      reading: true, // sus preguntas dependen del texto: no salen en repasos ni en la práctica libre
       title: 'Lectura: A Rainy Afternoon',
       theory: [
         {
@@ -381,6 +382,7 @@ export const PAST_CONTINUOUS = {
     },
     {
       id: 'pc-l6-lectura-2',
+      reading: true, // sus preguntas dependen del texto: no salen en repasos ni en la práctica libre
       title: 'Lectura: The Surprise Party',
       theory: [
         {
@@ -442,5 +444,9 @@ export const PAST_CONTINUOUS = {
     { id: 'pc-r10', from: 'pc-l5-lectura-1', type: 'choice', prompt: '«Mientras llovía, ella leía». ¿Cuál es correcta?', options: ['While it was raining, she was reading.', 'While it rained, she reading.', 'While it was rain, she was read.'], answer: 'While it was raining, she was reading.' },
     { id: 'pc-r11', from: 'pc-l6-lectura-2', type: 'open', prompt: 'Imagina una sorpresa para un amigo. Cuenta qué estaban haciendo todos justo antes de que llegara (3 frases).', hints: ['Everyone was ...', 'Meanwhile, ... was ...'], modelAnswer: 'Everyone was hiding behind the sofa. Laura was holding the cake. Meanwhile, Tom was turning off the lights.' },
     { id: 'pc-r12', from: 'pc-l6-lectura-2', type: 'typed', picture: '🎈🍰🤫', prompt: 'Completa. Mientras ellos decoraban, yo estaba cocinando.', sentence: 'While they were decorating, I ___ cooking.', answer: 'was' },
+    { id: 'pc-r13', from: 'pc-l5-lectura-1', type: 'reorder', picture: '🎮', prompt: 'Ordena: Tom estaba jugando videojuegos en su cuarto.', tokens: ['Tom', 'was', 'playing', 'video', 'games', 'in', 'his', 'room.'], answer: ['Tom', 'was', 'playing', 'video', 'games', 'in', 'his', 'room.'] },
+    { id: 'pc-r14', from: 'pc-l5-lectura-1', type: 'hunt', prompt: 'Detective: toca la palabra incorrecta.', tokens: ['Their', 'mom', 'were', 'cooking', 'lunch', 'in', 'the', 'kitchen.'], wrongIndex: 2, correction: 'Their mom was cooking lunch in the kitchen.' },
+    { id: 'pc-r15', from: 'pc-l6-lectura-2', type: 'reorder', prompt: 'Ordena: Carlos estaba decorando la sala.', tokens: ['Carlos', 'was', 'decorating', 'the', 'living', 'room.'], answer: ['Carlos', 'was', 'decorating', 'the', 'living', 'room.'] },
+    { id: 'pc-r16', from: 'pc-l6-lectura-2', type: 'choice', picture: '🎂', prompt: 'Elige la frase correcta. Ana estaba horneando un pastel.', options: ['Ana was baking a cake.', 'Ana were baking a cake.', 'Ana was bake a cake.'], answer: 'Ana was baking a cake.' },
   ],
 }

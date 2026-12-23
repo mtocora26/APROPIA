@@ -1,4 +1,4 @@
-import { choice, explain, match, typed } from '../build.js'
+import { choice, explain, match, spotError, typed } from '../build.js'
 
 export const COLOMBIA = {
   id: 'colombia',
@@ -18,5 +18,7 @@ export const COLOMBIA = {
     match('co-10', 'Relaciona cada ritmo con su región.', [['Vallenato', 'Caribe'], ['Currulao', 'Pacífico'], ['Joropo', 'Llanos']], 'La música cambia con cada región.'),
     explain('co-11', '¿Por qué en Colombia no hay cuatro estaciones como en otros países?', 'Porque está cerca de la línea del ecuador: el sol llega casi igual todo el año y el clima cambia más por la altura que por la época.', ['¿Qué tiene de especial la posición del país en el mapa?']),
     explain('co-12', '¿Por qué hace más frío en Bogotá que en Barranquilla, si están en el mismo país?', 'Por la altura: Bogotá está a unos 2600 metros y, a mayor altura, la temperatura baja.', ['Compara a qué altura está cada ciudad.']),
+    spotError('co-13', '¿Cuál de estas afirmaciones es falsa?', ['Bogotá es la capital de Colombia', 'Colombia tiene costas en dos océanos', 'El río Magdalena desemboca en el Pacífico'], 'El río Magdalena desemboca en el Pacífico', 'Desemboca en el mar Caribe, en Barranquilla.'),
+    spotError('co-14', '¿Cuál de estas afirmaciones es falsa?', ['La bandera tiene tres colores', 'García Márquez ganó el Nobel de Literatura', 'Medellín es la capital del Valle del Cauca'], 'Medellín es la capital del Valle del Cauca', 'Medellín es la capital de Antioquia; la del Valle es Cali.'),
   ],
 }

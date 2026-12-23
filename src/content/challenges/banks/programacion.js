@@ -1,4 +1,4 @@
-import { choice, explain, match, typed } from '../build.js'
+import { choice, explain, match, spotError, typed } from '../build.js'
 
 export const PROGRAMACION = {
   id: 'programacion',
@@ -18,5 +18,7 @@ export const PROGRAMACION = {
     match('pr-10', 'Relaciona cada dato con su tipo.', [['42', 'Número entero'], ['"hola"', 'Texto'], ['false', 'Booleano']], 'El tipo dice qué se puede hacer con el dato.'),
     explain('pr-11', 'Explica con tus palabras qué es una variable.', 'Un espacio con nombre donde el programa guarda un dato que puede cambiar mientras se ejecuta.', ['¿Qué tiene una variable además de su valor?']),
     explain('pr-12', '¿Por qué conviene dividir un problema grande en partes pequeñas al programar?', 'Porque cada parte es más fácil de entender, probar y corregir, y se puede reutilizar.', ['Piensa en qué pasa cuando algo falla en un programa enorme.']),
+    spotError('pr-13', '¿Cuál de estas afirmaciones es falsa?', ['Un ciclo puede repetirse para siempre', 'Una variable puede cambiar de valor', 'Si un programa corre sin fallar, hace lo que querías'], 'Si un programa corre sin fallar, hace lo que querías', 'Puede correr sin fallar y resolver mal el problema: eso es un error de lógica.'),
+    spotError('pr-14', '¿Cuál de estas afirmaciones es falsa?', ['«true» y «false» son booleanos', 'En x = x + 1, x no cambia', 'Un «if» puede tener un «else»'], 'En x = x + 1, x no cambia', 'x queda valiendo uno más que antes.'),
   ],
 }

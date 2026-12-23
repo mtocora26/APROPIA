@@ -1,4 +1,4 @@
-import { choice, explain, match, typed } from '../build.js'
+import { choice, explain, match, spotError, typed } from '../build.js'
 
 export const CIENCIA = {
   id: 'ciencia',
@@ -18,5 +18,7 @@ export const CIENCIA = {
     match('ci-10', 'Relaciona cada estado con un ejemplo de agua.', [['Sólido', 'Hielo'], ['Líquido', 'Lluvia'], ['Gaseoso', 'Vapor']], 'Es la misma sustancia en tres estados.'),
     explain('ci-11', 'En invierno nos abrigamos. ¿La ropa nos da calor? Explica.', 'No produce calor: atrapa el calor que produce el cuerpo y evita que se pierda.', ['¿Una chaqueta en un armario está caliente?']),
     explain('ci-12', '¿Por qué aparece el arcoíris cuando hay sol y lluvia al mismo tiempo?', 'Porque la luz del sol se separa en colores al entrar y reflejarse dentro de las gotas de agua.', ['¿Qué pasa con la luz blanca al atravesar una gota?']),
+    spotError('ci-13', '¿Cuál de estas afirmaciones es falsa?', ['El sonido viaja más rápido que la luz', 'Al nivel del mar, el agua hierve a 100 °C', 'Las plantas liberan oxígeno'], 'El sonido viaja más rápido que la luz', 'Es al revés: por eso se ve el relámpago antes de oír el trueno.'),
+    spotError('ci-14', '¿Cuál de estas afirmaciones es falsa?', ['La Luna brilla con luz propia', 'La Tierra gira alrededor del Sol', 'El hielo flota en el agua'], 'La Luna brilla con luz propia', 'La Luna refleja la luz del Sol.'),
   ],
 }

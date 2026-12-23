@@ -35,6 +35,12 @@ function localApi() {
           response.headers.forEach((value, key) => res.setHeader(key, value))
           res.end(Buffer.from(await response.arrayBuffer()))
         } catch (error) {
+          // The browser closed the request (reload, navigation, AbortController) before it was read:
+          // nobody is waiting for an answer, so it is not an error worth the overlay.
+          if (req.aborted || res.destroyed || error?.code === 'ECONNRESET' || error?.message === 'aborted') {
+            if (!res.writableEnded) res.end()
+            return
+          }
           next(error)
         }
       })

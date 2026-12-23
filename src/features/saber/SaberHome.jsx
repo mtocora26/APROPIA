@@ -1,0 +1,166 @@
+import { useState } from 'react'
+import { SABER } from '../../content/saber/index.js'
+import { EXPRESS_DURATIONS, expressCount, MODES, simulacro2Count, trainingModules, trainingPool } from '../../core/saber/modes.js'
+import Panel from '../../ui/Panel.jsx'
+import { DailyGoal, DailySettings } from './SaberDaily.jsx'
+
+const SOURCE_LABELS = { oficial: 'Oficial ICFES', generado: 'Entrenamiento propio', simulacro2: 'Simulacro 2026-2' }
+const TRAIN_SOURCES = [['todas', 'Todas'], ['oficial', 'Solo oficiales'], ['propio', 'Banco propio']]
+
+/** Grupo de opciones como fichas: una sola (`radio`) o varias (`checkbox`). */
+function Chips({ legend, type, name, options, value, onChange }) {
+  const isOn = (id) => (type === 'radio' ? value === id : value.includes(id))
+  return (
+    <fieldset className="saber-field">
+      <legend>{legend}</legend>
+      <div className="saber-chips">
+        {options.map(({ id, label, hint }) => (
+          <label key={id} className={`saber-chip${isOn(id) ? ' saber-chip--on' : ''}`}>
+            <input type={type} name={name} checked={isOn(id)} onChange={() => onChange(id)} />
+            <span>{label}</span>
+            {hint && <small>{hint}</small>}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Elige el modo y sus opciones; `onStart(mode, options)` arma la sesión (puede lanzar un error legible). */
+function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
+  const { dueCount, daily, goal } = snapshot
+  const modules = SABER.choiceModules
+  const [mode, setMode] = useState('practice')
+  const [moduleId, setModuleId] = useState(modules[0].id)
+  const [competencia, setCompetencia] = useState('')
+  const [duration, setDuration] = useState(30)
+  const [expressModules, setExpressModules] = useState(['RC', 'LC', 'CC', 'IN'])
+  const [sources, setSources] = useState(['oficial'])
+  const [trainModule, setTrainModule] = useState('Todas')
+  const [trainSource, setTrainSource] = useState('todas')
+  const [topic, setTopic] = useState('')
+  const [area, setArea] = useState('Todas')
+  const [error, setError] = useState('')
+
+  const toggle = (list, setList, id) => setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+  const topicList = trainModule !== 'Todas' ? SABER.topics[trainModule]?.list ?? [] : []
+  const current = MODES.find((m) => m.id === mode)
+  const moduleChips = modules.map((m) => ({ id: m.id, label: m.id, hint: m.name }))
+
+  function count() {
+    switch (mode) {
+      case 'practice': return SABER.officialOf(moduleId).filter((q) => !competencia || q.competencia === competencia).length
+      case 'simulation': return SABER.officialOf(moduleId).length
+      case 'express': return expressCount(SABER, expressModules, sources)
+      case 'review': return dueCount
+      case 'training': return trainingPool(SABER, { moduleId: trainModule, source: trainSource, topic: topic || null }).length
+      default: return simulacro2Count(SABER, area)
+    }
+  }
+
+  function submit(event) {
+    event.preventDefault()
+    setError('')
+    const options = {
+      practice: { moduleId, competencia: competencia || undefined },
+      simulation: { moduleId },
+      express: { durationMinutes: duration, modules: expressModules, sources },
+      review: {},
+      training: { moduleId: trainModule, source: trainSource, topic: topic || null },
+      simulacro2: { area },
+    }[mode]
+    try {
+      onStart(mode, options)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const n = count()
+  const extra = {
+    simulation: ' · ' + Math.round((n * (SABER.getModule(moduleId)?.targetSeconds ?? 0)) / 60) + ' min contra el reloj',
+    express: ' · ' + duration + ' min',
+  }[mode] ?? ''
+
+  return (
+    <form className="saber-home" onSubmit={submit}>
+      <DailyGoal daily={daily} onStart={onToday} error={startError} />
+
+      <h2 className="saber-section">Más formas de practicar</h2>
+
+      <div className="saber-layout">
+        <fieldset className="saber-modes">
+          <legend>1 · Elige cómo practicar</legend>
+          {MODES.filter((m) => m.id !== 'today').map((m) => (
+            <label key={m.id} className={`saber-mode${mode === m.id ? ' saber-mode--on' : ''}`}>
+              <input type="radio" name="mode" checked={mode === m.id} onChange={() => setMode(m.id)} />
+              <i aria-hidden="true" />
+              <span className="saber-mode__text">
+                <b>{m.title}</b>
+                <small>{m.text}</small>
+              </span>
+              {m.id === 'review' && dueCount > 0 && <em className="saber-mode__badge">{dueCount}</em>}
+            </label>
+          ))}
+        </fieldset>
+
+        <Panel featured as="div" className="saber-setup">
+          <p className="saber-label">2 · Ajusta</p>
+          <h2 className="saber-setup__title">{current.title}</h2>
+          <p className="saber-setup__text">{current.text}</p>
+
+          {(mode === 'practice' || mode === 'simulation') && (
+            <Chips legend="Módulo" type="radio" name="module" options={moduleChips} value={moduleId} onChange={(id) => { setModuleId(id); setCompetencia('') }} />
+          )}
+          {mode === 'practice' && (
+            <label className="saber-field">
+              <span>Competencia</span>
+              <select className="field" value={competencia} onChange={(e) => setCompetencia(e.target.value)}>
+                <option value="">Todas</option>
+                {SABER.competenciasOf(moduleId).map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </label>
+          )}
+          {mode === 'express' && (
+            <>
+              <Chips legend="Duración" type="radio" name="dur" options={EXPRESS_DURATIONS.map((d) => ({ id: d, label: `${d} min` }))} value={duration} onChange={setDuration} />
+              <Chips legend="Áreas" type="checkbox" name="areas" options={moduleChips} value={expressModules} onChange={(id) => toggle(expressModules, setExpressModules, id)} />
+              <Chips legend="Fuentes" type="checkbox" name="src" options={Object.entries(SOURCE_LABELS).map(([id, label]) => ({ id, label }))} value={sources} onChange={(id) => toggle(sources, setSources, id)} />
+            </>
+          )}
+          {mode === 'training' && (
+            <>
+              <Chips legend="Módulo" type="radio" name="tmod" options={[{ id: 'Todas', label: 'Todas' }, ...trainingModules(SABER).map((m) => ({ id: m.id, label: m.id, hint: m.name }))]} value={trainModule} onChange={(id) => { setTrainModule(id); setTopic('') }} />
+              <Chips legend="Fuente" type="radio" name="tsrc" options={TRAIN_SOURCES.map(([id, label]) => ({ id, label }))} value={trainSource} onChange={setTrainSource} />
+              {topicList.length > 0 && (
+                <label className="saber-field">
+                  <span>Tema</span>
+                  <select className="field" value={topic} onChange={(e) => setTopic(e.target.value)}>
+                    <option value="">Todos</option>
+                    {topicList.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </>
+          )}
+          {mode === 'simulacro2' && (
+            <Chips legend="Área" type="radio" name="area" options={['Todas', ...SABER.simulacro2Areas()].map((id) => ({ id, label: id }))} value={area} onChange={setArea} />
+          )}
+          {mode === 'review' && dueCount === 0 && <p className="saber-setup__text">No tienes nada pendiente. Aquí aparecen las preguntas que fallas o respondes lento.</p>}
+
+          {error && <p role="alert" className="saber-error">{error}</p>}
+          <div className="saber-start">
+            <button type="submit" className="btn-primary" disabled={n === 0}>Empezar</button>
+            <p className="saber-start__count">
+              <b>{n}</b> preguntas{extra}
+            </p>
+          </div>
+        </Panel>
+      </div>
+
+      <DailySettings goal={goal} onGoal={onGoal} />
+    </form>
+  )
+}
+
+export default SaberHome

@@ -61,7 +61,6 @@
 
 .app-nav__link,
 .app-nav__cta,
-.app-nav__about,
 .app-header__toggle {
   display: inline-flex;
   min-height: 44px;
@@ -91,7 +90,6 @@
 
 /* The one action the fair demo starts from. */
 .app-nav__cta {
-  margin-right: var(--space-2);
   padding-inline: var(--space-4);
   background: var(--accent);
   color: var(--on-accent);
@@ -102,21 +100,6 @@
 .app-nav__cta--active {
   background: var(--ink);
   color: var(--on-accent);
-}
-
-.app-nav__about {
-  padding-inline: var(--space-3);
-  color: var(--ink-muted);
-  font-family: var(--font-body);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.app-nav__about:hover {
-  color: var(--accent);
 }
 
 .app-header__tools {
@@ -180,7 +163,16 @@
   }
 
   .app-header__tools {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-left: 0;
     padding-top: var(--space-3);
+  }
+
+  .app-nav__cta {
+    justify-content: center;
+    margin: 0;
   }
 }
 
@@ -238,11 +230,84 @@
   list-style: none;
 }
 
-.course-card {
+.home__actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.area {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  min-height: 44px;
+  gap: var(--space-4);
+}
+
+.area__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.area__head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.area__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: var(--cut-shape);
+}
+
+.area__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.area__blurb {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.area__count {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+}
+
+.area__grid {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area__grid > li {
+  display: flex;
+}
+
+.area__grid > li > .tile {
+  flex: 1;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-height: 88px;
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--line-strong);
   background: var(--surface);
@@ -250,21 +315,70 @@
   text-decoration: none;
 }
 
-.course-card:hover {
+.tile:hover {
   border-color: var(--accent);
   color: var(--ink-muted);
 }
 
-.course-card__title {
+.tile__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--accent);
+  clip-path: var(--cut-shape);
+}
+
+.tile:hover .tile__icon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.tile__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tile__title {
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.2;
   color: var(--ink);
 }
 
-.course-card__meta {
+.tile__meta {
   font-size: var(--text-md);
   line-height: 22px;
+}
+
+.tile--feature {
+  min-height: 112px;
+  border-color: var(--accent);
+}
+
+.tile--cta {
+  border-color: var(--line-strong);
+}
+
+@media (min-width: 640px) {
+  .home__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile--feature {
+    grid-column: 1 / -1;
+  }
+
+  .area__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .home__demo a,
@@ -278,41 +392,52 @@
   font-size: var(--text-md);
 }
 
-/* Desktop: logo and student tools on top, the full navigation below. */
+/* Desktop: one row. Logo, sections, then the tools pinned to the right. */
 @media (min-width: 768px) {
-  .app-header:not(.app-header--compact) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'brand tools'
-      'nav nav';
-    row-gap: var(--space-2);
-    padding-bottom: 0;
-  }
-
   .app-header:not(.app-header--compact) .app-header__panel {
-    display: contents;
+    flex-wrap: nowrap;
+    gap: var(--space-5);
   }
 
-  .app-header:not(.app-header--compact) .app-brand {
-    grid-area: brand;
+  .app-header__tools {
+    flex-wrap: nowrap;
   }
+}
 
-  .app-header:not(.app-header--compact) .app-header__tools {
-    grid-area: tools;
-    justify-self: end;
-  }
+/* Mode switch: Estudiar / Clase. Only the links of the active mode are shown next to it. */
+.app-modes {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+}
 
-  .app-header:not(.app-header--compact) .app-nav {
-    grid-area: nav;
-    gap: 0 var(--space-1);
-  }
+.app-modes__item {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 var(--space-4);
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
 
-  .app-nav__cta {
-    margin-block: var(--space-1);
-  }
+.app-modes__item:hover { color: var(--ink); }
+.app-modes__item[aria-current='true'] { background: var(--ink); color: var(--bg); }
+.app-modes__item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  .app-nav__about {
-    margin-left: auto;
-  }
+@media (max-width: 767px) {
+  .app-modes { display: flex; margin-bottom: var(--space-2); }
+  .app-modes__item { flex: 1; justify-content: center; }
+}
+
+/* Keep the header on one line at laptop widths; below that it wraps. */
+.app-nav__cta, .app-nav__link, .app-modes__item, .app-header__tools * { white-space: nowrap; }
+@media (min-width: 1200px) {
+  .app-modes__item { padding-inline: var(--space-3); }
+  .app-nav { gap: 0; flex-wrap: nowrap; }
+  .app-nav__link { padding-inline: var(--space-2); }
+  .app-header__panel { flex-wrap: nowrap; gap: var(--space-4); }
 }

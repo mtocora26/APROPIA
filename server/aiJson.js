@@ -7,7 +7,11 @@ import Anthropic from '@anthropic-ai/sdk'
  *
  *   GEMINI_API_KEY     → Gemini (GEMINI_MODEL: comma-separated, tried in order)
  *   ANTHROPIC_API_KEY  → Claude (APROPIA_MODEL, default claude-opus-5-5)
- *   AI_PROVIDER=gemini|claude picks one when both keys are set.
+ *   AI_PROVIDER=gemini|claude|ollama picks one when several are set.
+ *
+ * Gemini goes first. When it fails (saturated, out of quota, slow or offline)
+ * and a local Ollama is configured (OLLAMA_URL or OLLAMA_MODEL), the same
+ * request falls back to it; OLLAMA_FALLBACK=false turns that off.
  */
 
 const CLAUDE_MODEL = process.env.APROPIA_MODEL || 'claude-opus-5-5'
@@ -52,15 +56,35 @@ export class GeminiError extends Error {
   }
 }
 
+export class OllamaError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'OllamaError'
+  }
+}
+
 const BLOCKED = 'No pudimos procesar este material. Prueba con otro.'
 
 export function activeProvider(env = process.env) {
   const wanted = env.AI_PROVIDER?.toLowerCase()
+  if (wanted === 'ollama') return 'ollama'
   if (wanted === 'gemini' && env.GEMINI_API_KEY) return 'gemini'
   if (wanted === 'claude' && env.ANTHROPIC_API_KEY) return 'claude'
   if (env.GEMINI_API_KEY) return 'gemini'
   if (env.ANTHROPIC_API_KEY) return 'claude'
   return null
+}
+
+/** A local Ollama to fall back to when Gemini fails. Never on a deploy without one. */
+export function hasOllamaFallback(env = process.env) {
+  return env.OLLAMA_FALLBACK !== 'false' && Boolean(env.OLLAMA_URL || env.OLLAMA_MODEL)
+}
+
+// Gemini failures worth retrying locally: saturation, quota, server errors,
+// timeouts and no connection. A bad key or a blocked answer is not.
+function shouldFallBack(error) {
+  if (error instanceof GeminiError) return error.status === 429 || error.status >= 500
+  return error.name === 'TimeoutError' || error instanceof TypeError
 }
 
 /**
@@ -74,12 +98,71 @@ export function activeProvider(env = process.env) {
  * @param {number} [request.attemptMs]  per-model timeout (Gemini)
  * @param {string[]} [request.models]   Gemini models to try, in order
  * @param {string} [request.tag]        name used in the server logs
+ * @param {object} [request.local]      { system, schema, maxTokens } for the local model
  */
 export async function requestJson(request) {
+  return (await requestJsonFrom(request)).data
+}
+
+/** Like `requestJson`, plus which provider answered: the local model can answer in its own shape. */
+export async function requestJsonFrom(request) {
   const provider = activeProvider()
-  if (provider === 'gemini') return requestFromGemini(request)
-  if (provider === 'claude') return requestFromClaude(request)
-  throw new ProviderNotConfiguredError()
+  if (provider === 'ollama') return { provider, data: await requestFromOllama({ ...request, ...request.local }) }
+  if (provider === 'claude') return { provider, data: await requestFromClaude(request) }
+  if (provider !== 'gemini') throw new ProviderNotConfiguredError()
+
+  try {
+    return { provider, data: await requestFromGemini(request) }
+  } catch (error) {
+    if (!hasOllamaFallback() || !shouldFallBack(error)) throw error
+    console.warn(`${request.tag ?? 'ia'}: Gemini falló (${error.message}); respondo con el modelo local`)
+    return { provider: 'ollama', data: await requestFromOllama({ ...request, ...request.local }) }
+  }
+}
+
+async function requestFromOllama({ system, text, schema, pdfBase64, maxTokens = 4096, tag }) {
+  if (pdfBase64) throw new AiRequestError('El modelo local acepta texto, no PDF. Pega el contenido de tus apuntes.')
+
+  const explanation = tag === 'evaluar-explicacion'
+  const challenge = tag === 'generar-reto'
+  let response
+  try {
+    response = await fetch(new URL('/api/chat', process.env.OLLAMA_URL || 'http://127.0.0.1:11434'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS) || 120_000),
+      body: JSON.stringify({
+        model: process.env.OLLAMA_MODEL || 'qwen3:4b',
+        stream: false,
+        think: false,
+        keep_alive: -1,
+        format: schema,
+        options: {
+          temperature: 0,
+          num_ctx: explanation || challenge ? 2048 : 4096,
+          num_predict: Math.min(maxTokens, explanation ? 400 : 4096),
+        },
+        messages: [{ role: 'system', content: system }, { role: 'user', content: text }],
+      }),
+    })
+  } catch (error) {
+    throw new OllamaError(error.name === 'TimeoutError'
+      ? 'El modelo local tardó demasiado. Intenta de nuevo.'
+      : 'No pudimos conectar con Ollama. Inicia la demo con npm run dev:local.')
+  }
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new OllamaError(response.status === 404
+      ? 'No encontramos el modelo local. Revisa OLLAMA_MODEL y descarga el modelo en Ollama.'
+      : 'Ollama no pudo completar la respuesta. Revisa el servidor local e intenta de nuevo.')
+  }
+  if (data?.done_reason === 'length') throw new OllamaError('La respuesta local quedó incompleta. Prueba con un tema o unos apuntes más breves.')
+  try {
+    return JSON.parse(data.message.content)
+  } catch {
+    throw new OllamaError('La respuesta del modelo local no tiene el formato esperado. Intenta de nuevo.')
+  }
 }
 
 async function requestFromGemini({ system, text, schema, pdfBase64, maxTokens = 32000, attemptMs = GEMINI_ATTEMPT_MS, models = GEMINI_MODELS, tag = 'ia' }) {
@@ -102,7 +185,8 @@ async function requestFromGemini({ system, text, schema, pdfBase64, maxTokens = 
     try {
       return await callGemini(model, body, attemptMs)
     } catch (error) {
-      const retryable = error.name === 'TimeoutError' || (error instanceof GeminiError && GEMINI_RETRY_STATUSES.has(error.status))
+      // A dropped connection is worth one more try too: the next model may get through.
+      const retryable = error.name === 'TimeoutError' || error instanceof TypeError || (error instanceof GeminiError && GEMINI_RETRY_STATUSES.has(error.status))
       if (!retryable) throw error
       console.warn(`${tag}: ${model} no respondió (${error.message}), probando el siguiente`)
       lastError = error

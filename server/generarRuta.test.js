@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { activeProvider, GeminiError, generateRoute, ProviderNotConfiguredError, RouteRequestError } from './generarRuta.js'
+import { OllamaError, requestJson } from './aiJson.js'
+import { aiErrorResponse } from './aiErrors.js'
+import { toPreparedTopic } from '../tools/preparar-demo.mjs'
 
 const draft = JSON.parse(await readFile(new URL('../src/content/routes/ejemplo-ciclos.json', import.meta.url), 'utf8'))
 
@@ -10,6 +13,9 @@ function withEnv(env, fn) {
   delete process.env.GEMINI_API_KEY
   delete process.env.ANTHROPIC_API_KEY
   delete process.env.AI_PROVIDER
+  delete process.env.OLLAMA_URL
+  delete process.env.OLLAMA_MODEL
+  delete process.env.OLLAMA_FALLBACK
   Object.assign(process.env, env)
   return fn().finally(() => {
     process.env = saved
@@ -26,11 +32,110 @@ function stubFetch(t, status, body) {
 }
 
 test('picks Gemini first, Claude when asked, nothing without keys', () => {
+  assert.equal(activeProvider({ AI_PROVIDER: 'ollama', GEMINI_API_KEY: 'g' }), 'ollama')
   assert.equal(activeProvider({ GEMINI_API_KEY: 'g', ANTHROPIC_API_KEY: 'a' }), 'gemini')
   assert.equal(activeProvider({ GEMINI_API_KEY: 'g', ANTHROPIC_API_KEY: 'a', AI_PROVIDER: 'claude' }), 'claude')
   assert.equal(activeProvider({ ANTHROPIC_API_KEY: 'a' }), 'claude')
   assert.equal(activeProvider({}), null)
 })
+
+test('prepared rounds preserve the final explanation for live AI feedback', () => {
+  const quick = Array.from({ length: 4 }, (_, index) => ({ id: `q${index}`, type: 'choice', prompt: 'Pregunta', options: ['a', 'b'], answer: 'a' }))
+  const explanation = { id: 'open', type: 'open', prompt: 'Explica por que.', modelAnswer: 'Porque se comprueba antes.', hints: ['Piensa en el orden.'] }
+  const prepared = toPreparedTopic({ title: 'Ciclos', questions: [...quick, explanation] }, 'Ciclos')
+  assert.equal(prepared.source, 'gemini')
+  assert.equal(prepared.questions.length, 5)
+  assert.equal(prepared.questions[4].modelAnswer, explanation.modelAnswer)
+  assert.deepEqual(prepared.questions[4].hints, explanation.hints)
+  assert.equal(new Set(prepared.questions.map((question) => question.id)).size, 5)
+  assert.equal(prepared.id, toPreparedTopic({ title: 'Ciclos', questions: [...quick, explanation] }, ' CICLOS ').id)
+  assert.throws(() => toPreparedTopic({ title: 'Ciclos', questions: quick }, 'Ciclos'), /cuatro preguntas/)
+  assert.throws(() => toPreparedTopic({ title: 'Ciclos', questions: [...quick, { ...explanation, modelAnswer: '' }] }, 'Ciclos'), /respuesta modelo/)
+})
+
+test('Ollama: evaluates locally without keys or cloud fallback', (t) =>
+  withEnv({ AI_PROVIDER: 'ollama', GEMINI_API_KEY: 'unused-cloud-key', OLLAMA_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen3:4b' }, async () => {
+    const { evaluateExplanation } = await import('./evaluarExplicacion.js')
+    const verdict = { verdict: 'partial', good: 'Explicas que repite.', missing: '¿Cuándo se comprueba la condición?' }
+    const calls = stubFetch(t, 200, { message: { content: JSON.stringify(verdict) }, done_reason: 'stop' })
+    assert.deepEqual(await evaluateExplanation({ question: '¿Por qué?', modelAnswer: 'Antes de entrar.', answer: 'Porque repite.' }), verdict)
+    assert.equal(calls.length, 1)
+    assert.equal(String(calls[0].url), 'http://127.0.0.1:11434/api/chat')
+    assert.equal(calls[0].init.headers['x-goog-api-key'], undefined)
+    const body = JSON.parse(calls[0].init.body)
+    assert.equal(body.model, 'qwen3:4b')
+    assert.equal(body.think, false)
+    assert.equal(body.stream, false)
+    assert.equal(body.options.num_ctx, 2048)
+    assert.ok(body.format.properties.verdict)
+    assert.match(body.messages[1].content, /Porque repite/)
+  }))
+
+test('Ollama: failures stay local and unsupported PDFs fail before calling the model', (t) =>
+  withEnv({ AI_PROVIDER: 'ollama', GEMINI_API_KEY: 'unused-cloud-key' }, async () => {
+    const calls = stubFetch(t, 404, { error: 'model not found' })
+    await assert.rejects(requestJson({ text: 'x', system: 's', schema: {} }), OllamaError)
+    assert.equal(calls.length, 1)
+    await assert.rejects(requestJson({ text: 'x', pdfBase64: 'pdf' }), RouteRequestError)
+    assert.equal(calls.length, 1)
+  }))
+
+test('Ollama: rejects truncated or invalid JSON responses', (t) =>
+  withEnv({ AI_PROVIDER: 'ollama' }, async () => {
+    stubFetch(t, 200, { message: { content: '{' }, done_reason: 'length' })
+    await assert.rejects(requestJson({ text: 'x', system: 's', schema: {} }), /incompleta/)
+    t.mock.restoreAll()
+    stubFetch(t, 200, { message: { content: 'not JSON' }, done_reason: 'stop' })
+    await assert.rejects(requestJson({ text: 'x', system: 's', schema: {} }), /formato esperado/)
+  }))
+
+test('Ollama: a disconnected server returns a recoverable local error without calling the cloud', (t) =>
+  withEnv({ AI_PROVIDER: 'ollama', GEMINI_API_KEY: 'unused-cloud-key' }, async () => {
+    let attempts = 0
+    t.mock.method(globalThis, 'fetch', async () => {
+      attempts += 1
+      throw new TypeError('fetch failed')
+    })
+    await assert.rejects(requestJson({ text: 'x', system: 's', schema: {} }), asyncError => {
+      assert.ok(asyncError instanceof OllamaError)
+      assert.match(asyncError.message, /dev:local/)
+      assert.equal(aiErrorResponse(asyncError, 'test').status, 503)
+      return true
+    })
+    assert.equal(attempts, 1)
+  }))
+
+test('Ollama: a compact challenge becomes exactly five valid exercises without changing context size', (t) =>
+  withEnv({ AI_PROVIDER: 'ollama' }, async () => {
+    const { generateChallenge } = await import('./generarReto.js')
+    const compact = {
+      title: 'Ciclos',
+      choices: Array.from({ length: 3 }, (_, index) => ({ prompt: `Pregunta ${index + 1}`, options: ['a', 'b', 'c'], answer: 'a', explanation: 'La respuesta es a.' })),
+      completion: { sentence: 'El ciclo comprueba la ___.', answer: 'condición', alternatives: ['condicion'], explanation: 'Determina si continúa.' },
+      explanation: { prompt: '¿Por qué puede no entrar?', modelAnswer: 'Comprueba la condición antes.', hint: 'Piensa en la primera comprobación.' },
+    }
+    const calls = stubFetch(t, 200, { message: { content: JSON.stringify(compact) }, done_reason: 'stop' })
+    const challenge = await generateChallenge({ topic: 'ciclos' })
+    assert.deepEqual(challenge.questions.map((question) => question.type), ['choice', 'choice', 'choice', 'typed', 'open'])
+    assert.equal(challenge.questions[3].sentence, compact.completion.sentence)
+    assert.deepEqual(challenge.questions[4].hints, [compact.explanation.hint])
+    const request = JSON.parse(calls[0].init.body)
+    assert.equal(request.options.num_ctx, 2048)
+    assert.equal(request.options.num_predict, 1100)
+    assert.ok(request.format.properties.choices)
+    assert.ok(!request.format.properties.questions)
+    assert.ok(request.messages[0].content.length < 1500)
+
+    challenge.questions[0].prompt = 'mutated'
+    const cached = await generateChallenge({ topic: 'CICLOS' })
+    assert.equal(calls.length, 1)
+    assert.equal(cached.questions[0].prompt, compact.choices[0].prompt)
+
+    compact.choices[0].answer = 'invalid'
+    t.mock.restoreAll()
+    stubFetch(t, 200, { message: { content: JSON.stringify(compact) }, done_reason: 'stop' })
+    await assert.rejects(generateChallenge({ topic: 'ciclos diferentes' }), /preguntas válidas/)
+  }))
 
 test('Gemini: sends the schema and turns the JSON into a course', (t) =>
   withEnv({ GEMINI_API_KEY: 'test-key' }, async () => {
@@ -119,4 +224,40 @@ test('a challenge comes back as 4 quick questions and an explanation, from the f
     assert.match(calls[0].url, /flash-lite/)
     assert.match(JSON.parse(calls[0].init.body).contents[0].parts[0].text, /Tema: derivadas/)
     await assert.rejects(generateChallenge({ topic: 'x' }), RouteRequestError)
+  }))
+
+test('Gemini first; when it is saturated a configured local model answers', (t) =>
+  withEnv({ GEMINI_API_KEY: 'test-key', OLLAMA_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen3:4b' }, async () => {
+    const urls = []
+    t.mock.method(globalThis, 'fetch', async (url) => {
+      urls.push(String(url))
+      if (String(url).includes('generativelanguage')) return new Response(JSON.stringify({ error: { message: 'high demand' } }), { status: 503 })
+      return new Response(JSON.stringify({ message: { content: JSON.stringify({ verdict: 'ok', good: 'Explicas la idea.', missing: '' }) } }), { status: 200 })
+    })
+    const { evaluateExplanation } = await import('./evaluarExplicacion.js')
+    const result = await evaluateExplanation({ question: 'q', modelAnswer: 'm', answer: 'mi explicación' })
+    assert.equal(result.verdict, 'ok')
+    assert.ok(urls.some((url) => url.includes('generativelanguage')))
+    assert.ok(urls.at(-1).includes('/api/chat'))
+  }))
+
+test('without a local model configured, a Gemini failure is reported, not retried locally', (t) =>
+  withEnv({ GEMINI_API_KEY: 'test-key' }, async () => {
+    stubFetch(t, 503, { error: { message: 'high demand' } })
+    const { evaluateExplanation } = await import('./evaluarExplicacion.js')
+    await assert.rejects(evaluateExplanation({ question: 'q', modelAnswer: 'm', answer: 'mi explicación' }), GeminiError)
+  }))
+
+test('a dropped connection tries the next Gemini model before giving up', (t) =>
+  withEnv({ GEMINI_API_KEY: 'test-key' }, async () => {
+    let call = 0
+    t.mock.method(globalThis, 'fetch', async () => {
+      call += 1
+      if (call === 1) throw new TypeError('fetch failed')
+      return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify({ verdict: 'ok', good: 'Explicas «menos denso».', missing: '' }) }] } }] }), { status: 200 })
+    })
+    const { evaluateExplanation } = await import('./evaluarExplicacion.js')
+    const result = await evaluateExplanation({ question: 'q', modelAnswer: 'm', answer: 'porque es menos denso' })
+    assert.equal(result.verdict, 'ok')
+    assert.equal(call, 2)
   }))

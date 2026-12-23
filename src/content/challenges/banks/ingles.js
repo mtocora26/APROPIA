@@ -1,4 +1,4 @@
-import { choice, explain, match, typed } from '../build.js'
+import { choice, explain, match, spotError, typed } from '../build.js'
 
 export const INGLES = {
   id: 'ingles',
@@ -18,5 +18,7 @@ export const INGLES = {
     match('in-10', 'Relaciona cada palabra con su significado real.', [['actually', 'en realidad'], ['library', 'biblioteca'], ['embarrassed', 'avergonzado']], 'Son «falsos amigos»: parecen otra palabra en español.'),
     explain('in-11', 'Explica la diferencia entre «I did my homework» y «I have done my homework».', 'La primera habla de algo terminado en un momento pasado concreto; la segunda, de algo ya hecho cuyo resultado importa ahora, sin decir cuándo.', ['¿Cuál de las dos podría ir con «yesterday»?']),
     explain('in-12', '¿Cuándo se usa «a» y cuándo «an» antes de una palabra?', '«An» va antes de un sonido de vocal (an apple, an hour) y «a» antes de un sonido de consonante (a car, a university).', ['Fíjate en cómo suena la palabra, no en cómo se escribe.']),
+    spotError('in-13', '¿Cuál de estas afirmaciones es falsa?', ['«Went» es el pasado de «go»', '«Children» es el plural de «child»', '«Buyed» es el pasado de «buy»'], '«Buyed» es el pasado de «buy»', 'El pasado de «buy» es «bought»: es irregular.'),
+    spotError('in-14', '¿Cuál de estas frases tiene un error?', ['She don\'t like coffee.', 'He has two cats.', 'They are happy.'], 'She don\'t like coffee.', 'Con she va «doesn\'t»: She doesn\'t like coffee.'),
   ],
 }

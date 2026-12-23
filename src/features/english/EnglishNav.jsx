@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { APLIKA_GAMES_PATH } from '../aplika/paths.js'
 import { coursePath } from '../lessons/paths.js'
 import { ENGLISH_COURSE_ID } from './useStudiedEnglish.js'
 import './english.css'
@@ -9,6 +10,8 @@ const SECTIONS = [
   { to: '/practica', label: 'Práctica' },
   { to: '/verbos', label: 'Verbos' },
   { to: '/flashcards', label: 'Flashcards' },
+  { to: '/cuestionarios', label: 'Cuestionarios' },
+  { to: APLIKA_GAMES_PATH, label: 'Juegos' },
 ]
 
 /** Sections of the English route: modules, what was studied, practice, verbs and flashcards. */

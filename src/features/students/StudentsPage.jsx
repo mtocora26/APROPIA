@@ -62,7 +62,7 @@ function StudentsPage() {
 
     try {
       restoreBackup(globalThis.localStorage, await file.text())
-      window.location.assign('/')
+      window.location.assign('/inicio')
     } catch (error) {
       setMessage({ kind: 'error', text: error.message })
     }

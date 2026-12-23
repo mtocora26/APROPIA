@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { APO_LINES } from '../../content/challenges/apoLines.js'
 import { CHALLENGE_TOPICS } from '../../content/challenges/index.js'
 import { SAMPLE_NOTES } from '../../content/challenges/sampleNotes.js'
 import { todayIso } from '../../core/routes/studyPlan.js'
+import Apo from '../../ui/apo/Apo.jsx'
+import DictationButton from '../../ui/DictationButton.jsx'
 import Icon from '../../ui/Icon.jsx'
 import Panel from '../../ui/Panel.jsx'
 import Leaderboard from './Leaderboard.jsx'
@@ -76,34 +79,23 @@ function ChallengeHomePage() {
         <h1>
           5 preguntas. <span className="mark">Contra el reloj.</span>
         </h1>
-        <p>Elige un tema, responde rápido y entra al ranking del día. La última pregunta te pide explicarlo con tus palabras, y la IA te dice qué te faltó.</p>
+        <p>Cada pregunta practica una técnica de estudio distinta, y Apo te dice cuál. Escribe lo que estás estudiando y la IA arma tus preguntas, o elige un tema preparado.</p>
       </header>
 
       <div className="reto-home__layout">
         <div className="reto-home__main">
-          <h2 className="reto-home__heading">Elige tu reto</h2>
-          <ul className="reto-topics">
-            {CHALLENGE_TOPICS.map((topic, i) => (
-              <li key={topic.id} style={{ '--i': i }}>
-                <Link to={challengePlayPath(topic.id)} className="reto-topic">
-                  <span className="reto-topic__title">{topic.title}</span>
-                  <span className="reto-topic__meta">{topic.subtitle}</span>
-                  <span className="reto-topic__go">
-                    5 preguntas · 2 min
-                    <Icon name="forward" size={20} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <Panel as="section" className="reto-own" aria-labelledby="reto-own-title">
+          {/* The AI round goes first: it is what Apropia does that a quiz does not. */}
+          <Panel as="section" featured className="reto-own" aria-labelledby="reto-own-title">
             <h2 id="reto-own-title" className="reto-own__title">
-              Trae tu tema
+              Arma tu reto con IA
             </h2>
             {status === 'working' ? (
               <div className="reto-own__working" aria-live="polite">
-                <p className="state state--proceso">La IA está escribiendo tus 5 preguntas</p>
+                <Apo pose="piensa" size={72} />
+                <div className="reto-own__working-text">
+                  <p className="state state--proceso">La IA está escribiendo tus 5 preguntas</p>
+                  <p className="reto-own__working-say">{APO_LINES.building}</p>
+                </div>
                 <p className="notes__elapsed">{Math.round(elapsed / 1000)} s</p>
               </div>
             ) : (
@@ -120,12 +112,14 @@ function ChallengeHomePage() {
                     autoComplete="off"
                   />
                 </label>
+                <DictationButton value={ownTopic} onChange={(said) => setOwnTopic(said.slice(0, MAX_TOPIC_CHARS))} />
                 {showNotes ? (
                   <div className="reto-own__notes">
                     <label className="notes__field">
                       <span>Tus apuntes (opcional): la IA pregunta solo sobre lo que pegues.</span>
                       <textarea rows={5} value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={4000} placeholder="Pega un párrafo de tu guía o tus notas." />
                     </label>
+                    <DictationButton value={notes} onChange={(said) => setNotes(said.slice(0, 4000))} />
                     <p className="reto-own__tip">
                       Funciona mejor con 3 a 6 frases que tengan definiciones, reglas o datos concretos. Mira un ejemplo:
                     </p>
@@ -155,15 +149,28 @@ function ChallengeHomePage() {
                     {error}
                   </p>
                 )}
-                <button type="submit" className="btn-secondary" disabled={!canBuild}>
+                <button type="submit" className="btn-primary" disabled={!canBuild}>
                   Armar mi reto
                 </button>
               </form>
             )}
           </Panel>
+
+          <h2 className="reto-home__heading reto-home__heading--quiet">O elige un tema preparado</h2>
+          <ul className="reto-topics">
+            {CHALLENGE_TOPICS.map((topic, i) => (
+              <li key={topic.id} style={{ '--i': i }}>
+                <Link to={challengePlayPath(topic.id)} className="reto-topic">
+                  <span className="reto-topic__title">{topic.title}</span>
+                  <span className="reto-topic__meta">{topic.subtitle}</span>
+                  <Icon name="forward" size={18} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <Panel as="aside" featured className="reto-home__board" aria-label="Top del día">
+        <Panel as="aside" className="reto-home__board" aria-label="Top del día">
           <h2 className="reto-home__heading">Top del día</h2>
           <Leaderboard entries={top} />
           <Link to={CHALLENGE_BOARD_PATH} className="reto-home__board-link">

@@ -1,0 +1,1133 @@
+// Banco DS (portado de SepsLab). Generado por tools/saber/convertir-sepslab.
+export const QUESTIONS = [
+ {
+  "id": "DS-2018-Q01",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 1
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Aseguramiento de la calidad del software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Uno de los aspectos generales organizacionales es trabajar según el esquema de gestión de calidad organizacional utilizando metodologías y procedimientos estándares para el control de la calidad del software.\n\nTomando en cuenta las consideraciones anteriores, la actividad que permite un mayor control de la calidad del software en el ciclo de vida es",
+  "options": [
+   {
+    "key": "A",
+    "text": "codificación por pares."
+   },
+   {
+    "key": "B",
+    "text": "plan de pruebas."
+   },
+   {
+    "key": "C",
+    "text": "diseño detallado."
+   },
+   {
+    "key": "D",
+    "text": "análisis de pruebas."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "aseguramiento-de-calidad",
+   "plan-de-pruebas",
+   "ciclo-de-vida-del-software"
+  ]
+ },
+ {
+  "id": "DS-2018-Q02",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 2
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Mantenimiento del software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Teniendo en cuenta las necesidades de la empresa, relacionadas con la implementación del sistema de información en un menor tiempo posible, TENSOFT utiliza el mantenimiento evolutivo en una de sus fases del ciclo de vida; de esta manera se evitarán pérdidas de tiempo, atraso en las operaciones y costos tecnológicos altos, entre otros. Esta decisión permite",
+  "options": [
+   {
+    "key": "A",
+    "text": "eliminar problemas surgidos durante la fase de operación del sistema que no se hayan detectado anteriormente."
+   },
+   {
+    "key": "B",
+    "text": "gestionar el proceso y su desarrollo basado en revisiones de los documentos generados en la funcionalidad del sistema."
+   },
+   {
+    "key": "C",
+    "text": "mejorar la funcionalidad del sistema con relación con su ejecución, optimización, uso y tiempos de respuesta."
+   },
+   {
+    "key": "D",
+    "text": "modificar y ampliar o sustituir la funcionalidad del sistema para adaptarla a las nuevas necesidades de las interfaces, del hardware, del software y del usuario."
+   }
+  ],
+  "correctOption": "D",
+  "tags": [
+   "mantenimiento-evolutivo",
+   "mantenimiento-de-software",
+   "ciclo-de-vida-del-software"
+  ]
+ },
+ {
+  "id": "DS-2018-Q03",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 3
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Gestión de la configuración del software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "De acuerdo con los aspectos generales de la empresa, la propuesta económica se replanteó para tener en cuenta la incorporación del sistema actual con el nuevo. Por esta razón, el principal elemento para establecer los conceptos de gestión de la configuración del software es",
+  "options": [
+   {
+    "key": "A",
+    "text": "la información de línea base."
+   },
+   {
+    "key": "B",
+    "text": "el control de cambios."
+   },
+   {
+    "key": "C",
+    "text": "la capacidad de desempeño."
+   },
+   {
+    "key": "D",
+    "text": "la factibilidad operacional."
+   }
+  ],
+  "correctOption": "A",
+  "tags": [
+   "gestion-de-configuracion",
+   "linea-base",
+   "control-de-cambios"
+  ]
+ },
+ {
+  "id": "DS-2018-Q04",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 4
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Modelos de ciclo de vida del software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Para la construcción del sistema de información, TENSOFT propone trabajar un modelo de ciclo de vida de software que permita evaluar cada una de sus fases y cambios de requerimientos.\n\nDe acuerdo con lo anterior, la metodología de desarrollo por utilizar y su respectiva secuencia de actividades son:",
+  "options": [
+   {
+    "key": "A",
+    "text": "Cascada; análisis de requerimientos, diseño, codificación, pruebas, mantenimiento."
+   },
+   {
+    "key": "B",
+    "text": "Prototipos; plan rápido, modelo diseño rápido, construcción del prototipo, comunicación, desarrollo, entrega y retroalimentación."
+   },
+   {
+    "key": "C",
+    "text": "Espiral; comunicación con el cliente, planificación, análisis de riesgos, ingeniería, evaluación del cliente, construcción y adaptación."
+   },
+   {
+    "key": "D",
+    "text": "Incremental; combinación de elementos repetitivamente, secuencias lineales, construcción de prototipos, entregas incrementales al cliente."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "modelo-espiral",
+   "ciclo-de-vida-del-software",
+   "metodologias-de-desarrollo"
+  ]
+ },
+ {
+  "id": "DS-2018-Q05",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 5
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Pruebas de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Como una parte de la estrategia de aseguramiento de calidad durante el proceso de construcción de sistemas de información, se debe elaborar y aplicar un plan de pruebas que permita verificar detalles procedimentales de estos.\n\nEl método de pruebas más adecuado es el de",
+  "options": [
+   {
+    "key": "A",
+    "text": "caja negra."
+   },
+   {
+    "key": "B",
+    "text": "caja blanca."
+   },
+   {
+    "key": "C",
+    "text": "flujo de datos."
+   },
+   {
+    "key": "D",
+    "text": "flujo de control."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "pruebas-de-caja-blanca",
+   "plan-de-pruebas",
+   "verificacion"
+  ]
+ },
+ {
+  "id": "DS-2018-Q06",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 6
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Arquitectura de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "TENSOFT deberá diseñar la arquitectura del sistema de información de acuerdo con los requerimientos planteado por TPMENS. En este caso, la arquitectura más adecuada es la de",
+  "options": [
+   {
+    "key": "A",
+    "text": "repositorio."
+   },
+   {
+    "key": "B",
+    "text": "eventos."
+   },
+   {
+    "key": "C",
+    "text": "aspectos."
+   },
+   {
+    "key": "D",
+    "text": "multiniveles."
+   }
+  ],
+  "correctOption": "D",
+  "tags": [
+   "arquitectura-multinivel",
+   "arquitectura-de-software",
+   "estilos-arquitectonicos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q07",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 7
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Arquitectura de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Para posibilitar la integración de los componentes del nuevo sistema de la empresa, junto a los aplicativos existentes, de manera que no afecte el traspaso de información entre los clientes, se utilizan mecanismos de coordinación para la transferencia de dicha información.\n\nLa arquitectura que debe utilizarse es",
+  "options": [
+   {
+    "key": "A",
+    "text": "por capas."
+   },
+   {
+    "key": "B",
+    "text": "centrada en datos."
+   },
+   {
+    "key": "C",
+    "text": "orientada por eventos."
+   },
+   {
+    "key": "D",
+    "text": "orientada por objetos."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "arquitectura-centrada-en-datos",
+   "arquitectura-de-software",
+   "integracion-de-sistemas"
+  ]
+ },
+ {
+  "id": "DS-2018-Q08",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 8
+  },
+  "contextId": "DS-2018-CTX-01",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Estudio de factibilidad",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "El desarrollo del sistema de información implica que la empresa Tensoft realice una serie de etapas establecidas como el ciclo de vida, una de ellas es el estudio de factibilidad que identifica las necesidades por satisfacer con la aplicación computacional. Teniendo en cuenta lo anterior, en el desarrollo de este sistema, el aspecto principal para el desarrollo del proyecto es",
+  "options": [
+   {
+    "key": "A",
+    "text": "técnico."
+   },
+   {
+    "key": "B",
+    "text": "económico."
+   },
+   {
+    "key": "C",
+    "text": "operacional."
+   },
+   {
+    "key": "D",
+    "text": "administrativo."
+   }
+  ],
+  "correctOption": "A",
+  "tags": [
+   "estudio-de-factibilidad",
+   "factibilidad-tecnica",
+   "ciclo-de-vida-del-software"
+  ]
+ },
+ {
+  "id": "DS-2018-Q09",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 9
+  },
+  "contextId": null,
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Programación orientada a objetos",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "En el contexto de la programación orientada a objetos es posible realizar operaciones de una clase sin instanciar objetos de la misma, porque",
+  "options": [
+   {
+    "key": "A",
+    "text": "se pueden invocar métodos heredados de su superclase."
+   },
+   {
+    "key": "B",
+    "text": "se pueden invocar métodos estáticos de la misma clase."
+   },
+   {
+    "key": "C",
+    "text": "los métodos de la clase pueden haber sido redefinidos."
+   },
+   {
+    "key": "D",
+    "text": "los métodos de la clase pueden haber sido sobrecargados."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "metodos-estaticos",
+   "programacion-orientada-a-objetos",
+   "clases-y-objetos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q10",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 10
+  },
+  "contextId": null,
+  "competencia": "Aplicar los conocimientos de las matemáticas, las ciencias, la tecnología y las ciencias de la ingeniería, para especificar de forma detallada un producto tecnológico.",
+  "contentArea": "Programación orientada a objetos",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "El polimorfismo es una propiedad potente dentro del paradigma de orientación a objetos, el cual se implementa a menudo mediante la técnica de redefinición de métodos. Un método puede ser redefinido en una subclase si es marcado en la superclase como",
+  "options": [
+   {
+    "key": "A",
+    "text": "abreviado."
+   },
+   {
+    "key": "B",
+    "text": "sobrecargado."
+   },
+   {
+    "key": "C",
+    "text": "estático."
+   },
+   {
+    "key": "D",
+    "text": "abstracto."
+   }
+  ],
+  "correctOption": "D",
+  "tags": [
+   "polimorfismo",
+   "metodos-abstractos",
+   "herencia",
+   "programacion-orientada-a-objetos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q11",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 11
+  },
+  "contextId": "DS-2018-CTX-02",
+  "competencia": "Aplicar los conocimientos de las matemáticas, las ciencias, la tecnología y las ciencias de la ingeniería, para especificar de forma detallada un producto tecnológico.",
+  "contentArea": "Pruebas de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "El encargado del plan de pruebas definió que, después de hacer las pruebas de unidad, se deben realizar pruebas de integración. Considerando la estructura del programa, se debe seleccionar la estrategia de integración",
+  "options": [
+   {
+    "key": "A",
+    "text": "ascendente, para comenzar con los módulos \"DatosGeneral\" y \"DatosClase\"."
+   },
+   {
+    "key": "B",
+    "text": "descendente primero en profundidad, para integrar \"DatosClase\" justo antes del último módulo."
+   },
+   {
+    "key": "C",
+    "text": "descendente primero en anchura, para dejar de último el módulo \"DatosClase\"."
+   },
+   {
+    "key": "D",
+    "text": "no incremental, para verificar la funcionalidad completa con todos los módulos de una vez."
+   }
+  ],
+  "correctOption": "A",
+  "tags": [
+   "pruebas-de-integracion",
+   "integracion-ascendente",
+   "pruebas-de-software"
+  ]
+ },
+ {
+  "id": "DS-2018-Q12",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 12
+  },
+  "contextId": "DS-2018-CTX-03",
+  "competencia": "Analizar alternativas de solución y selecciona la más adecuada, teniendo en cuenta criterios técnicos, económicos, financieros, sociales, éticos y ambientales.",
+  "contentArea": "Diseño de interfaces de usuario",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "El diseño de interfaz gráfica más indicado para mostrar los resultados de las ventas al gerente general es",
+  "options": [
+   {
+    "key": "A",
+    "text": "Opción A (ver imagen)."
+   },
+   {
+    "key": "B",
+    "text": "Opción B (ver imagen)."
+   },
+   {
+    "key": "C",
+    "text": "Opción C (ver imagen)."
+   },
+   {
+    "key": "D",
+    "text": "Opción D (ver imagen)."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "diseno-de-interfaces",
+   "visualizacion-de-datos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q13",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 13
+  },
+  "contextId": null,
+  "competencia": "Aplicar los conocimientos de las matemáticas, las ciencias, la tecnología y las ciencias de la ingeniería, para especificar de forma detallada un producto tecnológico.",
+  "contentArea": "Patrones de diseño",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Para recorrer una colección sin depender de su implementación, se puede utilizar un patrón de diseño de tipo",
+  "options": [
+   {
+    "key": "A",
+    "text": "prototipo, porque conviene realizar ensayos de recorridos antes de decidir una implementación definitiva."
+   },
+   {
+    "key": "B",
+    "text": "interfaz, porque de esta manera se establece un comportamiento abstracto que puede implementarse posteriormente."
+   },
+   {
+    "key": "C",
+    "text": "iterador, porque este define operaciones de avance, retroceso y detección de terminación en una colección abstracta."
+   },
+   {
+    "key": "D",
+    "text": "fachada, porque este abstrae la selección de los servicios de un sistema sin importar su implementación."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "patrones-de-diseno",
+   "patron-iterador"
+  ]
+ },
+ {
+  "id": "DS-2018-Q14",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 14
+  },
+  "contextId": "DS-2018-CTX-04",
+  "competencia": "Aplicar los conocimientos de las matemáticas, las ciencias, la tecnología y las ciencias de la ingeniería, para especificar de forma detallada un producto tecnológico.",
+  "contentArea": "Diagramas UML",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Para garantizar que el diagrama de secuencia sea consistente con el diagrama de clases, se debe verificar que el objeto de la clase A debe invocar la",
+  "options": [
+   {
+    "key": "A",
+    "text": "operación_X() del objeto de la clase B."
+   },
+   {
+    "key": "B",
+    "text": "operación_Y() del objeto de la clase B."
+   },
+   {
+    "key": "C",
+    "text": "operación_Z() diferente de operación_Y() y de operación_W() del objeto de la clase B."
+   },
+   {
+    "key": "D",
+    "text": "operación_W() del objeto de la clase B."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "uml",
+   "diagrama-de-secuencia",
+   "diagrama-de-clases"
+  ]
+ },
+ {
+  "id": "DS-2018-Q15",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 15
+  },
+  "contextId": null,
+  "competencia": "Aplicar los conocimientos de las matemáticas, las ciencias, la tecnología y las ciencias de la ingeniería, para especificar de forma detallada un producto tecnológico.",
+  "contentArea": "Pruebas de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Se creó un software para los puntos de venta de un supermercado, el cual permitirá la automatización del pago en las cajas registradoras, y dar soporte a servicios más rápidos, baratos y mejores. Concretamente, la meta incluye: pago rápido de los clientes, análisis rápido y exacto de las ventas y control automático del inventario. Una vez el software se comenzó a utilizar en el supermercado se encontró el siguiente defecto: \"No calcula en forma correcta el total de la venta actual; no incluye el impuesto\". Este error debió ser detectado en las pruebas de",
+  "options": [
+   {
+    "key": "A",
+    "text": "caja blanca."
+   },
+   {
+    "key": "B",
+    "text": "caja negra."
+   },
+   {
+    "key": "C",
+    "text": "usabilidad."
+   },
+   {
+    "key": "D",
+    "text": "rendimiento."
+   }
+  ],
+  "correctOption": "A",
+  "tags": [
+   "pruebas-de-software",
+   "caja-blanca"
+  ]
+ },
+ {
+  "id": "DS-2018-Q16",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 16
+  },
+  "contextId": "DS-2018-CTX-05",
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Patrones de diseño",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Se decide utilizar este patrón en el diseño de una aplicación para visualización de notas de un curso. Tres objetos gráficos presentarán la información observada, del mismo conjunto de notas, en diferentes formatos: una tabla que presenta todas las notas de los estudiantes, un gráfico de barras que expone el número de alumnos por rangos de notas y un cuadro de texto con la nota promedio del curso. Llevar a cabo esta implementación utilizando el patrón Observador implica que",
+  "options": [
+   {
+    "key": "A",
+    "text": "las notas deberían ser datos compartidos para todas las clases gráficas y heredarse como atributos de la clase Observador."
+   },
+   {
+    "key": "B",
+    "text": "se implementen tres subclases de la clase Sujeto para representar los tres objetos gráficos observadores y una subclase de la clase Observador para representar el objeto que contiene las notas."
+   },
+   {
+    "key": "C",
+    "text": "las clases gráficas deben suscribirse como observadoras en una clase tipo Sujeto y esta subscripción se daría por terminada una vez se actualicen los datos publicados por las clases gráficas."
+   },
+   {
+    "key": "D",
+    "text": "las clases gráficas deberían heredar de la clase Observador para notificarse de los cambios de notas y desplegar de nuevo la información modificada en el formato correspondiente."
+   }
+  ],
+  "correctOption": "D",
+  "tags": [
+   "patron-observador",
+   "patrones-de-diseno"
+  ]
+ },
+ {
+  "id": "DS-2018-Q17",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 17
+  },
+  "contextId": null,
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Arquitectura de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "En la arquitectura modelo-vista-controlador (MVC) los objetos del mundo del problema se representan mediante clases de tipo",
+  "options": [
+   {
+    "key": "A",
+    "text": "interfaz."
+   },
+   {
+    "key": "B",
+    "text": "frontera."
+   },
+   {
+    "key": "C",
+    "text": "entidad."
+   },
+   {
+    "key": "D",
+    "text": "control."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "arquitectura-mvc",
+   "arquitectura-de-software"
+  ]
+ },
+ {
+  "id": "DS-2018-Q18",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 18
+  },
+  "contextId": null,
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Programación orientada a objetos",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Para el desarrollo de un sistema se han definido un conjunto de clases. Si se tienen las clases C1 y C2, donde la clase C2 posee además de sus propios atributos, los atributos de la clase C1.\n\nLa mejor forma de definir la clase C2 es definiendo la clase",
+  "options": [
+   {
+    "key": "A",
+    "text": "C1 heredada de la clase C2."
+   },
+   {
+    "key": "B",
+    "text": "C2 heredada de la clase C1."
+   },
+   {
+    "key": "C",
+    "text": "C1 con todos sus atributos públicos."
+   },
+   {
+    "key": "D",
+    "text": "C1 con todos sus atributos privados."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "herencia",
+   "programacion-orientada-a-objetos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q19",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 19
+  },
+  "contextId": null,
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Pruebas de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Una empresa de desarrollo de software centra su negocio en la construcción de soluciones aplicando el desarrollo basado en componentes, lo cual le ha permitido reutilizar componentes de acuerdo con las características de funcionalidad, diseño e implementación de cada proyecto. En el proceso de aseguramiento de calidad de un producto, la gerencia del proyecto determinó disminuir el tiempo y los recursos asignados al inicio del proyecto y a la ejecución de pruebas de unidad, dado que",
+  "options": [
+   {
+    "key": "A",
+    "text": "al reutilizar componentes se espera que estos hayan sido probados suficientemente antes de entregarlos."
+   },
+   {
+    "key": "B",
+    "text": "en el enfoque de componentes el aseguramiento de calidad con pruebas de validación no es importante."
+   },
+   {
+    "key": "C",
+    "text": "las pruebas de aceptación son más importantes que las demás."
+   },
+   {
+    "key": "D",
+    "text": "la prueba sobre la interoperabilidad de componentes garantiza el funcionamiento de cada componente."
+   }
+  ],
+  "correctOption": "A",
+  "tags": [
+   "desarrollo-basado-en-componentes",
+   "pruebas-de-unidad"
+  ]
+ },
+ {
+  "id": "DS-2018-Q20",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 20
+  },
+  "contextId": null,
+  "competencia": "Aplicar los conocimientos de las matemáticas, las ciencias, la tecnología y las ciencias de la ingeniería, para especificar de forma detallada un producto tecnológico.",
+  "contentArea": "Modelos de ciclo de vida del software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Cuando un cliente define un conjunto de objetivos generales para el desarrollo de software, pero no logra identificar los requisitos de entrada, procesamiento o salida detalladamente, el mejor proceso de desarrollo de software para este caso es el modelo de",
+  "options": [
+   {
+    "key": "A",
+    "text": "proceso unificado."
+   },
+   {
+    "key": "B",
+    "text": "prototipos."
+   },
+   {
+    "key": "C",
+    "text": "cascada."
+   },
+   {
+    "key": "D",
+    "text": "desarrollo basado en componentes."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "modelo-de-prototipos",
+   "ciclo-de-vida-del-software"
+  ]
+ },
+ {
+  "id": "DS-2018-Q21",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 21
+  },
+  "contextId": null,
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Ingeniería de requisitos",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Para el desarrollo de un software se requiere un levantamiento de información con el apoyo de herramientas técnicas que permitan comprender el sistema por solucionar junto a los procesos, procedimientos y documentos intervinientes durante el flujo de la información que se presenta en un sistema. La empresa S y S lleva a cabo el intercambio de productos de tecnología móvil y para esto un empleado se encarga del registro y control de los productos en libros, generando informes diarios, semanales y mensuales.\n\nSegún lo anterior y teniendo en cuenta el proceso de intercambio de productos, las herramientas y su aplicación más precisa en la empresa para identificar los requerimientos para el desarrollo de un software deben ser",
+  "options": [
+   {
+    "key": "A",
+    "text": "una entrevista y un cuestionario cerrado al empleado de registro y control de productos para establecer la periodicidad de los informes que se requieren para llevar a cabo este proceso."
+   },
+   {
+    "key": "B",
+    "text": "un cuestionario cerrado al empleado de registro y control y la observación directa para identificar los problemas y características que se llevan a cabo en este proceso."
+   },
+   {
+    "key": "C",
+    "text": "una entrevista y observación directa al proceso de registro y control, libros e informes periódicos para comprender cómo se lleva a cabo este proceso."
+   },
+   {
+    "key": "D",
+    "text": "un cuestionario abierto y revisar los libros e informes periódicos para identificar la forma de registro habitual de los productos para comprender cómo se lleva a cabo este proceso."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "ingenieria-de-requisitos",
+   "levantamiento-de-requisitos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q22",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 22
+  },
+  "contextId": null,
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Bases de datos",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "Un estudiante puede matricular muchos cursos y cada uno de estos puede ser matriculado por muchos estudiantes, lo que implica una relación de muchos a muchos. Después de hacer el modelo entidad relación, aplicando la teoría de la normalización, la mejor forma de resolver este caso es:",
+  "options": [
+   {
+    "key": "A",
+    "text": "creando una entidad estudiante, una entidad curso y una entidad intersección estudiante por curso."
+   },
+   {
+    "key": "B",
+    "text": "creando una entidad estudiante-curso con todos los atributos de las entidades estudiante y curso."
+   },
+   {
+    "key": "C",
+    "text": "creando una entidad estudiante, una entidad curso y una entidad intersección estudiante por curso. Esta última contiene la unión de los esquemas de estudiante y curso."
+   },
+   {
+    "key": "D",
+    "text": "creando una entidad estudiante y una entidad curso, donde la entidad estudiante contiene un atributo que hace parte de su clave primaria y referencia la clave primaria de la entidad curso."
+   }
+  ],
+  "correctOption": "A",
+  "tags": [
+   "modelo-entidad-relacion",
+   "normalizacion",
+   "bases-de-datos"
+  ]
+ },
+ {
+  "id": "DS-2018-Q23",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 23
+  },
+  "contextId": "DS-2018-CTX-06",
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Arquitectura de software",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "En el contexto del caso de estudio WebGallery los compradores realizan el pago usando el botón PSE o una tarjeta de crédito. Sin embargo, este proceso es lento particularmente en horas de gran afluencia de transacciones. De esta manera, la demora en tiempo de una transacción se vuelve inaceptable para el comprador, conduciendo a intentos repetidos del pago (oprimiendo varias veces el botón Pagar), lo que genera doble pago o abandono de la transacción por parte del comprador.\n\nLa forma de resolver esta situación por parte de WebGallery es:",
+  "options": [
+   {
+    "key": "A",
+    "text": "incrementando la capacidad de procesamiento del servidor de pagos para mejorar el tiempo de respuesta."
+   },
+   {
+    "key": "B",
+    "text": "aumentando el número de servidores que atienden los pagos, balanceando así la cantidad de solicitudes simultaneas."
+   },
+   {
+    "key": "C",
+    "text": "mostrando un mensaje de terminación de compra y confirmando por correo electrónico más adelante."
+   },
+   {
+    "key": "D",
+    "text": "aumentando el ancho de banda de la red para reducir el tiempo de conexión con el servidor de autorización de pagos."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "arquitectura-de-software",
+   "procesamiento-asincrono",
+   "webgallery"
+  ]
+ },
+ {
+  "id": "DS-2018-Q24",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 24
+  },
+  "contextId": "DS-2018-CTX-07",
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Modelado de dominio",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "En el contexto del caso se menciona que un artista es un usuario que publica obras de arte. De los siguientes diagramas de dominio el que mejor representa esta afirmación es:",
+  "options": [
+   {
+    "key": "A",
+    "text": "Diagrama A (ver imagen)."
+   },
+   {
+    "key": "B",
+    "text": "Diagrama B (ver imagen)."
+   },
+   {
+    "key": "C",
+    "text": "Diagrama C (ver imagen)."
+   },
+   {
+    "key": "D",
+    "text": "Diagrama D (ver imagen)."
+   }
+  ],
+  "correctOption": "B",
+  "tags": [
+   "modelado-de-dominio",
+   "uml",
+   "webgallery"
+  ]
+ },
+ {
+  "id": "DS-2018-Q25",
+  "module": "DS",
+  "source": {
+   "cuadernillo": "Cuadernillo Saber Pro — Diseño de Software",
+   "year": 2018,
+   "publisher": "ICFES",
+   "url": "https://www.icfes.gov.co/wp-content/uploads/2025/01/14_02_diseno_software_Cuadernillo_de_preguntas_diseno_de_software_saber_pro_2018.pdf",
+   "originalNumber": 25
+  },
+  "contextId": "DS-2018-CTX-08",
+  "competencia": "Identificar y formular un problema de diseño a partir del análisis de una situación contextualizada, basado en información que puede ser incompleta, sobrante o incierta.",
+  "contentArea": "Casos de uso",
+  "situationContext": "laboral",
+  "kind": "single-select",
+  "prompt": "En el caso WebGallery se describe la forma en que un comprador adquiere las obras de arte. Además, se debe tener en cuenta que el comprador, al realizar el pago, puede opcionalmente dar un aporte voluntario con destino a un fondo mutuo de ayuda a los artistas con dificultades económicas.\n\nEl modelo de casos de uso de WebGallery que mejor representa la interacción entre un comprador y la plataforma web es:",
+  "options": [
+   {
+    "key": "A",
+    "text": "Diagrama A (ver imagen)."
+   },
+   {
+    "key": "B",
+    "text": "Diagrama B (ver imagen)."
+   },
+   {
+    "key": "C",
+    "text": "Diagrama C (ver imagen)."
+   },
+   {
+    "key": "D",
+    "text": "Diagrama D (ver imagen)."
+   }
+  ],
+  "correctOption": "C",
+  "tags": [
+   "casos-de-uso",
+   "uml",
+   "webgallery"
+  ]
+ }
+]
+export const CONTEXTS = [
+ {
+  "id": "DS-2018-CTX-01",
+  "module": "DS",
+  "type": "text",
+  "title": "Caso TPMENS / TENSOFT — sistema de información corporativo",
+  "body": "TPMENS, una empresa estadounidense con filiales en Europa y Asia, se especializa en la producción y el suministro de partes electrónicas a la industria automotriz, aeronáutica y componentes de sonido. La dirección de la compañía, con miras a tener una mayor cobertura a nivel global y advertidas por el incremento en la demanda de productos y servicios, ve la necesidad de contratar a la empresa TENSOFT para el desarrollo e implementación de una solución informática que permita lograr ese objetivo.\n\nDespués de un diagnóstico inicial, los analistas de TENSOFT encontraron que:\n\n• Se cuenta con algunas funciones automatizadas relacionadas con las áreas de producción, mercadeo y finanzas de la compañía. Sin embargo, estas funciones no están integradas entre sí, lo que dificulta la consolidación de la información. Esto implica pérdida de tiempo en la toma de decisiones.\n• No hay un sistema integrado que proporcione en línea la información de producción, inventarios y estados financieros.\n• El manejo y la elaboración de informes y reportes financieros son básicos y planos.\n• No existen reportes gráficos unificados ni consolidados.\n• No hay buen manejo en el flujo de información ni control documental.\n• No se cuenta con aplicativos de gestión sobre la relación con los consumidores.\n\nEl nuevo sistema de información deberá contemplar:\n\n• La integración con los sistemas existentes actualmente por medio de bases de datos centralizadas.\n• Escalabilidad y transaccionalidad.\n\nPor otro lado, se debe tener en cuenta que en las fases de diseño e implementación del nuevo sistema de información, se podrán modificar los requerimientos y especificaciones de este. Además, al considerar el tiempo como un recurso primario que debe optimizarse, se deberá hacer uso de metodologías y procedimientos estándares para el análisis, diseño, programación y prueba.",
+  "appliesTo": [
+   "DS-2018-Q01",
+   "DS-2018-Q02",
+   "DS-2018-Q03",
+   "DS-2018-Q04",
+   "DS-2018-Q05",
+   "DS-2018-Q06",
+   "DS-2018-Q07",
+   "DS-2018-Q08"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-02",
+  "module": "DS",
+  "type": "diagram",
+  "title": "Diagrama de módulos del programa (pregunta 11)",
+  "body": "Un software en desarrollo tiene 4 módulos. El módulo “DatosClase” es el módulo fundamental en términos de la lógica del programa, pero también el de mayor complejidad y mayor probabilidad de contener errores.",
+  "image": {
+   "src": "/saber/images/DS-2018-CTX-02.png",
+   "alt": "Diagrama de estructura del programa: el módulo \"Comunicación\" está en el nivel superior y llama a los módulos \"DatosGeneral\" y \"LeerDatos\" (nivel intermedio); ambos módulos, a su vez, llaman al módulo \"DatosClase\" en el nivel inferior. Es decir, DatosClase es invocado tanto desde DatosGeneral como desde LeerDatos, y estos dos son invocados desde Comunicación."
+  },
+  "appliesTo": [
+   "DS-2018-Q11"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-03",
+  "module": "DS",
+  "type": "image",
+  "title": "Opciones de interfaz gráfica para ventas por producto (pregunta 12)",
+  "body": "Una cadena de tiendas segmenta sus productos de consumo alimenticio en cinco grupos: Cereales, Empaquetados, Carnes, Verduras y Frutas. Se necesita una interfaz gráfica que le permita al gerente general comparar de manera rápida los totales de ventas del primer semestre de 2015 (en millones de pesos) para tomar decisiones. Se presentan cuatro posibles diseños de interfaz (A a D).",
+  "image": {
+   "src": "/saber/images/DS-2018-CTX-03.png",
+   "alt": "Cuatro mockups de interfaz gráfica etiquetados A a D. A: tabla titulada 'Ventas totales por producto para el primer semestre del 2015 (en millones de pesos)', con una fila 'Valor' (100, 35, 28, 201, 30) y una fila 'Producto' (Cereales, Empaquetados, Carnes, Verduras, Frutas). B: tabla con el mismo título y columnas 'Producto' (una lista desplegable rotulada 'Lista de productos') y 'Total', es decir, una plantilla genérica donde se elegiría un producto de una lista para ver su total, en lugar de mostrar todos los productos a la vez. C: gráfico de barras titulado 'Ventas totales para el primer semestre (en millones de pesos)', eje vertical de 0 a 250 en incrementos de 50, eje horizontal 'Productos' con una barra por cada categoría (Cereales, Empaquetados, Carnes, Verduras, Frutas) de alturas distintas. D: gráfico circular (de pastel) titulado 'Ventas totales para el primer semestre del 2015 (en millones de pesos)', con una leyenda de colores para Cereales, Empaquetados, Carnes, Verduras y Frutas, sin valores ni ejes visibles."
+  },
+  "appliesTo": [
+   "DS-2018-Q12"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-04",
+  "module": "DS",
+  "type": "diagram",
+  "title": "Diagrama de clases y de secuencia UML (pregunta 14)",
+  "body": "El ingeniero define un diagrama de clases UML con dos clases relacionadas por una asociación de multiplicidad 1 a 1, y luego un diagrama de secuencia entre un objeto de cada clase.",
+  "image": {
+   "src": "/saber/images/DS-2018-CTX-04.png",
+   "alt": "Diagrama de clases UML: Clase_A (con el método público +operacion_X(): void) se asocia con multiplicidad 1 a 1 con Clase_B; Clase_B tiene el método público +operacion_Y(): void y el método privado -operacion_W(): void. Diagrama de secuencia: dos líneas de vida, ':clase_A' y ':clase_B'; un mensaje sale del objeto :clase_A hacia el objeto :clase_B rotulado 'operación ?' (el nombre de la operación invocada no se muestra y es lo que la pregunta pide deducir)."
+  },
+  "appliesTo": [
+   "DS-2018-Q14"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-05",
+  "module": "DS",
+  "type": "diagram",
+  "title": "Diagrama del patrón de diseño Observador (pregunta 16)",
+  "body": "La figura ilustra el patrón de diseño orientado a objetos Observador (Observer), en su estructura clásica de cuatro elementos: Sujeto, Observador, SujetoConcreto y ObservadorConcreto.",
+  "image": {
+   "src": "/saber/images/DS-2018-CTX-05.png",
+   "alt": "Diagrama de clases UML del patrón Observador. La clase 'Sujeto' tiene los métodos Suscribir(Observador), cancelarSuscripcion(Observador) y notificar(); tiene una asociación llamada 'observadores' hacia la clase 'Observador', que declara el método modificar(). Una nota junto a Sujeto da el pseudocódigo de notificar(): 'For all s in Observadores s->modificar()' (recorre a todos los observadores suscritos invocando su modificar()). La clase 'SujetoConcreto' hereda (generalización) de 'Sujeto', tiene el atributo 'estado' y los métodos setEstado()/getEstado(). La clase 'ObservadorConcreto' hereda (generalización) de 'Observador', tiene el atributo 'estadoObservado', el método modificar(), y una referencia llamada 'sujeto' hacia SujetoConcreto; una nota indica el pseudocódigo 'estadoObservado = sujeto->getEstado()' (al notificarse, el observador concreto consulta el estado actual directamente al sujeto concreto)."
+  },
+  "appliesTo": [
+   "DS-2018-Q16"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-06",
+  "module": "DS",
+  "type": "text",
+  "title": "Caso WebGallery — plataforma de compraventa de obras de arte",
+  "body": "La galería WebGallery requiere una plataforma web para ofrecer sus servicios de intermediación en la compra y venta de obras de arte por Internet. WebGallery maneja dos tipos de usuario: artistas y compradores, y cada uno debe registrarse para tener acceso a la plataforma.\n\nLos artistas pueden publicar sus obras en la colección de la Galería describiendo las características físicas, estilo y valor de cada una. Los compradores acceden a las obras por Internet, para lo cual consultan la colección de obras, seleccionan la obra de arte que le interesa y validan el pago correspondiente. El valor final de compra se determina tomando el valor dado por el artista más la comisión del 2 % que gana WebGallery. Para realizar el pago se ofrecen al comprador dos opciones: usando el botón de pagos seguros en línea (PSE) o con tarjeta de crédito, esto se hace direccionando al comprador a la plataforma OnLinePayments, que se encarga de obtener la autorización de la entidad financiera a la que pertenece la cuenta o tarjeta y transfiere el dinero a una cuenta de WebGallery.",
+  "appliesTo": [
+   "DS-2018-Q23"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-07",
+  "module": "DS",
+  "type": "diagram",
+  "title": "Diagramas de dominio candidatos (pregunta 24)",
+  "body": "Cuatro diagramas de dominio candidatos (A a D) para representar que \"un artista es un usuario que publica obras de arte\", usando dos convenciones indicadas en la propia figura: Generalización (flecha de triángulo hueco, de la subclase hacia la superclase) y Composición (línea con rombo relleno del lado de la clase que compone/contiene a la otra).",
+  "image": {
+   "src": "/saber/images/DS-2018-CTX-07.png",
+   "alt": "Cuatro diagramas de clases UML. A: la clase Obra_de_Arte (nombre, descripción, estilo, valor) tiene una composición (rombo relleno del lado de Usuario) con la clase Usuario (user, nombre); por separado, Artista (curriculum, distinciones) es una generalización de Usuario (Artista hereda de Usuario); Artista no tiene ninguna relación directa con Obra_de_Arte. B: Usuario (user, nombre); Artista (curriculum, distinciones) es una generalización de Usuario; Artista tiene una composición (rombo relleno del lado de Artista) con Obra_de_Arte (nombre, descripción, estilo, valor). C: Usuario (user, nombre) tiene una composición (rombo relleno del lado de Usuario) con Artista (curriculum, distinciones) —es decir, Usuario 'compuesto de' Artista en vez de heredar—; Artista tiene una relación de generalización (flecha hueca) hacia Obra_de_Arte (nombre, descripción, estilo, valor) —es decir, Obra_de_Arte aparece como si fuera superclase de Artista—. D: Usuario (user, nombre) tiene una composición (rombo relleno del lado de Usuario) con Artista (curriculum, distinciones) —igual que en C, Usuario 'compuesto de' Artista en vez de heredar—; Artista tiene además una composición (rombo relleno del lado de Artista) con Obra_de_Arte (nombre, descripción, estilo, valor)."
+  },
+  "appliesTo": [
+   "DS-2018-Q24"
+  ]
+ },
+ {
+  "id": "DS-2018-CTX-08",
+  "module": "DS",
+  "type": "diagram",
+  "title": "Diagramas de casos de uso candidatos para el proceso de compra (pregunta 25)",
+  "body": "El caso WebGallery describe cómo un comprador adquiere obras de arte: consulta la colección, selecciona una obra y valida el pago, ya sea con el botón de pagos seguros en línea (PSE) o con tarjeta de crédito. Adicionalmente, al realizar el pago, el comprador puede, de forma opcional, hacer un aporte voluntario a un fondo de ayuda a los artistas. Se presentan cuatro diagramas de casos de uso candidatos (A a D) para representar esta interacción entre el actor Comprador y la plataforma.",
+  "image": {
+   "src": "/saber/images/DS-2018-CTX-08.png",
+   "alt": "Cuatro diagramas de casos de uso UML (A a D). El actor 'Comprador' se asocia en los cuatro diagramas con el caso de uso 'Comprador obra de arte' (rotulado así, tal como aparece en el cuadernillo). Los demás casos de uso son 'Consultar colección', 'Validar pago', 'Pagar con PSE', 'Pagar con tarjeta de crédito' y 'Donar al fondo de artistas'. A: 'Comprador obra de arte' se relaciona con <<extend>> hacia 'Consultar colección' y con <<extend>> hacia 'Validar pago'; 'Donar al fondo de artistas' se relaciona sin ninguna etiqueta (línea con flecha simple, sin estereotipo) hacia 'Validar pago'; 'Validar pago' se relaciona con <<Include>> hacia 'Pagar con PSE' y hacia 'Pagar con tarjeta de crédito'. B: 'Comprador obra de arte' se relaciona con <<Include>> hacia 'Consultar colección' y con <<Include>> hacia 'Validar pago'; 'Donar al fondo de artistas' se relaciona con <<extend>> hacia 'Validar pago'; 'Pagar con PSE' y 'Pagar con tarjeta de crédito' se relacionan con <<extend>> hacia 'Validar pago'. C: 'Comprador obra de arte' se relaciona con <<Include>> hacia 'Consultar colección' y con <<Include>> hacia 'Validar pago'; 'Donar al fondo de artistas' se relaciona con <<extend>> hacia 'Validar pago'; 'Pagar con PSE' y 'Pagar con tarjeta de crédito' se relacionan mediante una generalización (flecha de línea continua con punta triangular hueca, sin estereotipo) hacia 'Validar pago', es decir, se modelan como especializaciones de 'Validar pago' en lugar de extensiones. D: 'Comprador obra de arte' se relaciona mediante generalización (flecha continua, punta triangular hueca, sin estereotipo) hacia 'Consultar colección', y 'Validar pago' se relaciona de la misma forma (generalización sin estereotipo) hacia 'Comprador obra de arte'; 'Validar pago' se relaciona con <<Include>> hacia 'Donar al fondo de artistas'; 'Pagar con PSE' y 'Pagar con tarjeta de crédito' se relacionan con <<extend>> hacia 'Validar pago'."
+  },
+  "appliesTo": [
+   "DS-2018-Q25"
+  ]
+ }
+]

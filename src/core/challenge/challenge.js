@@ -24,6 +24,8 @@ export const POINTS = Object.freeze({
   explanation: 150,
   // "Va por buen camino": half the points, but it does not count as right.
   partialExplanation: 75,
+  // Knowing what you know: sure and right, or unsure and wrong.
+  calibration: 25,
 })
 
 export function isQuickExercise(exercise) {
@@ -131,4 +133,102 @@ export function normalizeChallengeText(value) {
 export function isTypedAnswerRight(value, exercise) {
   const answer = normalizeChallengeText(value)
   return answer !== '' && [exercise.answer, ...(exercise.alternatives ?? [])].some((accepted) => normalizeChallengeText(accepted) === answer)
+}
+
+/**
+ * Each round practices five study techniques, one per question, in this order.
+ * Apo names the technique on screen, so the round shows how one studies with
+ * Apropia instead of looking like any quiz.
+ */
+export const TECHNIQUES = Object.freeze({
+  recuperar: {
+    name: 'Recuperar sin mirar',
+    why: 'Sacar la respuesta de tu memoria la fija más que releer.',
+    skill: 'Recordar',
+  },
+  calibrar: {
+    name: 'Calibrar: ¿sabes lo que sabes?',
+    why: 'Decir qué tan seguro estás antes de responder te muestra qué repasar de verdad.',
+    skill: 'Calibrar',
+  },
+  detectar: {
+    name: 'Detectar errores',
+    why: 'Buscar lo falso obliga a revisar cada idea, no solo a reconocer la correcta.',
+    skill: 'Detectar errores',
+  },
+  conectar: {
+    name: 'Conectar ideas',
+    why: 'Relacionar conceptos arma la red que te deja usarlos juntos.',
+    skill: 'Conectar',
+  },
+  explicar: {
+    name: 'Explicar para entender',
+    why: 'Si lo explicas con tus palabras, lo entendiste.',
+    skill: 'Explicar',
+  },
+})
+
+export const TECHNIQUE_ORDER = Object.freeze(['recuperar', 'calibrar', 'detectar', 'conectar', 'explicar'])
+
+const ERROR_PROMPT = /\b(falsa|falso|incorrecta|incorrecto|equivocad[ao]|error)\b/i
+
+/** «¿Cuál de estas frases es falsa?»: marked in the banks, recognized by its wording in AI rounds. */
+export function isErrorSpotting(exercise) {
+  return exercise.type === 'choice' && (exercise.technique === 'detectar' || ERROR_PROMPT.test(exercise.prompt))
+}
+
+const isConnecting = (exercise) => exercise.type === 'match' || exercise.type === 'reorder'
+const isRecall = (exercise) => isQuickExercise(exercise) && !isConnecting(exercise) && !isErrorSpotting(exercise)
+
+const SLOT_RULES = Object.freeze({
+  recuperar: isRecall,
+  calibrar: isRecall,
+  detectar: isErrorSpotting,
+  conectar: isConnecting,
+  explicar: isExplanation,
+})
+
+/**
+ * The round: one question per technique. A topic without the right kind of
+ * question for a slot fills it with any quick one, labelled as recall, so a
+ * thin AI round still plays. Questions in `seen` (from earlier attempts) are
+ * used only when nothing new fits, so a retry is a different round.
+ *
+ * @returns {{ exercise: object, technique: string }[]}
+ */
+export function planRound(questions, { random = Math.random, seen = new Set() } = {}) {
+  const shuffled = shuffle(questions, random)
+  const pool = [...shuffled.filter((q) => !seen.has(q.id)), ...shuffled.filter((q) => seen.has(q.id))]
+  const take = (rule) => {
+    const i = pool.findIndex(rule)
+    return i === -1 ? null : pool.splice(i, 1)[0]
+  }
+
+  return TECHNIQUE_ORDER.map((technique) => {
+    const exercise = take(SLOT_RULES[technique])
+    if (exercise) return { exercise, technique }
+    if (technique === 'explicar') return null
+    const spare = take(isQuickExercise)
+    return spare ? { exercise: spare, technique: technique === 'calibrar' ? 'calibrar' : 'recuperar' } : null
+  }).filter(Boolean)
+}
+
+/** Being sure and right, or unsure and wrong, is knowing what you know. */
+export function isCalibrated({ sure, correct }) {
+  return sure === correct
+}
+
+/**
+ * One line per technique for the final screen: what the player handled and
+ * what is worth practicing again. Calibration counts as handled when the
+ * confidence matched the result, even if the answer was wrong; an explanation
+ * the AI could not judge is `null`.
+ */
+export function summarizeSkills(rounds) {
+  return rounds.map(({ technique, answer }) => {
+    let handled = technique === 'calibrar' ? isCalibrated(answer) : answer.correct
+    // The AI did not answer and the player moved on: not a mistake, just not judged.
+    if (answer.value?.verdict === 'skipped') handled = null
+    return { technique, skill: TECHNIQUES[technique].skill, handled }
+  })
 }

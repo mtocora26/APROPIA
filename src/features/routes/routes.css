@@ -235,7 +235,3 @@ a.route-lesson:hover {
   min-height: 44px;
 }
 
-/* Inicio */
-.course-card--cta {
-  border-color: var(--accent);
-}

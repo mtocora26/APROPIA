@@ -24,3 +24,9 @@ export const typed = (id, prompt, answer, alternatives, explanation, sentence) =
 export const match = (id, prompt, pairs, explanation) => ({ id, type: 'match', prompt, pairs, explanation })
 
 export const explain = (id, prompt, modelAnswer, hints) => ({ id, type: 'open', prompt, modelAnswer, hints })
+
+// «Encuentra el error»: solo una de las opciones es falsa, y esa es la respuesta.
+export const spotError = (id, prompt, options, answer, explanation) => ({
+  ...choice(id, prompt, options, answer, explanation),
+  technique: 'detectar',
+})

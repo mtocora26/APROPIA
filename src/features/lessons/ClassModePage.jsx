@@ -4,10 +4,8 @@ import { getCourse } from '../../app/courseCatalog.js'
 import { findLesson } from '../../domain/course.js'
 import { speechLang } from '../../core/speech/speech.js'
 import Icon from '../../ui/Icon.jsx'
-import SpeakButton from '../../ui/SpeakButton.jsx'
-import ExercisePrompt from '../exercises/types/ExercisePrompt.jsx'
-import PseintSandbox from '../sandbox/PseintSandbox.jsx'
-import { buildClassSlides, exerciseMaterial, firstExerciseIndex, moveSlide, revealedAnswer, slideStage } from './classMode.js'
+import ClassExercise from './ClassExercise.jsx'
+import { buildClassSlides, firstExerciseIndex, moveSlide, slideStage } from './classMode.js'
 import LessonTheory from './LessonTheory.jsx'
 import { lessonPath } from './paths.js'
 import './classMode.css'
@@ -32,15 +30,10 @@ function ClassModePage() {
 function ClassMode({ course, lesson }) {
   const slides = buildClassSlides(lesson)
   const lang = speechLang(course.language)
-  const context = { alphabet: course.alphabet }
   const [index, setIndex] = useState(0)
-  const [revealed, setRevealed] = useState(false)
-  const [hintShown, setHintShown] = useState(false)
 
   function show(next) {
     setIndex(next)
-    setRevealed(false)
-    setHintShown(false)
   }
 
   function go(step) {
@@ -60,7 +53,6 @@ function ClassMode({ course, lesson }) {
   })
 
   const slide = slides[index]
-  const answer = slide.kind === 'exercise' ? revealedAnswer(slide.exercise, context) : null
 
   return (
     <section className="class-mode">
@@ -89,56 +81,7 @@ function ClassMode({ course, lesson }) {
           <LessonTheory key={index} blocks={[slide.block]} lang={lang} />
         ) : (
           <>
-            <p className="class-mode__instruction">
-              {slide.exercise.classInstruction ?? (slide.exercise.code || slide.exercise.type === 'code'
-                ? 'En parejas: escriban y prueben el algoritmo aquí mismo. Luego comparen soluciones.'
-                : 'Pidan una respuesta al grupo y que alguien explique por qué.')}
-            </p>
-            <ExercisePrompt exercise={slide.exercise} />
-            {slide.exercise.type === 'dialogue' ? (
-              <ol className="class-mode__material">
-                {slide.exercise.lines.map((line, i) => (
-                  <li key={i}>
-                    <strong>{line.who}:</strong> {line.text ?? (line.options ?? []).join('  /  ')}
-                  </li>
-                ))}
-              </ol>
-            ) : slide.exercise.type === 'code' ? (
-              <PseintSandbox key={slide.exercise.id} initialCode={slide.exercise.starter ?? ''} rows={10} />
-            ) : slide.exercise.type !== 'open' ? (
-              <ul className="class-mode__material">
-                {exerciseMaterial(slide.exercise).map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            ) : null}
-
-            {(slide.exercise.type === 'open' || slide.exercise.type === 'code') && !revealed && slide.exercise.hints?.length > 0 && (
-              <div className="class-mode__hints">
-                <button type="button" onClick={() => setHintShown(true)} disabled={hintShown}>
-                  {hintShown ? 'Pista visible' : 'Mostrar pista'}
-                </button>
-                {hintShown && <p>{slide.exercise.hints[0]}</p>}
-              </div>
-            )}
-
-            {revealed ? (
-              <>
-                {answer && (
-                  <p className={`class-mode__answer${slide.exercise.code || slide.exercise.type === 'code' ? ' class-mode__answer--code' : ''}`}>
-                    <strong lang={course.language}>{answer}</strong>
-                    {slide.exercise.type !== 'match' && slide.exercise.type !== 'dialogue' && !slide.exercise.code && slide.exercise.type !== 'code' && (
-                      <SpeakButton text={answer} lang={lang} />
-                    )}
-                  </p>
-                )}
-                {slide.exercise.explanation && <p>{slide.exercise.explanation}</p>}
-              </>
-            ) : (
-              <button type="button" className="class-mode__reveal" onClick={() => setRevealed(true)}>
-                Mostrar respuesta
-              </button>
-            )}
+            <ClassExercise key={index} course={course} lesson={lesson} exercise={slide.exercise} />
           </>
         )}
       </div>

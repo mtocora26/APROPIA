@@ -5,17 +5,24 @@ const HURRY_MS = 5_000
 
 /**
  * Countdown bar for one question. Remount it (with `key`) for each question;
- * it calls `onExpire` once when time runs out and freezes while `running` is false.
+ * it calls `onHurry` once when the last seconds start, `onExpire` once when
+ * time runs out, and freezes while `running` is false.
  */
-function QuestionTimer({ limitMs, startedAt, running, onExpire }) {
+function QuestionTimer({ limitMs, startedAt, running, onExpire, onHurry }) {
   const [now, setNow] = useState(startedAt)
   const expire = useEffectEvent(onExpire)
+  const hurry = useEffectEvent(() => onHurry?.())
 
   useEffect(() => {
     if (!running) return undefined
+    let hurried = false
     const timer = setInterval(() => {
       const current = Date.now()
       setNow(current)
+      if (!hurried && limitMs - (current - startedAt) <= HURRY_MS) {
+        hurried = true
+        hurry()
+      }
       if (current - startedAt >= limitMs) {
         clearInterval(timer)
         expire()
@@ -32,7 +39,8 @@ function QuestionTimer({ limitMs, startedAt, running, onExpire }) {
       <span className="reto-timer__track" aria-hidden="true">
         <span className="reto-timer__bar" style={{ transform: `scaleX(${remaining / limitMs})` }} />
       </span>
-      <span className="reto-timer__seconds" aria-label={`Quedan ${seconds} segundos`}>
+      {/* In the last seconds each new number beats once. */}
+      <span key={remaining <= HURRY_MS ? seconds : 'calm'} className="reto-timer__seconds" aria-label={`Quedan ${seconds} segundos`}>
         {seconds} s
       </span>
     </div>

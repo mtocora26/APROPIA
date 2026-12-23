@@ -1,0 +1,101 @@
+import { toRecord } from './engine.js'
+import { DEFAULT_GOAL, MAX_GOAL, MIN_GOAL } from './daily.js'
+import { applyAnswers, boxSummary, dueQuestionIds } from './review.js'
+
+export const SABER_SESSIONS_KEY = 'apropia.saber.sessions'
+export const SABER_REVIEW_KEY = 'apropia.saber.review'
+export const SABER_SETTINGS_KEY = 'apropia.saber.settings'
+export const SABER_VERSION = 1
+export const MAX_SABER_SESSIONS = 200
+
+export class SaberStorageError extends Error {
+  constructor(message, options) {
+    super(message, options)
+    this.name = 'SaberStorageError'
+  }
+}
+
+/**
+ * Historial de sesiones y cola de repaso de la práctica Saber.
+ * Las claves empiezan por `apropia.` y por eso se sincronizan con la base de datos como el resto.
+ * Es del tutor, no de un estudiante: clave global.
+ */
+export class SaberRepository {
+  constructor({ storage = globalThis.localStorage } = {}) {
+    this.storage = storage
+  }
+
+  #read(key, fallback) {
+    let raw
+    try {
+      raw = this.storage.getItem(key)
+    } catch (error) {
+      throw new SaberStorageError('No se pudo leer el progreso de Saber', { cause: error })
+    }
+    if (raw === null) return fallback
+    try {
+      const data = JSON.parse(raw)
+      if (data?.version !== SABER_VERSION) throw new TypeError('formato desconocido')
+      return data
+    } catch (error) {
+      throw new SaberStorageError('El progreso de Saber guardado no es válido', { cause: error })
+    }
+  }
+
+  #write(key, data) {
+    try {
+      this.storage.setItem(key, JSON.stringify(data))
+    } catch (error) {
+      throw new SaberStorageError('No se pudo guardar el progreso de Saber', { cause: error })
+    }
+  }
+
+  getSessions() {
+    return this.#read(SABER_SESSIONS_KEY, { version: SABER_VERSION, sessions: [] }).sessions
+  }
+
+  getReviewState() {
+    return this.#read(SABER_REVIEW_KEY, { version: SABER_VERSION, entries: {} }).entries
+  }
+
+  /** Guarda la sesión terminada y actualiza la cola de repaso. Una sesión con el mismo id no se duplica. */
+  recordSession(session) {
+    const record = toRecord(session)
+    const sessions = this.getSessions()
+    if (sessions.some((s) => s.id === record.id)) return record
+    this.#write(SABER_SESSIONS_KEY, { version: SABER_VERSION, sessions: [...sessions, record].slice(-MAX_SABER_SESSIONS) })
+    this.#write(SABER_REVIEW_KEY, { version: SABER_VERSION, entries: applyAnswers(this.getReviewState(), record.answers) })
+    return record
+  }
+
+  /** Meta de preguntas por día. */
+  getSettings() {
+    const saved = this.#read(SABER_SETTINGS_KEY, null)
+    const goal = Number(saved?.goal)
+    return { goal: Number.isInteger(goal) && goal >= MIN_GOAL && goal <= MAX_GOAL ? goal : DEFAULT_GOAL }
+  }
+
+  saveSettings(settings) {
+    const next = { ...this.getSettings(), ...settings }
+    this.#write(SABER_SETTINGS_KEY, { version: SABER_VERSION, ...next })
+    return this.getSettings()
+  }
+
+  /** Ids de las preguntas que ya respondiste alguna vez. */
+  answeredIds() {
+    return new Set(this.getSessions().flatMap((s) => s.answers.map((a) => a.questionId)))
+  }
+
+  dueQuestionIds(moduleFilter = null) {
+    return dueQuestionIds(this.getReviewState(), moduleFilter)
+  }
+
+  boxSummary() {
+    return boxSummary(this.getReviewState())
+  }
+
+  clear() {
+    this.storage.removeItem(SABER_SESSIONS_KEY)
+    this.storage.removeItem(SABER_REVIEW_KEY)
+  }
+}

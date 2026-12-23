@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import OptionContent from '../../../ui/OptionContent.jsx'
 
 function ChoiceAnswer({ exercise, onAnswer, disabled }) {
   const [selected, setSelected] = useState(null)
@@ -18,7 +19,7 @@ function ChoiceAnswer({ exercise, onAnswer, disabled }) {
           onClick={() => choose(option)}
           disabled={disabled}
         >
-          {option}
+          <OptionContent value={option} />
         </button>
       ))}
     </div>

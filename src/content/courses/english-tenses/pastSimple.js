@@ -762,6 +762,7 @@ export const PAST_SIMPLE = {
     },
     {
       id: 'ps-l7-lectura-1',
+      reading: true, // sus preguntas dependen del texto: no salen en repasos ni en la práctica libre
       title: 'Lectura: A Trip to the Mountains',
       theory: [
         {
@@ -802,6 +803,7 @@ export const PAST_SIMPLE = {
     },
     {
       id: 'ps-l8-lectura-2',
+      reading: true, // sus preguntas dependen del texto: no salen en repasos ni en la práctica libre
       title: 'Lectura: The Missing Wallet',
       theory: [
         {
@@ -903,5 +905,9 @@ export const PAST_SIMPLE = {
     { id: 'ps-r16', from: 'ps-l8-lectura-2', type: 'hunt', prompt: 'Detective: toca la palabra incorrecta.', tokens: ['Did', 'you', 'found', 'the', 'wallet?'], wrongIndex: 2, correction: 'Did you find the wallet?' },
     { id: 'ps-r17', from: 'ps-l-reto-creativo', type: 'open', picture: '🚀🌙👽', prompt: 'Inventa tu propia aventura de ayer: algo imposible que hiciste (3 frases).', hints: ['Yesterday I flew to ...', 'I met ...', 'We ...'], modelAnswer: 'Yesterday I flew to the moon. I met a friendly alien. We ate pizza together.' },
     { id: 'ps-r18', from: 'ps-l-reto-creativo', type: 'hunt', prompt: 'Detective: toca la palabra incorrecta.', tokens: ['They', 'meeted', 'at', 'the', 'station.'], wrongIndex: 1, correction: 'They met at the station.' },
+    { id: 'ps-r21', from: 'ps-l7-lectura-1', type: 'reorder', prompt: 'Ordena: Ellos armaron su carpa.', tokens: ['They', 'set', 'up', 'their', 'tent.'], answer: ['They', 'set', 'up', 'their', 'tent.'] },
+    { id: 'ps-r22', from: 'ps-l7-lectura-1', type: 'hunt', prompt: 'Detective: toca la palabra incorrecta.', tokens: ['They', "didn't", 'slept', 'well', 'last', 'night.'], wrongIndex: 2, correction: "They didn't sleep well last night." },
+    { id: 'ps-r23', from: 'ps-l8-lectura-2', type: 'reorder', picture: '🛒', prompt: 'Ordena: Mark compró leche, huevos y pan.', tokens: ['Mark', 'bought', 'milk,', 'eggs', 'and', 'bread.'], answer: ['Mark', 'bought', 'milk,', 'eggs', 'and', 'bread.'] },
+    { id: 'ps-r24', from: 'ps-l8-lectura-2', type: 'choice', prompt: 'Elige la frase correcta. Él dejó la billetera en la mesa.', options: ['He left the wallet on the table.', 'He leaved the wallet on the table.', 'He did left the wallet on the table.'], answer: 'He left the wallet on the table.' },
   ],
 }

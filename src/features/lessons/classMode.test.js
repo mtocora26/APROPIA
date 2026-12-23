@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildClassSlides, exerciseMaterial, firstExerciseIndex, moveSlide, revealedAnswer, slideStage } from './classMode.js'
+import { buildClassSlides, firstExerciseIndex, moveSlide, revealedAnswer, slideStage } from './classMode.js'
 
 const lesson = {
   theory: [{ type: 'text', text: 'a' }, { type: 'tip', text: 'b' }],
@@ -42,12 +42,6 @@ test('class-specific exercises replace solo exercises only in the projected slid
 test('reveals the answer of each exercise type', () => {
   assert.equal(revealedAnswer(lesson.exercises[0], {}), 'y')
   assert.equal(revealedAnswer(lesson.exercises[1], {}), 'I have eaten.')
-})
-
-test('shows what the class needs before the answer', () => {
-  assert.deepEqual(exerciseMaterial(lesson.exercises[0]), ['x', 'y'])
-  assert.deepEqual(exerciseMaterial(lesson.exercises[1]), [])
-  assert.deepEqual(exerciseMaterial({ type: 'typed', answer: 'z' }), [])
 })
 
 test('moving between slides stays inside the deck', () => {

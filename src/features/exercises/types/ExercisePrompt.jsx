@@ -1,4 +1,5 @@
 import CodeBlock from '../../../ui/CodeBlock.jsx'
+import EmojiPicture from '../../../ui/EmojiPicture.jsx'
 
 /** Instruction plus, when present, the sentence with `___` blanks highlighted. */
 function ExercisePrompt({ exercise }) {
@@ -9,7 +10,7 @@ function ExercisePrompt({ exercise }) {
       <p className="exercise-prompt__instruction">{exercise.prompt}</p>
       {exercise.picture && (
         <p className="exercise-prompt__picture" aria-hidden="true">
-          {exercise.picture}
+          <EmojiPicture emoji={exercise.picture} className="exercise-prompt__img" />
         </p>
       )}
       {exercise.snippet && <CodeBlock text={exercise.snippet} lang={exercise.snippetLang} />}

@@ -1,4 +1,5 @@
 import CodeBlock, { RichText } from '../../ui/CodeBlock.jsx'
+import EmojiPicture from '../../ui/EmojiPicture.jsx'
 import SpeakButton from '../../ui/SpeakButton.jsx'
 import PseintSandbox from '../sandbox/PseintSandbox.jsx'
 import FormMock from './FormMock.jsx'
@@ -86,7 +87,7 @@ function TheoryBlock({ block, lang }) {
           <ul className="theory__scene-grid">
             {block.items.map((item) => (
               <li key={item.text} className="theory__scene-card">
-                <span className="theory__scene-emoji" aria-hidden="true">{item.emoji}</span>
+                <span className="theory__scene-emoji" aria-hidden="true"><EmojiPicture emoji={item.emoji} className="theory__scene-img" /></span>
                 <span className="theory__scene-text" lang={lang}>{item.text}</span>
                 {item.translation && <span className="theory__scene-translation">{item.translation}</span>}
                 <SpeakButton text={item.text} lang={lang} />
@@ -108,7 +109,7 @@ function TheoryBlock({ block, lang }) {
             {block.events.map((event) => (
               <li key={event.label} className="theory__timeline-row">
                 <span className="theory__timeline-label">
-                  <span aria-hidden="true">{event.emoji}</span> {event.label}
+                  <span aria-hidden="true"><EmojiPicture emoji={event.emoji} className="theory__timeline-img" /></span> {event.label}
                 </span>
                 <span className="theory__timeline-track" aria-hidden="true">
                   {event.to === undefined || event.to === event.from ? (

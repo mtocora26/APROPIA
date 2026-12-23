@@ -26,3 +26,14 @@ dist-ssr
 # Local tooling
 .claude
 .impeccable
+
+# Respaldos y material de trabajo local (datos personales, no van al repositorio)
+/1-proyecto-APROPIA.tar.gz
+/2-mongo-apropia.archive
+/2-mongo-apropia.archive.gz
+/2b-store-legible.json
+/3-memoria-claude
+/3-memoria-claude.tar.gz
+/SHA256.txt
+/_to_delete
+/marlin-icons.tmp.txt

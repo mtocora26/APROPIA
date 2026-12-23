@@ -72,10 +72,17 @@
   line-height: 1.2;
 }
 
+.reto-home__heading--quiet {
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  color: var(--ink-muted);
+}
+
+/* Compact on purpose: the prepared topics are the fallback, the AI round leads. */
 .reto-topics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -83,17 +90,19 @@
 
 .reto-topics li {
   display: flex;
-  animation: reto-rise 420ms var(--reto-ease) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation: reto-rise 320ms var(--reto-ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
 
 .reto-topic {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-height: 160px;
-  padding: var(--space-6) var(--space-6) var(--space-5);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink-muted);
@@ -113,32 +122,22 @@
 
 .reto-topic__title {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--ink);
 }
 
 .reto-topic__meta {
-  font-size: var(--text-base);
-  line-height: 26px;
-}
-
-.reto-topic__go {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
-  font-family: var(--font-display);
+  grid-column: 1;
   font-size: var(--text-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 20px;
 }
 
-.reto-topic__go svg {
+.reto-topic svg {
+  grid-row: 1;
+  grid-column: 2;
+  margin-top: 2px;
   color: var(--accent);
   transition: transform 200ms var(--reto-ease);
 }
@@ -148,12 +147,8 @@
     border-color: var(--accent);
   }
 
-  .reto-topic:hover .reto-topic__go {
-    color: var(--ink);
-  }
-
-  .reto-topic:hover .reto-topic__go svg {
-    transform: translateX(4px);
+  .reto-topic:hover svg {
+    transform: translateX(3px);
   }
 }
 
@@ -250,10 +245,20 @@
 }
 
 .reto-own__working {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-4);
+}
+
+.reto-own__working-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.reto-own__working .reto-own__working-say {
+  color: var(--ink-muted);
 }
 
 .reto-own__working p {
@@ -586,14 +591,6 @@
   line-height: 26px;
 }
 
-.reto-play__gain {
-  display: inline-block;
-  margin-left: var(--space-2);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  animation: reto-gain 420ms var(--reto-ease) 80ms both;
-}
-
 .reto-review {
   display: flex;
   flex-direction: column;
@@ -771,13 +768,9 @@
 }
 
 .reto-ready__rules {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
-  padding-left: var(--space-5);
   color: var(--ink-muted);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   line-height: 1.5;
 }
 
@@ -910,20 +903,582 @@
   cursor: pointer;
 }
 
+/* ── Apo y la técnica ───────────────────────────────────── */
+
+.apo {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  --apo-ink: var(--bg);
+  --apo-bone: var(--ink);
+  --apo-lime: var(--accent);
+  --apo-shade: var(--line);
+}
+
+/* The technique is the one thing to read before answering: Apo, its name, why it works. */
+.reto-coach {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.reto-coach__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reto-coach__technique {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.reto-coach__technique .label {
+  margin-right: var(--space-2);
+  color: var(--accent);
+}
+
+.reto-coach__line {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  line-height: 24px;
+}
+
+/* ── Calibrar ──────────────────────────────────────────── */
+
+.reto-confidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reto-confidence__ask {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.reto-confidence__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.reto-play .reto-confidence .tile {
+  justify-content: center;
+  text-align: center;
+}
+
+.exercise__feedback--neutral {
+  border-color: var(--line-strong);
+}
+
+.reto-review__row--skipped::before {
+  border: 1px solid var(--ink-muted);
+}
+
+.reto-play .reto-explain__skip {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  clip-path: none;
+  font-weight: 400;
+}
+
+.reto-play .reto-explain__skip:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── Antes de empezar: las cinco técnicas ─────────────── */
+
+.reto-ready__intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 60ch;
+}
+
+.reto-ready__intro p {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 28px;
+}
+
+.reto-ready__techniques {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: reto-technique;
+}
+
+.reto-ready__techniques li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  counter-increment: reto-technique;
+}
+
+.reto-ready__techniques li::before {
+  content: counter(reto-technique);
+  min-width: 2ch;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--accent);
+}
+
+/* ── Resultado: cómo estudiaste ──────────────────────── */
+
+.reto-skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+}
+
+.reto-skills__apo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.reto-skills__apo p {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 28px;
+}
+
+.reto-skills__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reto-skills__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.reto-skills__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.reto-skills__name small {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.reto-skills__next {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.reto-skills__next .label {
+  margin-right: var(--space-2);
+}
+
+/* ── Movimiento del juego ──────────────────────────────────
+ * The answer is the authored moment: the right option pops, the gain floats
+ * up from the score, the score bumps and the round block fills. The rest
+ * supports it: options come in one after another, Apo hops when he changes
+ * face, the last seconds beat. All transform and opacity.
+ */
+
+@keyframes reto-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes reto-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes reto-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-6px) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes reto-fill {
+  from { transform: scaleX(0.4); }
+}
+
+@keyframes reto-breathe {
+  50% { opacity: 0.55; }
+}
+
+@keyframes reto-beat {
+  0% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Options come in as a list, one after another. */
+.reto-play .exercise__answer .tile,
+.reto-play .reto-confidence .tile {
+  animation: reto-rise 260ms var(--reto-ease) both;
+}
+
+.reto-play .exercise__answer .tile:nth-child(2),
+.reto-play .reto-confidence .tile:nth-child(2) { animation-delay: 50ms; }
+.reto-play .exercise__answer .tile:nth-child(3) { animation-delay: 100ms; }
+.reto-play .exercise__answer .tile:nth-child(4) { animation-delay: 150ms; }
+
+/* Answer states replay over the entrance (more specific on purpose). */
+.reto-play .exercise__answer .tile.tile--correct {
+  animation: reto-pop 280ms var(--reto-ease);
+}
+
+.reto-play .exercise__answer .tile.tile--wrong {
+  animation: shake 0.3s;
+}
+
+.reto-score {
+  position: relative;
+}
+
+.reto-score__value {
+  display: inline-block;
+  transform-origin: right center;
+}
+
+.reto-score__value--bump {
+  animation: reto-bump 320ms var(--reto-ease);
+}
+
+.reto-coach__apo {
+  display: inline-flex;
+  justify-self: center;
+  line-height: 0;
+  transform-origin: center bottom;
+  animation: reto-hop 320ms var(--reto-ease);
+}
+
+.reto-progress__block {
+  transform-origin: left;
+}
+
+.reto-progress__block--dominio,
+.reto-progress__block--refuerzo {
+  animation: reto-fill 320ms var(--reto-ease);
+}
+
+/* «You are here», calm enough to ignore. */
+.reto-progress__block--current {
+  animation: reto-breathe 1.6s ease-in-out infinite;
+}
+
+.reto-timer__bar {
+  transition:
+    transform 100ms linear,
+    background-color 200ms ease;
+}
+
+.reto-timer--hurry .reto-timer__seconds {
+  display: inline-block;
+  animation: reto-beat 300ms var(--reto-ease);
+}
+
+/* The closing: Apo and the skills appear one row after another. */
+.reto-skills__apo {
+  animation: reto-rise 320ms var(--reto-ease) both;
+}
+
+.reto-skills__row {
+  animation: reto-rise 320ms var(--reto-ease) both;
+  animation-delay: calc(200ms + var(--i, 0) * 70ms);
+}
+
+.reto-skills__row .state {
+  animation: reto-pop 280ms var(--reto-ease) both;
+  animation-delay: calc(320ms + var(--i, 0) * 70ms);
+}
+
+.reto-ready__techniques li {
+  animation: reto-rise 320ms var(--reto-ease) both;
+}
+
+.reto-ready__techniques li:nth-child(2) { animation-delay: 60ms; }
+.reto-ready__techniques li:nth-child(3) { animation-delay: 120ms; }
+.reto-ready__techniques li:nth-child(4) { animation-delay: 180ms; }
+.reto-ready__techniques li:nth-child(5) { animation-delay: 240ms; }
+
+/* Lift on hover, but never over the press: pressing must still shrink. */
+@media (hover: hover) and (pointer: fine) {
+  .reto-topic:not(:active):hover {
+    transform: translateY(-2px);
+  }
+
+  .reto-play .tile:not(:disabled):not(:active):hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* ── La respuesta: Apo baja y habla ───────────────────────── */
+
+@keyframes reto-card {
+  from {
+    opacity: 0.4;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+.reto-answer {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  transform-origin: center bottom;
+  animation: reto-card 280ms var(--reto-ease) both;
+}
+
+.reto-answer--correct {
+  border-color: var(--state-dominio);
+}
+
+.reto-answer--incorrect {
+  border-color: var(--state-refuerzo);
+}
+
+.reto-answer__apo {
+  display: inline-flex;
+  justify-self: center;
+  line-height: 0;
+  transform-origin: center bottom;
+  animation: reto-hop 360ms var(--reto-ease) 80ms both;
+}
+
+/* Apo's speech: a square bubble (the brand has no round corners) with its tail toward him. */
+.reto-answer__bubble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.reto-answer__bubble::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-bottom: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+
+.reto-answer__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.reto-answer__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Word, shape and color: square for right, triangle for reinforce. */
+.reto-answer__title::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+}
+
+.reto-answer--correct .reto-answer__title {
+  color: var(--state-dominio);
+}
+
+.reto-answer--incorrect .reto-answer__title {
+  color: var(--state-refuerzo);
+}
+
+.reto-answer--incorrect .reto-answer__title::before {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.reto-answer--neutral .reto-answer__title::before {
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
+.reto-answer__gain {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  animation: reto-gain 420ms var(--reto-ease) 140ms both;
+}
+
+.reto-answer__listen {
+  margin-left: auto;
+}
+
+.reto-answer__say {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 28px;
+}
+
+@keyframes reto-word {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+}
+
+/* Starts after Apo lands (~200ms); 35ms per word keeps a 10-word line under half a second. */
+.reto-answer__word {
+  display: inline-block;
+  white-space: pre;
+  animation: reto-word 220ms var(--reto-ease) both;
+  animation-delay: calc(200ms + var(--w, 0) * 35ms);
+}
+
+.reto-answer__correct {
+  display: inline-flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--state-dominio);
+}
+
+.reto-answer__correct strong {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.reto-answer__why {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  line-height: 26px;
+  animation: reto-rise 220ms var(--reto-ease) both;
+}
+
+/* A quiet text link, not the primary button `.exercise button` would make it. */
+.reto-play .reto-answer__why-toggle {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  clip-path: none;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-decoration: underline;
+  text-transform: none;
+  text-underline-offset: 3px;
+}
+
+.reto-play .reto-answer__why-toggle:hover:not(:disabled) {
+  background: none;
+  color: var(--ink);
+}
+
+.reto-answer__next {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.reto-answer .reto-review dd {
+  font-size: var(--text-base);
+  line-height: 26px;
+}
+
+.reto-coach--quiet {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* ── Movimiento reducido: sin desplazamientos, solo el estado ── */
 
 @media (prefers-reduced-motion: reduce) {
+  /* Fewer and gentler: state still changes, nothing moves or pulses. */
+  .reto-play .exercise__answer .tile,
+  .reto-play .reto-confidence .tile,
+  .reto-play .exercise__answer .tile.tile--correct,
+  .reto-score__value--bump,
+  .reto-coach__apo,
+  .reto-progress__block--dominio,
+  .reto-progress__block--refuerzo,
+  .reto-progress__block--current,
+  .reto-timer--hurry .reto-timer__seconds,
+  .reto-skills__apo,
+  .reto-skills__row,
+  .reto-skills__row .state,
+  .reto-answer,
+  .reto-answer__apo,
+  .reto-answer__gain,
+  .reto-answer__why,
+  .reto-answer__word,
+  .reto-ready__techniques li,
   .reto-topics li,
   .leaderboard__row,
   .reto-play__prompt,
   .reto-play .exercise__feedback,
-  .reto-play__gain,
   .reto-score__streak {
     animation: none;
   }
 
   .reto-topic,
-  .reto-topic__go svg,
+  .reto-topic svg,
   .reto-own__sample,
   .reto-play button,
   .reto-play .tile,
@@ -931,6 +1486,13 @@
     transition: none;
   }
 
+  .reto-play .exercise__answer .tile.tile--wrong {
+    animation: none;
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+
+  .reto-topic:not(:active):hover,
+  .reto-play .tile:not(:disabled):not(:active):hover,
   .reto-topic:active,
   .reto-play button:active:not(:disabled),
   .reto-play .tile:active:not(:disabled) {
@@ -947,14 +1509,46 @@
     gap: var(--space-6);
   }
 
-  .reto-home__layout,
-  .reto-topics {
+  .reto-home__layout {
     grid-template-columns: 1fr;
   }
 
-  .reto-topic {
-    min-height: 0;
-    padding: var(--space-5);
+  .reto-topics {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .reto-coach {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .reto-coach--quiet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On phones the answer pins to the bottom edge, like lesson feedback. */
+  .reto-answer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    grid-template-columns: 56px minmax(0, 1fr);
+    margin-inline: calc(var(--space-5) * -1);
+    padding: var(--space-4);
+    border-inline: 0;
+    border-bottom: 0;
+  }
+
+  .reto-answer__apo apo-mascot {
+    --apo-size: 56px !important;
+  }
+
+  .reto-answer__next {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .reto-skills__row {
+    flex-wrap: wrap;
   }
 
   .reto-own,

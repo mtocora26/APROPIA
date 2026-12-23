@@ -1,20 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getDeck } from '../../content/decks/index.js'
-import { VERB_DECKS } from '../../content/decks/verbDecks.js'
+import { VERB_DECKS, verbOfCard } from '../../content/decks/verbDecks.js'
 import { deckPack } from '../../domain/deck.js'
 import {
   answerSession,
-  buildMixedQueue,
-  buildReviewQueue,
-  cardKey,
+  buildSessionQueue,
   formatInterval,
   isSessionDone,
+  paceById,
   parseCardKey,
   startSession,
 } from '../../core/flashcards/flashcardSession.js'
+import { hasBlank, highlightParts, spokenExample } from '../../core/flashcards/cardText.js'
 import { Rating, createEmptyCard, previewIntervals, reviewCard } from '../../core/fsrs/fsrs.js'
+import { realDays, studyNow } from '../../core/fsrs/studyClock.js'
 import { speechLang } from '../../core/speech/speech.js'
+import Apo from '../../ui/apo/Apo.jsx'
+import EmojiPicture from '../../ui/EmojiPicture.jsx'
 import Icon from '../../ui/Icon.jsx'
 import Meter from '../../ui/Meter.jsx'
 import Panel from '../../ui/Panel.jsx'
@@ -31,15 +34,24 @@ const MODE_NAMES = {
   'verbs-sentences': 'En contexto',
 }
 
+// Los verbos nuevos entran con sus 2 primeras tarjetas según este orden: primero las 3 formas
+// (present · past · participle) y una frase en contexto; «español → inglés» queda para después.
+const MIXED_ORDER = ['verbs-three-forms', 'verbs-sentences', 'verbs-base-past', 'verbs-es-base']
+const mixedRank = (deck) => MIXED_ORDER.indexOf(deck.id)
+
 function FlashcardReviewPage() {
   const { deckId } = useParams()
   const [searchParams] = useSearchParams()
   const packId = searchParams.get('pack')
-  const mixedDecks = useMemo(() => VERB_DECKS.map((deck) => deckPack(deck, packId).deck), [packId])
+  const paceId = searchParams.get('ritmo')
+  const mixedDecks = useMemo(
+    () => VERB_DECKS.map((deck) => deckPack(deck, packId).deck).sort((a, b) => mixedRank(a) - mixedRank(b)),
+    [packId],
+  )
 
   if (deckId === MIXED_DECK_ID) {
     const packTitle = deckPack(VERB_DECKS[0], packId).pack?.title
-    return <FlashcardReview key={packId ?? 'all'} decks={mixedDecks} title="Verbos: práctica mixta" packTitle={packTitle} mixed />
+    return <FlashcardReview key={`${packId ?? 'all'}-${paceId}`} decks={mixedDecks} title="Verbos: práctica mixta" packTitle={packTitle} paceId={paceId} mixed />
   }
 
   const fullDeck = getDeck(deckId)
@@ -54,21 +66,33 @@ function FlashcardReviewPage() {
 
   const { deck, pack } = deckPack(fullDeck, packId)
 
-  return <FlashcardReview key={pack?.id ?? 'all'} decks={[deck]} title={deck.title} packTitle={pack?.title} />
+  return <FlashcardReview key={`${pack?.id ?? 'all'}-${paceId}`} decks={[deck]} title={deck.title} packTitle={pack?.title} paceId={paceId} />
 }
 
 const LONG_TEXT = 28
 
+// How Apo reacts to each rating; it goes back to thinking once the reaction is over.
+const REACTIONS = { [Rating.AGAIN]: 'ups', [Rating.HARD]: 'apurado', [Rating.GOOD]: 'guino', [Rating.EASY]: 'celebra' }
+const REACTION_MS = 1100
+
 const countCards = (n) => `${n} ${n === 1 ? 'tarjeta' : 'tarjetas'}`
 
 /** Reviews one deck, or (mixed) takes turns between several, saving each card in its own deck. */
-function FlashcardReview({ decks, title, packTitle, mixed = false }) {
+function FlashcardReview({ decks, title, packTitle, paceId, mixed = false }) {
   const repository = useFlashcardRepository()
   const { activeStudent } = useStudents()
   // state: { cards, session, total, at } once loaded; { error } if loading failed
   const [state, setState] = useState(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
+  // `count` remounts Apo, so rating twice the same way plays the reaction again.
+  const [reaction, setReaction] = useState({ pose: null, count: 0 })
+
+  useEffect(() => {
+    if (!reaction.pose) return undefined
+    const timer = setTimeout(() => setReaction((prev) => ({ ...prev, pose: null })), REACTION_MS)
+    return () => clearTimeout(timer)
+  }, [reaction])
 
   useEffect(() => {
     let ignore = false
@@ -76,10 +100,9 @@ function FlashcardReview({ decks, title, packTitle, mixed = false }) {
     Promise.all(decks.map((deck) => repository.getCards(deck.id)))
       .then((saved) => {
         const cards = Object.fromEntries(decks.map((deck, i) => [deck.id, saved[i]]))
-        const at = new Date()
-        const queue = mixed
-          ? buildMixedQueue(decks, cards, at)
-          : buildReviewQueue(decks[0], cards[decks[0].id], at).map((id) => cardKey(decks[0].id, id))
+        const at = studyNow()
+        const { reviewLimit, newGroups, cardsPerNewGroup, followUpNew } = paceById(paceId)
+        const queue = buildSessionQueue(decks, cards, at, { reviewLimit, newGroups, cardsPerNewGroup, followUpNew, groupOf: verbOfCard })
         if (!ignore) setState({ cards, session: startSession(queue), total: queue.length, at })
       })
       .catch((error) => {
@@ -89,7 +112,7 @@ function FlashcardReview({ decks, title, packTitle, mixed = false }) {
     return () => {
       ignore = true
     }
-  }, [repository, decks, mixed])
+  }, [repository, decks, paceId])
 
   const current = state?.session && !isSessionDone(state.session) ? parseCardKey(state.session.queue[0]) : null
   const currentKey = state?.session?.queue[0]
@@ -98,9 +121,10 @@ function FlashcardReview({ decks, title, packTitle, mixed = false }) {
     if (saving || !current) return
     setSaving(true)
     setSaveError(null)
+    setReaction((prev) => ({ pose: REACTIONS[rating], count: prev.count + 1 }))
 
     const { deckId, cardId } = current
-    const now = new Date()
+    const now = studyNow()
     const { card: updated } = reviewCard(state.cards[deckId][cardId] ?? createEmptyCard(state.at), rating, now)
 
     try {
@@ -130,6 +154,9 @@ function FlashcardReview({ decks, title, packTitle, mixed = false }) {
       <section className="flashcards">
         <h1 className="page-title">{total === 0 ? 'Nada para repasar' : 'Sesión terminada'}</h1>
         <Panel featured className="flashcards__done">
+          <span className="flashcards__done-apo">
+            <Apo pose={total === 0 || session.forgotten > 0 ? 'guino' : 'celebra'} size={112} />
+          </span>
           {total === 0 ? (
             <p>{activeStudent.name} no tiene tarjetas pendientes en este mazo.</p>
           ) : (
@@ -176,11 +203,16 @@ function FlashcardReview({ decks, title, packTitle, mixed = false }) {
       />
 
       <div className="flashcards__heading">
-        <h1 className="page-title">{title}</h1>
-        <p className="flashcards__sub">
-          {packTitle && `Paquete: ${packTitle} · `}
-          Repaso de {activeStudent.name}
-        </p>
+        <div>
+          <h1 className="page-title">{title}</h1>
+          <p className="flashcards__sub">
+            {packTitle && `Paquete: ${packTitle} · `}
+            Repaso de {activeStudent.name}
+          </p>
+        </div>
+        <span key={reaction.count} className="flashcards__apo">
+          <Apo pose={reaction.pose ?? 'piensa'} size={64} />
+        </span>
       </div>
 
       <ReviewCard
@@ -204,8 +236,8 @@ function FlashcardReview({ decks, title, packTitle, mixed = false }) {
 
 /**
  * One card. It remounts for every card (see `key`), so «revealed» starts closed.
- * Space reveals and 1–4 rate; none of it animates, because a session repeats
- * these actions dozens of times.
+ * Space reveals and 1–4 rate. Its motion (enter, reveal) is short and small on
+ * purpose: a session repeats it dozens of times.
  */
 function ReviewCard({ deck, card, mixed, intervals, saving, onRate }) {
   const [revealed, setRevealed] = useState(false)
@@ -250,17 +282,29 @@ function ReviewCard({ deck, card, mixed, intervals, saving, onRate }) {
     <>
       <Panel featured className="flashcard">
         <div className="flashcard__side">
+          {card.picture && (
+            <span className="flashcard__picture" aria-hidden="true">
+              <EmojiPicture emoji={card.picture} className="flashcard__img" />
+            </span>
+          )}
           <span className="flashcard__label">{mixed ? `${MODE_NAMES[deck.id]} · ${deck.frontLabel}` : deck.frontLabel}</span>
-          <CardLine text={card.front} lang={lang} />
+          {/* Con un hueco («I ___ home») el audio no dice nada útil: se escucha la frase completa al revelar. */}
+          <CardLine text={card.front} lang={lang} speak={!hasBlank(card.front)} />
         </div>
 
-        <div className="flashcard__answer" ref={answerRef} tabIndex={-1} aria-live="polite">
+        <div
+          className={card.example ? 'flashcard__answer flashcard__answer--example' : 'flashcard__answer'}
+          ref={answerRef}
+          tabIndex={-1}
+          aria-live="polite"
+        >
           {revealed ? (
-            <>
+            <div className="flashcard__revealed">
               <span className="flashcard__label">{deck.backLabel}</span>
               <CardLine text={card.back} lang={lang} back />
               {card.hint && <p className="flashcard__hint">{card.hint}</p>}
-            </>
+              {card.example && <CardExample example={card.example} back={card.back} lang={lang} />}
+            </div>
           ) : (
             <button
               type="button"
@@ -287,7 +331,7 @@ function ReviewCard({ deck, card, mixed, intervals, saving, onRate }) {
               className={`flashcards__rate flashcards__rate--${rating}`}
             >
               <span className="flashcards__rate-label">{label}</span>
-              <small>{formatInterval(days)}</small>
+              <small>{formatInterval(realDays(days))}</small>
               <kbd className="flashcards__key" aria-hidden="true">{index + 1}</kbd>
             </button>
           ))}
@@ -297,7 +341,21 @@ function ReviewCard({ deck, card, mixed, intervals, saving, onRate }) {
   )
 }
 
-function CardLine({ text, lang, back = false }) {
+/** The full sentence with the answer marked, and a button to hear it. */
+function CardExample({ example, back, lang }) {
+  return (
+    <div className="flashcard__example">
+      <p lang={lang}>
+        {highlightParts(example, back).map((part, index) =>
+          index % 2 === 1 ? <mark key={index}>{part}</mark> : part,
+        )}
+      </p>
+      <SpeakButton text={spokenExample(example)} lang={lang} label="Escuchar la frase" />
+    </div>
+  )
+}
+
+function CardLine({ text, lang, back = false, speak = true }) {
   const classes = ['flashcard__text', back && 'flashcard__text--back', text.length > LONG_TEXT && 'flashcard__text--long']
     .filter(Boolean)
     .join(' ')
@@ -305,7 +363,7 @@ function CardLine({ text, lang, back = false }) {
   return (
     <div className="flashcard__line">
       <p className={classes}>{text}</p>
-      <SpeakButton text={text} lang={lang} />
+      {speak && <SpeakButton text={text} lang={lang} />}
     </div>
   )
 }

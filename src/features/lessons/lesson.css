@@ -295,6 +295,17 @@
   line-height: 1;
 }
 
+.theory__scene-img {
+  width: 4rem;
+  height: 4rem;
+}
+
+.theory__timeline-img {
+  width: 1.6em;
+  height: 1.6em;
+  vertical-align: -0.4em;
+}
+
 .theory__scene-text {
   font-family: var(--font-display);
   font-size: var(--text-lg);

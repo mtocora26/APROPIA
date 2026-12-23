@@ -1,25 +1,34 @@
-import { Rating, getDueItems } from '../fsrs/fsrs.js'
-
-export const DEFAULT_SESSION_SIZE = 15
+import { Rating, State, getDueItems } from '../fsrs/fsrs.js'
 
 /**
- * Cards to review now for `deck`: never-seen first, then the most forgotten.
- *
- * @param {object} deck
- * @param {Record<string, object>} cards FSRS cards by card id
- * @returns {string[]} card ids, at most `limit`
+ * What one sitting contains: reviews that came due come first (they are what
+ * the schedule protects), then a few cards of verbs never seen, so the new
+ * material never starves the old.
+ * `newGroups` are never-seen verbs, each entering with its first `cardsPerNewGroup`
+ * cards (its first modes); `followUpNew` adds cards of verbs that are already
+ * known but have modes not yet practised.
  */
-export function buildReviewQueue(deck, cards, now, limit = DEFAULT_SESSION_SIZE) {
-  return getDueItems(
-    deck.cards.map((card) => card.id),
-    cards,
-    now,
-  )
-    .slice(0, limit)
-    .map((item) => item.id)
+export const SESSION_LIMITS = Object.freeze({ reviewLimit: 10, newGroups: 5, cardsPerNewGroup: 2, followUpNew: 2 })
+
+/**
+ * Ritmos de sesión para elegir según el tiempo que haya en la tutoría. Con 2 o 3 sesiones por semana el
+ * ritmo estándar no alcanza a cubrir una lista de ~100 verbos: «normal» y «intensiva» meten más verbos nuevos.
+ */
+export const SESSION_PACES = Object.freeze([
+  { id: 'tranquila', label: 'Tranquila', reviewLimit: 8, newGroups: 4, cardsPerNewGroup: 2, followUpNew: 2 },
+  { id: 'normal', label: 'Normal', reviewLimit: 15, newGroups: 8, cardsPerNewGroup: 2, followUpNew: 4 },
+  { id: 'intensiva', label: 'Intensiva', reviewLimit: 25, newGroups: 12, cardsPerNewGroup: 2, followUpNew: 8 },
+])
+
+export const DEFAULT_PACE_ID = 'normal'
+
+/** The pace with that id, or the default one if it is missing or unknown. */
+export function paceById(id) {
+  return SESSION_PACES.find((pace) => pace.id === id) ?? SESSION_PACES.find((pace) => pace.id === DEFAULT_PACE_ID)
 }
 
-export const MIXED_SESSION_SIZE = 12
+/** How many sessions it takes to introduce `unseenVerbs` verbs at `pace` (new verbs per session). */
+export const sessionsToIntroduce = (unseenVerbs, pace) => Math.ceil(unseenVerbs / pace.newGroups)
 
 /** Identifies a card across decks in a mixed session. */
 export function cardKey(deckId, cardId) {
@@ -32,27 +41,53 @@ export function parseCardKey(key) {
 }
 
 /**
- * One session mixing several decks (e.g. the verb modes): takes turns between
- * decks so the same verb is practised in different ways, never more than
- * `limit` cards.
+ * Cards to practise now across one or several decks: due reviews (the most
+ * forgotten first, taking turns between decks so a verb is seen in different
+ * ways), then the new material (see `SESSION_LIMITS`).
  *
  * @param {object[]} decks
  * @param {Record<string, Record<string, object>>} cardsByDeck FSRS cards by deck id, then card id
+ * @param {object} [options] overrides of `SESSION_LIMITS`, plus `groupOf(cardId)`: which verb a card belongs to
  * @returns {string[]} card keys (see `cardKey`)
  */
-export function buildMixedQueue(decks, cardsByDeck, now, limit = MIXED_SESSION_SIZE) {
-  const queues = decks.map((deck) =>
-    buildReviewQueue(deck, cardsByDeck[deck.id] ?? {}, now, limit).map((id) => cardKey(deck.id, id)),
-  )
-  const mixed = []
+export function buildSessionQueue(decks, cardsByDeck, now, options = {}) {
+  const { reviewLimit, newGroups, cardsPerNewGroup, followUpNew, groupOf = (cardId) => cardId } = { ...SESSION_LIMITS, ...options }
 
-  while (mixed.length < limit && queues.some((queue) => queue.length > 0)) {
-    for (const queue of queues) {
-      if (mixed.length < limit && queue.length > 0) mixed.push(queue.shift())
+  const reviewQueues = decks.map((deck) => {
+    const saved = cardsByDeck[deck.id] ?? {}
+    return getDueItems(deck.cards.map((card) => card.id), saved, now)
+      .filter((item) => !item.isNew)
+      .map((item) => cardKey(deck.id, item.id))
+  })
+
+  const introduced = new Set()
+  const fresh = []
+  for (const deck of decks) {
+    for (const card of deck.cards) {
+      const saved = cardsByDeck[deck.id]?.[card.id]
+      if (saved && saved.state !== State.NEW) introduced.add(groupOf(card.id))
+      else fresh.push({ key: cardKey(deck.id, card.id), group: groupOf(card.id) })
     }
   }
 
-  return mixed
+  const unseenGroups = [...new Set(fresh.map((item) => item.group).filter((group) => !introduced.has(group)))].slice(0, newGroups)
+  const firstModes = unseenGroups.flatMap((group) => fresh.filter((item) => item.group === group).slice(0, cardsPerNewGroup))
+  const followUps = fresh.filter((item) => introduced.has(item.group)).slice(0, followUpNew)
+
+  return [...takeTurns(reviewQueues, reviewLimit), ...firstModes.map((item) => item.key), ...followUps.map((item) => item.key)]
+}
+
+function takeTurns(queues, limit) {
+  const taken = []
+  const pending = queues.map((queue) => [...queue])
+
+  while (taken.length < limit && pending.some((queue) => queue.length > 0)) {
+    for (const queue of pending) {
+      if (taken.length < limit && queue.length > 0) taken.push(queue.shift())
+    }
+  }
+
+  return taken
 }
 
 export function startSession(queue) {

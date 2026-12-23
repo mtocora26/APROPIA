@@ -3,7 +3,12 @@
  *
  *   Course { id, title, language, level, alphabet?, modules: Module[] }
  *   Module { id, title, lessons: Lesson[] }
- *   Lesson { id, title, theory: TheoryBlock[], exercises: Exercise[] }
+ *   Lesson { id, title, theory: TheoryBlock[], exercises: Exercise[], reading?: boolean }
+ *
+ * `reading: true` marks a lesson whose exercises depend on its text: they are
+ * never reused in a review or in free practice (see `moduleLessons`).
+ * A module may also keep `writingExercises` (free writing, each tagged with
+ * `from`): outside the automatic review, offered only when the student asks.
  *
  * Content lives in the bundle (`src/content/courses/`); only the user's
  * progress is persisted. `validateCourse` runs in tests so a typo in content
@@ -67,6 +72,9 @@ export function validateCourse(course) {
       assertRecord(lesson, lessonPath)
       assertUniqueId(lesson.id, ids, `${lessonPath}.id`)
       assertString(lesson.title, `${lessonPath}.title`)
+      if (lesson.reading !== undefined && typeof lesson.reading !== 'boolean') {
+        fail(`${lessonPath}.reading`, 'must be a boolean')
+      }
 
       assertArray(lesson.theory, `${lessonPath}.theory`)
       lesson.theory.forEach((block, b) =>
@@ -119,6 +127,18 @@ export function validateCourse(course) {
       }
     }
 
+    if (module.writingExercises !== undefined) {
+      const lessonIds = new Set(module.lessons.map((lesson) => lesson.id))
+      assertNonEmptyArray(module.writingExercises, `course.modules[${m}].writingExercises`)
+      module.writingExercises.forEach((exercise, e) => {
+        const exercisePath = `course.modules[${m}].writingExercises[${e}]`
+        assertRecord(exercise, exercisePath)
+        assertUniqueId(exercise.id, ids, `${exercisePath}.id`)
+        if (!lessonIds.has(exercise.from)) fail(`${exercisePath}.from`, 'must be the id of a lesson of the module')
+        validateExercise(exercise, exercisePath, course.alphabet)
+      })
+    }
+
     if (ids.has(reviewLessonId(module))) {
       fail(`course.modules[${m}]`, `"${reviewLessonId(module)}" is reserved for the module review`)
     }
@@ -140,9 +160,10 @@ export const MODULE_REVIEW_SAMPLE_SIZE = 6
 export function moduleLessons(module) {
   if (module.lessons.length < 2) return module.lessons
 
+  // Las preguntas de una lección de lectura dependen de su texto: sin él no tienen sentido en un repaso.
   const groups = module.reviewExercises
     ? module.lessons.map((lesson) => module.reviewExercises.filter((exercise) => exercise.from === lesson.id))
-    : module.lessons.map((lesson) => lesson.exercises)
+    : module.lessons.map((lesson) => (lesson.reading ? [] : lesson.exercises))
 
   return [
     ...module.lessons,

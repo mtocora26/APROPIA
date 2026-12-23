@@ -188,6 +188,20 @@
   border-color: var(--accent);
 }
 
+/* Option that is only a picture (match: emoji ↔ sentence; choice: which image) */
+.exercise .tile .tile__pictures {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.tile__img {
+  width: 3rem;
+  height: 3rem;
+}
+
 /* Match */
 .match {
   display: grid;
@@ -324,4 +338,10 @@
 .exercise-prompt p.exercise-prompt__picture {
   font-size: var(--text-5xl);
   line-height: 1.1;
+}
+
+.exercise-prompt__img {
+  width: 4.5rem;
+  height: 4.5rem;
+  vertical-align: middle;
 }

@@ -2,7 +2,9 @@
  * Flashcard deck model, language-independent:
  *
  *   Deck { id, title, description, language, frontLabel, backLabel, cards: Card[], packs?: Pack[] }
- *   Card { id, front, back, hint? }
+ *   Card { id, front, back, hint?, picture?, example? }
+ *     picture: emoji shown on the front (a verb's image helps the word stick)
+ *     example: a full sentence shown with the answer (and read aloud), instead of the bare word
  *   Pack { id, title, group, cardIds }  (a subset of the deck to practise on its own)
  *
  * Decks live in the bundle (`src/content/decks/`); only each student's review
@@ -32,6 +34,11 @@ export function validateDeck(deck) {
     if (typeof card.front !== 'string' || card.front === '' ||
         typeof card.back !== 'string' || card.back === '') {
       throw new TypeError(`${where}: la tarjeta "${card.id}" necesita front y back`)
+    }
+    for (const field of ['hint', 'picture', 'example']) {
+      if (card[field] !== undefined && (typeof card[field] !== 'string' || card[field] === '')) {
+        throw new TypeError(`${where}: la tarjeta "${card.id}" tiene un "${field}" inválido`)
+      }
     }
   }
 

@@ -69,7 +69,7 @@ function LandingPage() {
         Saltar al contenido
       </a>
       <header className="landing__top">
-        <Link to="/" className="app-brand" aria-label="APROPIA, inicio">
+        <Link to="/inicio" className="app-brand" aria-label="APROPIA, inicio">
           <Logo />
         </Link>
         <nav className="landing__top-nav" aria-label="Entrar a la plataforma">

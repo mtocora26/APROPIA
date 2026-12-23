@@ -1,0 +1,31 @@
+/* One topic: material list, the open resource and its games */
+.topic h1, .topic h2, .topic p { margin: 0; }
+.topic h1 { font-size: var(--text-2xl); }
+.topic h2 { font-size: var(--text-xl); }
+.topic__head { display: grid; gap: var(--space-1); justify-items: start; }
+.topic__body { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: var(--space-5); align-items: start; padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+.topic__side { display: grid; gap: var(--space-3); }
+.topic__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.topic__list li { display: flex; gap: var(--space-1); }
+.topic-item { display: grid; flex: 1; gap: var(--space-1); min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.topic-item small { color: var(--ink-muted); font-size: var(--text-sm); }
+.topic-item:hover { border-color: var(--accent); }
+.topic-item[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.topic-item[aria-pressed='true'] small { color: inherit; }
+.topic-item__remove { min-width: 44px; padding: 0 var(--space-2); border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.topic-item__remove:hover { color: var(--ink); text-decoration: underline; }
+.topic__hint { display: grid; place-items: center; min-height: 280px; padding: var(--space-4); border: 1px dashed var(--line-strong); color: var(--ink-muted); text-align: center; }
+
+.topic-player { display: grid; gap: var(--space-2); margin: 0; }
+.topic-player iframe, .topic-player video { width: 100%; height: min(calc(100dvh - 240px), 720px); min-height: 320px; border: 1px solid var(--line); background: #000; }
+.topic-player img { max-width: 100%; max-height: calc(100dvh - 240px); justify-self: center; object-fit: contain; }
+.topic-player audio { width: 100%; }
+.topic-player figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.topic-player__out { color: var(--accent); }
+
+.topic-add summary { min-height: 44px; align-content: center; color: var(--accent); font-weight: 600; cursor: pointer; }
+.topic-add form { display: grid; gap: var(--space-3); padding-top: var(--space-2); }
+.topic-add label { display: grid; gap: var(--space-1); color: var(--ink-muted); font-size: var(--text-sm); }
+.topic-add .field { box-sizing: border-box; width: 100%; font-size: var(--text-md); }
+
+@media (max-width: 900px) { .topic__body { grid-template-columns: minmax(0, 1fr); } }
