@@ -1,4 +1,4 @@
-import { choice, explain, match, typed } from '../build.js'
+import { choice, explain, match, spotError, typed } from '../build.js'
 
 export const TECNOLOGIA = {
   id: 'tecnologia',
@@ -18,5 +18,7 @@ export const TECNOLOGIA = {
     match('te-10', 'Relaciona cada término con su significado.', [['Wi-Fi', 'Conexión inalámbrica'], ['La nube', 'Servidores en internet'], ['Algoritmo', 'Pasos para resolver un problema']], '«La nube» son computadores de otros, conectados a internet.'),
     explain('te-11', '¿Por qué no conviene copiar la respuesta de una IA sin revisarla?', 'Porque puede equivocarse o inventar datos, y si no la entiendes no aprendes: hay que verificarla y entenderla.', ['¿La IA siempre tiene la razón?']),
     explain('te-12', '¿Qué diferencia hay entre usar la IA para obtener la respuesta y usarla para aprender?', 'Para obtener la respuesta solo copias el resultado; para aprender la usas para practicar, que te explique o te corrija, y el razonamiento lo haces tú.', ['¿Quién piensa en cada caso?']),
+    spotError('te-13', '¿Cuál de estas afirmaciones es falsa?', ['Una IA puede inventar datos que suenan reales', 'Un byte tiene 8 bits', 'Si una página tiene candado, todo lo que dice es cierto'], 'Si una página tiene candado, todo lo que dice es cierto', 'El candado solo dice que la conexión va cifrada, no que el contenido sea verdad.'),
+    spotError('te-14', '¿Cuál de estas afirmaciones es falsa?', ['La RAM se borra al apagar el equipo', 'Una contraseña larga es más difícil de adivinar', 'El modo incógnito te oculta de tu proveedor de internet'], 'El modo incógnito te oculta de tu proveedor de internet', 'Solo evita guardar el historial en ese equipo.'),
   ],
 }

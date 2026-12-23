@@ -60,3 +60,41 @@ test('typed answers ignore accents, case, punctuation and number spelling', asyn
   assert.ok(isTypedAnswerRight('doce', { type: 'typed', answer: '12' }))
   assert.ok(isTypedAnswerRight('cpu', { type: 'typed', answer: 'procesador', alternatives: ['CPU'] }))
 })
+
+test('a round practices the five techniques in order', async () => {
+  const { planRound, TECHNIQUE_ORDER } = await import('./challenge.js')
+  const bank = [
+    ex('c1', 'choice'), ex('c2', 'choice'), ex('t1', 'typed'),
+    ex('f1', 'choice', { technique: 'detectar' }),
+    ex('m1', 'match'), ex('o1', 'open'),
+  ]
+  const round = planRound(bank, { random: () => 0.5 })
+  assert.deepEqual(round.map((slot) => slot.technique), TECHNIQUE_ORDER)
+  assert.equal(round[2].exercise.id, 'f1')
+  assert.equal(round[3].exercise.id, 'm1')
+  assert.equal(round[4].exercise.id, 'o1')
+  assert.equal(new Set(round.map((slot) => slot.exercise.id)).size, 5)
+})
+
+test('AI rounds: an error question is recognized by its wording; missing slots fall back to recall', async () => {
+  const { isErrorSpotting, planRound } = await import('./challenge.js')
+  assert.ok(isErrorSpotting(ex('a', 'choice', { prompt: '¿Cuál de estas afirmaciones es falsa?' })))
+  assert.ok(!isErrorSpotting(ex('b', 'choice', { prompt: '¿Cuál es la capital?' })))
+  const round = planRound([ex('c1', 'choice'), ex('c2', 'choice'), ex('c3', 'typed'), ex('c4', 'choice'), ex('o', 'open')])
+  assert.deepEqual(round.map((slot) => slot.technique), ['recuperar', 'calibrar', 'recuperar', 'recuperar', 'explicar'])
+})
+
+test('calibration: sure and right, or unsure and wrong', async () => {
+  const { isCalibrated, summarizeSkills } = await import('./challenge.js')
+  assert.ok(isCalibrated({ sure: true, correct: true }))
+  assert.ok(isCalibrated({ sure: false, correct: false }))
+  assert.ok(!isCalibrated({ sure: true, correct: false }))
+  const skills = summarizeSkills([
+    { technique: 'recuperar', answer: { correct: true } },
+    { technique: 'calibrar', answer: { correct: false, sure: false } },
+    { technique: 'detectar', answer: { correct: false } },
+    { technique: 'explicar', answer: { correct: false, value: { verdict: 'skipped' } } },
+  ])
+  assert.deepEqual(skills.map((row) => row.handled), [true, true, false, null])
+  assert.equal(skills[2].skill, 'Detectar errores')
+})

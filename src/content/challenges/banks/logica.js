@@ -1,4 +1,4 @@
-import { choice, explain, match, typed } from '../build.js'
+import { choice, explain, match, spotError, typed } from '../build.js'
 
 export const LOGICA = {
   id: 'logica',
@@ -18,5 +18,7 @@ export const LOGICA = {
     match('lo-10', 'Relaciona cada serie con el número que sigue.', [['2, 4, 6…', '8'], ['1, 4, 9…', '16'], ['10, 20, 30…', '40']], 'Suma de 2, cuadrados (1², 2², 3², 4²) y suma de 10.'),
     explain('lo-11', 'Un granjero tiene 17 ovejas y se mueren todas menos 9. ¿Cuántas le quedan? Explica cómo lo pensaste.', 'Le quedan 9: «todas menos 9» quiere decir que sobreviven 9, no que se restan 9 de 17.', ['Lee despacio «todas menos 9».']),
     explain('lo-12', '¿Por qué ver muchos cisnes blancos no prueba que «todos los cisnes son blancos»?', 'Porque basta un solo cisne de otro color para que sea falsa: los ejemplos a favor no la demuestran, un contraejemplo la refuta.', ['¿Qué haría falta para que la frase sea falsa?']),
+    spotError('lo-13', '¿Cuál de estos razonamientos es incorrecto?', ['Todos los perros ladran; Toby es perro; Toby ladra', 'Si llueve, el suelo se moja; está mojado; entonces llovió', 'Ningún pez vuela; el salmón es pez; no vuela'], 'Si llueve, el suelo se moja; está mojado; entonces llovió', 'El suelo pudo mojarse por otra razón, como una manguera.'),
+    spotError('lo-14', '¿Cuál de estas afirmaciones es falsa?', ['Un par por un impar da par', 'Un impar más un impar da impar', 'Un par más un par da par'], 'Un impar más un impar da impar', 'Impar más impar da par: 3 + 5 = 8.'),
   ],
 }
