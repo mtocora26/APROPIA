@@ -17,10 +17,19 @@ import {
   setDemoMode,
 } from './demoMode.js'
 import { studentRepository } from './progressRepository.js'
+import { AuthContext } from '../features/auth/authContext.js'
+import { APLIKA_ARCADE_PATH, APLIKA_CLASSES_PATH, APLIKA_GAMES_HISTORY_PATH, APLIKA_GAMES_PATH, APLIKA_PATH, APLIKA_STUDENTS_PATH, LEGACY_REDIRECTS } from '../features/aplika/paths.js'
+import LegacyRedirect from '../features/aplika/LegacyRedirect.jsx'
+import { useAuth } from '../features/auth/authContext.js'
+import SyncNotice from '../features/auth/SyncNotice.jsx'
+import RequireAuth from '../features/auth/RequireAuth.jsx'
 import StudentProvider from '../features/students/StudentProvider.jsx'
 import { useProgressRepository } from '../features/students/studentContext.js'
+import { LANDING_PATH } from '../features/routes/paths.js'
 import LandingPage from '../features/landing/LandingPage.jsx'
 import FeriaPage from '../features/feria/FeriaPage.jsx'
+const AplikaHome = lazy(() => import('../features/aplika/AplikaHome.jsx'))
+const LoginPage = lazy(() => import('../features/auth/LoginPage.jsx'))
 const CoursePage = lazy(() => import('../features/course/CoursePage.jsx'))
 const LabPage = lazy(() => import('../features/sandbox/LabPage.jsx'))
 const DemoExercisePage = lazy(() => import('../features/exercises/demo/DemoExercisePage.jsx'))
@@ -29,9 +38,11 @@ const FlashcardReviewPage = lazy(() => import('../features/flashcards/FlashcardR
 const StudiedPage = lazy(() => import('../features/english/StudiedPage.jsx'))
 const PracticePage = lazy(() => import('../features/practice/PracticePage.jsx'))
 const VerbsPage = lazy(() => import('../features/verbs/VerbsPage.jsx'))
+const QuizzesPage = lazy(() => import('../features/english/QuizzesPage.jsx'))
 const FlashcardsPage = lazy(() => import('../features/flashcards/FlashcardsPage.jsx'))
 const EndSessionPage = lazy(() => import('../features/tutoring/EndSessionPage.jsx'))
 const RecapPage = lazy(() => import('../features/tutoring/RecapPage.jsx'))
+const ClassesPage = lazy(() => import('../features/classes/ClassesPage.jsx'))
 const ClassModePage = lazy(() => import('../features/lessons/ClassModePage.jsx'))
 const StudentsPage = lazy(() => import('../features/students/StudentsPage.jsx'))
 const HomePage = lazy(() => import('./HomePage.jsx'))
@@ -39,11 +50,21 @@ const NotesUploadPage = lazy(() => import('../features/routes/NotesUploadPage.js
 const RoutePlanPage = lazy(() => import('../features/routes/RoutePlanPage.jsx'))
 const ChallengeHomePage = lazy(() => import('../features/challenge/ChallengeHomePage.jsx'))
 const ChallengePlayPage = lazy(() => import('../features/challenge/ChallengePlayPage.jsx'))
+const SaberPage = lazy(() => import('../features/saber/SaberPage.jsx'))
+const GamesPage = lazy(() => import('../features/games/GamesPage.jsx'))
+const ArcadePage = lazy(() => import('../features/arcade/ArcadePage.jsx'))
+const GameHistoryPage = lazy(() => import('../features/games/GameHistoryPage.jsx'))
 const ChallengeBoardPage = lazy(() => import('../features/challenge/ChallengeBoardPage.jsx'))
 
 import '../features/gamification/gamification.css'
 import '../features/students/students.css'
 import './App.css'
+
+/** The first page: the login, or Aplika when there is a session. */
+function Home() {
+  const { user } = useAuth()
+  return <Navigate to={user ? APLIKA_PATH : '/login'} replace />
+}
 
 function AppShell() {
   const progressRepository = useProgressRepository()
@@ -59,7 +80,8 @@ function AppShell() {
         <Route element={<DemoGate />}>
         <Route path={DEMO_ON_PATH} element={<DemoSwitch on />} />
         <Route path={DEMO_OFF_PATH} element={<DemoSwitch on={false} />} />
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<Home />} />
+        <Route path={LANDING_PATH} element={<LandingPage />} />
         <Route path="/feria" element={<FeriaPage />} />
         <Route
           path="/reto/ranking"
@@ -71,23 +93,35 @@ function AppShell() {
         />
         <Route element={<AppLayout stats={stats} />}>
           <Route path="/inicio" element={<HomePage stats={stats} />} />
-          <Route path="/apuntes" element={<NotesUploadPage />} />
-          <Route path="/ruta/:courseId" element={<RoutePlanPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/apuntes" element={<RequireAuth><NotesUploadPage /></RequireAuth>} />
+          <Route path="/ruta/:courseId" element={<RequireAuth><RoutePlanPage /></RequireAuth>} />
           <Route path="/reto" element={<ChallengeHomePage />} />
           <Route path="/reto/jugar/:topicId" element={<ChallengePlayPage />} />
-          <Route path="/clase/:courseId/:lessonId" element={<ClassModePage />} />
-          <Route path="/laboratorio" element={<LabPage />} />
-          <Route path="/recap" element={<RecapPage />} />
-          <Route path="/tutoria" element={<EndSessionPage />} />
-          <Route path="/ingles/estudiado" element={<StudiedPage />} />
-          <Route path="/practica" element={<PracticePage />} />
-          <Route path="/verbos" element={<VerbsPage />} />
-          <Route path="/flashcards" element={<FlashcardsPage />} />
-          <Route path="/flashcards/:deckId" element={<FlashcardReviewPage />} />
-          <Route path="/estudiantes" element={<StudentsPage />} />
-          <Route path="/practica/demo" element={<DemoExercisePage />} />
-          <Route path="/curso/:courseId" element={<CoursePage />} />
-          <Route path="/curso/:courseId/leccion/:lessonId" element={<LessonPage />} />
+          <Route path="/clase/:courseId/:lessonId" element={<RequireAuth><ClassModePage /></RequireAuth>} />
+          <Route path="/laboratorio" element={<RequireAuth><LabPage /></RequireAuth>} />
+          <Route path="/recap" element={<RequireAuth><RecapPage /></RequireAuth>} />
+          <Route path="/tutoria" element={<RequireAuth><EndSessionPage /></RequireAuth>} />
+          <Route path="/ingles/estudiado" element={<RequireAuth><StudiedPage /></RequireAuth>} />
+          <Route path={APLIKA_PATH} element={<RequireAuth><AplikaHome /></RequireAuth>} />
+          <Route path={APLIKA_CLASSES_PATH} element={<RequireAuth><ClassesPage /></RequireAuth>} />
+          <Route path={`${APLIKA_ARCADE_PATH}/:gameId?`} element={<RequireAuth><ArcadePage /></RequireAuth>} />
+          <Route path={APLIKA_GAMES_HISTORY_PATH} element={<RequireAuth><GameHistoryPage /></RequireAuth>} />
+          <Route path={`${APLIKA_GAMES_PATH}/:gameId?`} element={<RequireAuth><GamesPage /></RequireAuth>} />
+          <Route path={APLIKA_STUDENTS_PATH} element={<RequireAuth><StudentsPage /></RequireAuth>} />
+          {LEGACY_REDIRECTS.map(([from, to]) => (
+            <Route key={from} path={from} element={<LegacyRedirect to={to} />} />
+          ))}
+          <Route path="/saber" element={<RequireAuth><SaberPage /></RequireAuth>} />
+          <Route path="/saber/progreso" element={<RequireAuth><SaberPage view="progreso" /></RequireAuth>} />
+          <Route path="/practica" element={<RequireAuth><PracticePage /></RequireAuth>} />
+          <Route path="/verbos" element={<RequireAuth><VerbsPage /></RequireAuth>} />
+          <Route path="/cuestionarios" element={<RequireAuth><QuizzesPage /></RequireAuth>} />
+          <Route path="/flashcards" element={<RequireAuth><FlashcardsPage /></RequireAuth>} />
+          <Route path="/flashcards/:deckId" element={<RequireAuth><FlashcardReviewPage /></RequireAuth>} />
+          <Route path="/practica/demo" element={<RequireAuth><DemoExercisePage /></RequireAuth>} />
+          <Route path="/curso/:courseId" element={<RequireAuth><CoursePage /></RequireAuth>} />
+          <Route path="/curso/:courseId/leccion/:lessonId" element={<RequireAuth><LessonPage /></RequireAuth>} />
         </Route>
         </Route>
       </Routes>
@@ -140,6 +174,7 @@ function AppLayout({ stats }) {
         Saltar al contenido
       </a>
       <AppHeader stats={stats} immersive={immersive} demo={isDemoMode()} />
+      <SyncNotice />
 
       <main className="app-main" id="contenido" tabIndex={-1}>
         <Suspense fallback={<p role="status">Cargando…</p>}>
@@ -150,11 +185,13 @@ function AppLayout({ stats }) {
   )
 }
 
-function App() {
+function App({ user = null }) {
   return (
-    <StudentProvider studentRepository={studentRepository}>
-      <AppShell />
-    </StudentProvider>
+    <AuthContext.Provider value={{ user }}>
+      <StudentProvider studentRepository={studentRepository}>
+        <AppShell />
+      </StudentProvider>
+    </AuthContext.Provider>
   )
 }
 

@@ -4,7 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node tools/dev-db.mjs",
+    "dev:db": "node tools/dev-db.mjs",
+    "dev:plain": "vite",
+    "dev:local": "node tools/demo-local.mjs",
+    "openmoji": "node tools/fetch-openmoji.mjs",
+    "crear-tutor": "node tools/crear-tutor.mjs",
+    "asignar-datos": "node tools/asignar-datos.mjs",
+    "migrar:atlas": "node tools/migrar-a-atlas.mjs",
+    "preparar:demo": "node tools/preparar-demo.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test",
@@ -14,9 +22,11 @@
     "@anthropic-ai/sdk": "^1.3.0",
     "@fontsource/barlow": "^5.3.0",
     "@fontsource/chakra-petch": "^5.3.0",
+    "mongodb": "^7.8.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -27,6 +37,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",
     "globals": "^17.12.0",
+    "sharp": "^0.35.6",
     "vite": "^8.3.0"
   }
 }
