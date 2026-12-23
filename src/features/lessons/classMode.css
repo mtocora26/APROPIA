@@ -192,3 +192,35 @@ ol.class-mode__material {
 .class-mode__slide .theory__parts dd { font-size: var(--text-xl); }
 .class-mode__slide .theory__parts dt code { font-size: var(--text-lg); }
 .class-mode__slide .code-block { font-size: clamp(var(--text-md), 2.4vw, var(--text-2xl)); }
+
+.class-mode__answer-area {
+  margin: var(--space-4) 0;
+  font-size: var(--text-base);
+}
+
+.class-mode__answer-area .choice__option,
+.class-mode__answer-area .tile {
+  font-size: var(--text-xl);
+}
+
+.class-mode__feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--text-lg);
+}
+
+.class-mode__feedback--correct { border-color: var(--accent); }
+.class-mode__feedback p { margin: 0; }
+
+.class-mode__feedback-title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

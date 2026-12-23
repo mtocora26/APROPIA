@@ -31,12 +31,15 @@ export function buildCourseMap(course, progress, { unlockAll = false } = {}) {
 
       let status = LESSON_STATUS.LOCKED
       if (completed) status = LESSON_STATUS.COMPLETED
-      else if (previousCompleted || unlockAll) status = LESSON_STATUS.AVAILABLE
+      else if (module.standalone || previousCompleted || unlockAll) status = LESSON_STATUS.AVAILABLE
 
-      if (status === LESSON_STATUS.AVAILABLE && currentLessonId === null) {
-        currentLessonId = lesson.id
+      // A `standalone` module (the quizzes) is outside the chain: it neither blocks nor unlocks the rest.
+      if (!module.standalone) {
+        if (status === LESSON_STATUS.AVAILABLE && currentLessonId === null) {
+          currentLessonId = lesson.id
+        }
+        previousCompleted = completed
       }
-      previousCompleted = completed
 
       return {
         lesson,

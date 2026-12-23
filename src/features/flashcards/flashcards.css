@@ -39,7 +39,23 @@
 }
 
 .flashcards__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
   margin-top: var(--space-2);
+}
+
+/* Apo, same colours as in the challenge (that stylesheet is not always loaded here). */
+.flashcards__apo,
+.flashcards__done-apo {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  --apo-ink: var(--bg);
+  --apo-bone: var(--ink);
+  --apo-lime: var(--accent);
+  --apo-shade: var(--line);
 }
 
 .flashcards__sub {
@@ -72,6 +88,11 @@
   min-height: 120px;
   padding-top: var(--space-5);
   border-top: 1px solid var(--line);
+}
+
+/* With an example sentence the answer needs more room: the card must not grow when it opens. */
+.flashcard__answer--example {
+  min-height: 210px;
 }
 
 .flashcard__answer:focus {
@@ -122,6 +143,40 @@
   margin: 0;
   font-size: var(--text-base);
   color: var(--ink-muted);
+}
+
+/* Picture of the verb: the image and the word are learned together */
+.flashcard__picture {
+  line-height: 0;
+}
+
+.flashcard__img {
+  width: 5rem;
+  height: 5rem;
+}
+
+/* Full sentence under the answer: the answer stands out inside it */
+.flashcard__example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.flashcard__example p {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+
+.flashcard__example mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 /* Keyboard hints only where there is a keyboard */
@@ -528,4 +583,131 @@
     margin-inline: calc(var(--space-4) * -1);
     padding-inline: var(--space-4);
   }
+}
+
+.flashcards__level-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flashcards__level-link {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.flashcards__level-link:hover {
+  border-color: var(--accent);
+}
+
+.flashcards__level-link small {
+  color: var(--ink-muted);
+}
+
+/* Motion: short and small, because a session repeats it dozens of times. */
+@keyframes flashcard-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+
+/* The answer folds down from the divider, like turning the card over. */
+@keyframes flashcard-reveal {
+  from { opacity: 0; transform: perspective(600px) rotateX(-14deg) translateY(-4px); }
+}
+
+@keyframes flashcard-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes flashcard-block {
+  from { opacity: 0.15; transform: scale(0.8); }
+}
+
+@keyframes flashcard-fade {
+  from { opacity: 0; }
+}
+
+.flashcards .flashcard {
+  animation: flashcard-enter 200ms var(--ease-out) both;
+}
+
+.flashcard__revealed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  transform-origin: top center;
+  animation: flashcard-reveal 200ms var(--ease-out) both;
+}
+
+.flashcards__rating {
+  animation: flashcard-rise 160ms var(--ease-out) both;
+}
+
+/* End of the session happens once: it can take its time and stagger. */
+.flashcards__done > * {
+  animation: flashcard-rise 280ms var(--ease-out) both;
+}
+
+.flashcards__done > :nth-child(2) { animation-delay: 80ms; }
+.flashcards__done > :nth-child(3) { animation-delay: 160ms; }
+.flashcards__done > :nth-child(4) { animation-delay: 240ms; }
+.flashcards__done > :nth-child(5) { animation-delay: 320ms; }
+
+.flashcards__done .meter__block--on {
+  animation: flashcard-block 220ms var(--ease-out) both;
+  animation-delay: calc(160ms + var(--i, 0) * 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcards .flashcard,
+  .flashcard__revealed,
+  .flashcards__rating,
+  .flashcards__done > *,
+  .flashcards__done .meter__block--on {
+    animation-name: flashcard-fade;
+  }
+}
+
+/* Elegir el tipo de tarjeta antes de practicar una lista */
+.flashcards__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.flashcards__mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.5rem 0.85rem;
+  min-height: 44px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.flashcards__mode small {
+  opacity: 0.75;
+}
+
+.flashcards__mode[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.flashcards__mode:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

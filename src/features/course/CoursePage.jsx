@@ -68,7 +68,7 @@ function CoursePage() {
         </div>
       </header>
 
-      {map.modules.map(({ module, lessons }, m) => (
+      {map.modules.filter(({ module }) => !module.standalone).map(({ module, lessons }, m) => (
         <ModulePanel
           key={module.id}
           module={module}

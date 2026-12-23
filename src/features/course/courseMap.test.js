@@ -107,3 +107,26 @@ test('nodeState names the learning state of each node', () => {
   assert.equal(nodeState({ status: LESSON_STATUS.AVAILABLE, stars: 0 }), 'proceso')
   assert.equal(nodeState({ status: LESSON_STATUS.LOCKED, stars: 0 }), 'pendiente')
 })
+
+test('a standalone module is always open and stays out of the unlock chain', () => {
+  const withQuiz = {
+    ...course,
+    modules: [
+      course.modules[0],
+      { id: 'quiz', title: 'Quiz', standalone: true, lessons: [lesson('q1')] },
+      course.modules[1],
+    ],
+  }
+  const map = buildCourseMap(withQuiz, createEmptyProgress('c'))
+  const status = (id) => map.modules.flatMap((item) => item.lessons).find((node) => node.lesson.id === id).status
+
+  assert.equal(status('q1'), LESSON_STATUS.AVAILABLE)
+  assert.equal(status('l3'), LESSON_STATUS.LOCKED, 'the quiz does not unlock the next module')
+
+  const done = buildCourseMap(withQuiz, {
+    ...createEmptyProgress('c'),
+    exercises: { l1: record('l1'), l2: record('l2'), 'm1-repaso': record('m1-repaso') },
+  })
+  const l3 = done.modules.flatMap((item) => item.lessons).find((node) => node.lesson.id === 'l3')
+  assert.equal(l3.status, LESSON_STATUS.AVAILABLE, 'a pending quiz does not block the next module')
+})

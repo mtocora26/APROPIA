@@ -7,7 +7,7 @@ function Meter({ value, max, label, segments = 10 }) {
   return (
     <span className="meter" role="img" aria-label={label}>
       {Array.from({ length: segments }, (_, i) => (
-        <i key={i} className={i < filled ? 'meter__block meter__block--on' : 'meter__block'} />
+        <i key={i} style={{ '--i': i }} className={i < filled ? 'meter__block meter__block--on' : 'meter__block'} />
       ))}
     </span>
   )

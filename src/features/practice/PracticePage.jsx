@@ -29,6 +29,7 @@ function PracticePage() {
 function PracticeSetup({ course, studied }) {
   const [selected, setSelected] = useState(() => new Set(studied))
   const [size, setSize] = useState(PRACTICE_SIZES[0])
+  const [writing, setWriting] = useState(false)
   const [run, setRun] = useState(null)
 
   const change = (ids, checked) =>
@@ -40,7 +41,20 @@ function PracticeSetup({ course, studied }) {
       }
       return next
     })
-  const start = () => setRun({ key: (run?.key ?? 0) + 1, exercises: buildPractice(course, [...selected], size) })
+  const start = () => setRun({ key: (run?.key ?? 0) + 1, exercises: buildPractice(course, [...selected], size, { writing }) })
+
+  if (run && run.exercises.length === 0) {
+    return (
+      <section className="tutoring">
+        <EnglishNav />
+        <h1>Práctica</h1>
+        <p>Con esa selección no hay ejercicios para practicar. Elige otras lecciones o incluye los de escribir.</p>
+        <p className="tutoring__actions">
+          <button type="button" className="tutoring__primary" onClick={() => setRun(null)}>Cambiar selección</button>
+        </p>
+      </section>
+    )
+  }
 
   if (run) {
     return <PracticeRunner key={run.key} course={course} exercises={run.exercises} onAgain={start} onExit={() => setRun(null)} />
@@ -83,6 +97,11 @@ function PracticeSetup({ course, studied }) {
             <option key={option} value={option}>{option}</option>
           ))}
         </select>
+      </label>
+
+      <label className="tutoring__check">
+        <input type="checkbox" checked={writing} onChange={(event) => setWriting(event.target.checked)} />
+        Incluir ejercicios de escribir (más lentos; por defecto solo tocar y elegir)
       </label>
 
       <p className="tutoring__actions">

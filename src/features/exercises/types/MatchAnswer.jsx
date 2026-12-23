@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import OptionContent from '../../../ui/OptionContent.jsx'
 import { isCorrectPair } from './exerciseLogic.js'
 
 /**
@@ -60,7 +61,7 @@ function MatchAnswer({ exercise, onAnswer, disabled }) {
               disabled={disabled || isMatched}
               aria-pressed={selected?.side === side && selected.value === value}
             >
-              {value}
+              <OptionContent value={value} />
             </button>
           )
         })}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { routeStore } from '../../app/courseCatalog.js'
 import { SAMPLE_NOTES_NAME, SAMPLE_NOTES_URL, sampleRouteCourse } from '../../content/routes/index.js'
 import { addDays, todayIso } from '../../core/routes/studyPlan.js'
+import DictationButton from '../../ui/DictationButton.jsx'
 import Icon from '../../ui/Icon.jsx'
 import Panel from '../../ui/Panel.jsx'
 import { routePlanPath } from './paths.js'
@@ -153,6 +154,7 @@ function NotesUploadPage() {
           <span className="label">O pega tus apuntes</span>
           <textarea rows={10} value={text} onChange={(event) => setText(event.target.value)} placeholder="Pega aquí la guía, las diapositivas o tus notas del tema." />
         </label>
+        <DictationButton value={text} onChange={setText} />
         <p className="notes__hint">
           ¿Sin material a mano?{' '}
           <button type="button" className="notes__link" onClick={loadSampleNotes}>

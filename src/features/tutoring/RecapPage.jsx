@@ -3,6 +3,7 @@ import { getCourse } from '../../content/courses/index.js'
 import { DECKS } from '../../content/decks/index.js'
 import { findLesson } from '../../domain/course.js'
 import { getDueItems } from '../../core/fsrs/fsrs.js'
+import { studyNow } from '../../core/fsrs/studyClock.js'
 import { buildRecap } from '../../core/sessions/tutoringSession.js'
 import { lessonPath } from '../lessons/paths.js'
 import { useStudents } from '../students/studentContext.js'
@@ -20,7 +21,7 @@ function RecapPage() {
   if (error) return <p role="alert">No se pudo leer el avance: {error.message}</p>
   if (!data) return <p>Cargando recap…</p>
 
-  const now = new Date()
+  const now = studyNow()
   const decksDue = DECKS.map((deck) => ({
     deck,
     dueCount: getDueItems(

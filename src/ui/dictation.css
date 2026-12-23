@@ -1,0 +1,72 @@
+.dictation {
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Specific enough to win over `.exercise button`: a quiet outline control, not a primary action. */
+.dictation .dictation__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  clip-path: none;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    transform 120ms ease-out;
+}
+
+.dictation .dictation__button:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dictation .dictation__button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Listening: the one lime element in the field, with a slow pulse on the icon. */
+.dictation .dictation__button--on,
+.dictation .dictation__button--on:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.dictation__button--on svg {
+  animation: dictation-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes dictation-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.dictation__error {
+  color: var(--state-refuerzo);
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dictation__button--on svg {
+    animation: none;
+  }
+
+  .dictation .dictation__button {
+    transition: none;
+  }
+}

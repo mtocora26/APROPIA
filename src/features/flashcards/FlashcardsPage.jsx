@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DECKS } from '../../content/decks/index.js'
-import { VERB_DECKS } from '../../content/decks/verbDecks.js'
-import { MIXED_SESSION_SIZE } from '../../core/flashcards/flashcardSession.js'
+import { VERB_DECKS, verbOfCard } from '../../content/decks/verbDecks.js'
+import { DEFAULT_PACE_ID, paceById, SESSION_PACES, sessionsToIntroduce } from '../../core/flashcards/flashcardSession.js'
+import { packProgress } from '../../core/flashcards/packProgress.js'
 import { getDeckStats } from '../../core/fsrs/fsrs.js'
+import { studyNow } from '../../core/fsrs/studyClock.js'
 import Icon from '../../ui/Icon.jsx'
 import Meter from '../../ui/Meter.jsx'
 import Panel from '../../ui/Panel.jsx'
@@ -11,28 +13,60 @@ import EnglishNav from '../english/EnglishNav.jsx'
 import { useFlashcardRepository, useStudents } from '../students/studentContext.js'
 import './flashcards.css'
 
+const PACE_KEY = 'apropia.flashcards.ritmo'
+
+/** The pace picked last time on this device (a convenience: it works without storage). */
+function usePace() {
+  const [paceId, setPaceId] = useState(() => {
+    try {
+      return paceById(localStorage.getItem(PACE_KEY)).id
+    } catch {
+      return DEFAULT_PACE_ID
+    }
+  })
+  const choose = (id) => {
+    setPaceId(id)
+    try {
+      localStorage.setItem(PACE_KEY, id)
+    } catch {
+      // Without storage the choice just lasts until the page is closed.
+    }
+  }
+  return [paceById(paceId), choose]
+}
+
+/** Review link: the pace goes along as «ritmo» so the session is sized for the time there is. */
+const reviewPath = (target, packId, pace) => {
+  const params = new URLSearchParams()
+  if (packId) params.set('pack', packId)
+  params.set('ritmo', pace.id)
+  return `/flashcards/${target}?${params}`
+}
+
 /** Deck list with how many cards the active student has due in each. */
 function FlashcardsPage() {
+  const [pace, setPace] = usePace()
   const repository = useFlashcardRepository()
   const { activeStudent } = useStudents()
-  const [result, setResult] = useState({ stats: null, error: null })
+  const [result, setResult] = useState({ stats: null, cardsByDeck: null, error: null })
 
   useEffect(() => {
     let ignore = false
 
     Promise.all(DECKS.map((deck) => repository.getCards(deck.id)))
       .then((cardsByDeck) => {
-        const now = new Date()
+        const now = studyNow()
         const stats = Object.fromEntries(
           DECKS.map((deck, index) => [
             deck.id,
             getDeckStats(deck.cards.map((card) => card.id), cardsByDeck[index], now),
           ]),
         )
-        if (!ignore) setResult({ stats, error: null })
+        const saved = Object.fromEntries(DECKS.map((deck, index) => [deck.id, cardsByDeck[index]]))
+        if (!ignore) setResult({ stats, cardsByDeck: saved, error: null })
       })
       .catch((error) => {
-        if (!ignore) setResult({ stats: null, error })
+        if (!ignore) setResult({ stats: null, cardsByDeck: null, error })
       })
 
     return () => {
@@ -58,11 +92,12 @@ function FlashcardsPage() {
       <Panel featured className="flashcards__mixed">
         <h2>Práctica mixta de verbos</h2>
         <p>
-          Los {VERB_DECKS.length} modos se turnan, así ves cada verbo de varias formas. Sesiones de{' '}
-          {MIXED_SESSION_SIZE} tarjetas.
+          Los {VERB_DECKS.length} modos se turnan, así ves cada verbo de varias formas. Cada sesión repasa
+          primero lo que toca (hasta {pace.reviewLimit} tarjetas) y suma {pace.newGroups} verbos nuevos.
         </p>
+        <PaceSelector pace={pace} onChange={setPace} />
         <div className="flashcards__actions">
-          <Link to="/flashcards/verbos-mixto" className="btn-primary">
+          <Link to={reviewPath('verbos-mixto', null, pace)} className="btn-primary">
             Practicar
           </Link>
           <Link to="/verbos" className="btn-secondary">
@@ -70,6 +105,8 @@ function FlashcardsPage() {
           </Link>
         </div>
       </Panel>
+
+      <LevelProgress cardsByDeck={result.cardsByDeck} pace={pace} />
 
       <h2 className="label flashcards__section">Mazos por modo</h2>
       <ul className="flashcards__decks">
@@ -81,6 +118,102 @@ function FlashcardsPage() {
         ))}
       </ul>
     </section>
+  )
+}
+
+// Tipos de tarjeta que se pueden practicar por separado (ids de VERB_DECKS), además de la mezcla.
+const MIXED = 'mixed'
+const MODES = [
+  { id: MIXED, label: 'Mixta', desc: 'Los 4 tipos se turnan' },
+  { id: 'verbs-three-forms', label: '3 formas', desc: 'Presente · pasado · participio' },
+  { id: 'verbs-base-past', label: 'Pasado', desc: 'Presente → pasado simple' },
+  { id: 'verbs-sentences', label: 'En contexto', desc: 'Completa la frase' },
+  { id: 'verbs-es-base', label: 'Español → inglés', desc: 'Del significado al verbo' },
+]
+
+/** Progress of each level (a student's own verb list) and of each of its sections, with a link to practise it. */
+function LevelProgress({ cardsByDeck, pace }) {
+  const [mode, setMode] = useState(MIXED)
+  const levelPacks = VERB_DECKS[0].packs.filter((pack) => pack.id.startsWith('level-'))
+  if (levelPacks.length === 0) return null
+
+  const now = studyNow()
+  const decks = mode === MIXED ? VERB_DECKS : VERB_DECKS.filter((deck) => deck.id === mode)
+  const target = mode === MIXED ? 'verbos-mixto' : mode
+  const progressOf = (packId) =>
+    packProgress(
+      decks.map((deck) => ({
+        cardIds: deck.packs.find((pack) => pack.id === packId)?.cardIds ?? [],
+        cards: cardsByDeck?.[deck.id] ?? {},
+      })),
+      now,
+      verbOfCard,
+    )
+
+  return (
+    <Panel className="flashcards__level">
+      <h2 className="label flashcards__section">{levelPacks[0].group.replace('Nivel: ', '')}</h2>
+      <div className="flashcards__modes" role="group" aria-label="Tipo de tarjeta por practicar">
+        {MODES.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className="flashcards__mode"
+            aria-pressed={mode === option.id}
+            onClick={() => setMode(option.id)}
+          >
+            <strong>{option.label}</strong>
+            <small>{option.desc}</small>
+          </button>
+        ))}
+      </div>
+      <ul className="flashcards__level-list">
+        {levelPacks.map((pack) => {
+          const progress = progressOf(pack.id)
+          const seen = progress.total - progress.newCount
+
+          return (
+            <li key={pack.id}>
+              <Link to={reviewPath(target, pack.id, pace)} className="flashcards__level-link">
+                <span className="deck__title">{pack.title}</span>
+                <Meter value={seen} max={progress.total} label={`${seen} de ${progress.total} verbos vistos`} />
+                {cardsByDeck ? (
+                  <small>
+                    {progress.total} verbos · {progress.newCount} sin ver · {progress.learningCount} en aprendizaje · {progress.masteredCount} dominados
+                    {progress.dueCount > 0 && ` · ${progress.dueCount} por repasar`}
+                    {progress.newCount > 0 && ` · ~${sessionsToIntroduce(progress.newCount, pace)} sesiones para ver los que faltan (ritmo ${pace.label.toLowerCase()})`}
+                  </small>
+                ) : (
+                  <small>{progress.total} verbos</small>
+                )}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </Panel>
+  )
+}
+
+/** How big each session is: more new verbs per sitting means the whole list is seen in fewer sessions. */
+function PaceSelector({ pace, onChange }) {
+  return (
+    <div className="flashcards__modes" role="group" aria-label="Ritmo de la sesión">
+      {SESSION_PACES.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          className="flashcards__mode"
+          aria-pressed={pace.id === option.id}
+          onClick={() => onChange(option.id)}
+        >
+          <strong>{option.label}</strong>
+          <small>
+            {option.newGroups} verbos nuevos · {option.reviewLimit} repasos
+          </small>
+        </button>
+      ))}
+    </div>
   )
 }
 

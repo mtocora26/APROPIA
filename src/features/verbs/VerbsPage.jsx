@@ -1,12 +1,23 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { VERBS, VERB_PATTERNS, VERB_THEMES } from '../../content/decks/verbData.js'
+import { VERB_LEVELS, levelVerbIds } from '../../content/decks/verbLevels.js'
 import { speechLang } from '../../core/speech/speech.js'
 import SpeakButton from '../../ui/SpeakButton.jsx'
 import EnglishNav from '../english/EnglishNav.jsx'
 import './verbs.css'
 
+const levelOptions = (level) => [
+  { id: `level-${level.id}`, title: `${level.title} · todos`, test: (verb) => levelVerbIds(level).includes(verb.id) },
+  ...level.sections.map((section) => ({
+    id: `level-${level.id}-${section.id}`,
+    title: section.title,
+    test: (verb) => section.verbIds.includes(verb.id),
+  })),
+]
+
 const FILTERS = [
+  ...VERB_LEVELS.map((level) => ({ group: `Nivel: ${level.title}`, options: levelOptions(level) })),
   { group: 'Por tema', options: VERB_THEMES.map((theme) => ({ id: `theme-${theme.id}`, title: theme.title, test: (verb) => verb.theme === theme.id })) },
   { group: 'Por patrón', options: VERB_PATTERNS.map((pattern) => ({ id: `pattern-${pattern.id}`, title: pattern.title, test: (verb) => verb.pattern === pattern.id })) },
 ]
@@ -90,7 +101,7 @@ function VerbsPage() {
               <tr key={verb.id}>
                 <td className="verbs__present" lang="en">{verb.base} <SpeakButton text={verb.base} lang={lang} /></td>
                 <td className="verbs__past" lang="en">{verb.past} <SpeakButton text={verb.past.split('/')[0]} lang={lang} /></td>
-                <td className="verbs__participle" lang="en">{verb.participle} <SpeakButton text={verb.participle} lang={lang} /></td>
+                <td className="verbs__participle" lang="en">{verb.participle} <SpeakButton text={verb.participle.split('/')[0]} lang={lang} /></td>
                 <td>{verb.es}{!verb.regular && <small className="verbs__irregular"> irregular</small>}</td>
               </tr>
             ))}
