@@ -25,6 +25,19 @@ function Marks({ topic }) {
 
 const score = (topic) => (topic.tried ? `${topic.correct} de ${topic.tried} a la primera` : `${topic.total} preguntas`)
 
+const isWide = () => globalThis.matchMedia?.('(min-width: 601px)').matches ?? true
+
+/** Una parte de la ficha: abierta en pantallas anchas; en el celular se abre al tocarla. */
+function Fold({ title, open = false, children }) {
+  const [initial] = useState(() => open || isWide())
+  return (
+    <details className="panel saber-block saber-fold" open={initial}>
+      <summary><h3>{title}</h3></summary>
+      {children}
+    </details>
+  )
+}
+
 /** La ficha de un tema: se lee, se practica y se marca como estudiada. */
 function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
   return (
@@ -36,33 +49,34 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
         <Marks topic={topic} />
       </header>
 
-      <Panel className="saber-block">
-        <h3>La idea</h3>
+      <Fold title="La idea" open>
         <p>{topic.idea}</p>
-      </Panel>
-      <Panel className="saber-block">
-        <h3>Cómo se hace</h3>
+      </Fold>
+      <Fold title="Cómo se hace">
         <ol>{topic.pasos.map((paso) => <li key={paso}>{paso}</li>)}</ol>
-      </Panel>
-      <Panel className="saber-block">
-        <h3>Ejemplo resuelto</h3>
+      </Fold>
+      <Fold title="Ejemplo resuelto">
         <p>{topic.ejemplo.enunciado}</p>
         <ol>{topic.ejemplo.solucion.map((paso) => <li key={paso}>{paso}</li>)}</ol>
-      </Panel>
-      <p className="saber-hint"><b>Trampa típica</b>{topic.trampa}</p>
+      </Fold>
+      <Fold title="Trampa típica">
+        <p>{topic.trampa}</p>
+      </Fold>
       <p className="saber-route__source">
         Ficha de elaboración propia. En el examen: {topic.icfes}. {topic.nivel}
       </p>
 
       <div className="saber-actions">
-        <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, source: 'todas', topic: topic.id })}>
-          Practicar este tema
-        </button>
-        {topic.variants && (
-          <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, topic: topic.id, variants: true })}>
-            Prueba con datos nuevos
+        <div className="saber-dock">
+          <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, source: 'todas', topic: topic.id })}>
+            Practicar este tema
           </button>
-        )}
+          {topic.variants && (
+            <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, topic: topic.id, variants: true })}>
+              Prueba con datos nuevos
+            </button>
+          )}
+        </div>
         <button type="button" className="btn-secondary" aria-pressed={topic.studied} onClick={onToggle}>
           {topic.studied ? 'Quitar la marca de estudiado' : 'Marcar como estudiado'}
         </button>

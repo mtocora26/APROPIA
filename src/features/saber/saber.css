@@ -1240,3 +1240,119 @@
     width: 100%;
   }
 }
+
+/* ── Celular: caso/pregunta, ficha plegable y acciones al alcance del pulgar ── */
+.saber-switch {
+  display: none;
+}
+
+.saber-dock {
+  display: contents;
+}
+
+.saber-fold summary {
+  cursor: pointer;
+}
+
+.saber-fold summary h3 {
+  display: inline;
+}
+
+.saber-route .saber-fold[open] summary {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
+@media (max-width: 600px) {
+  .saber-switch {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg);
+  }
+
+  .saber-switch button {
+    min-height: 44px;
+    border: 0;
+    border-bottom: 2px solid var(--line);
+    background: none;
+    color: var(--ink-muted);
+    font: 600 var(--text-sm) var(--font-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .saber-switch button[aria-pressed='true'] {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .saber-question--caso > .saber-question__prompt,
+  .saber-question--caso > .saber-options,
+  .saber-question--pregunta > .saber-context {
+    display: none;
+  }
+
+  /* El caso tiene su pestaña: no hace falta recortarlo. */
+  .saber-question--split .saber-context__body--clip {
+    display: block;
+  }
+
+  .saber-question--split .saber-context > .saber-link {
+    display: none;
+  }
+
+  /* Barra fija abajo: pista y «No lo sé», «Siguiente», o los botones de practicar un tema. */
+  .saber-play > .saber-actions,
+  .saber-feedback > .btn-primary,
+  .saber-dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .saber-play > .saber-actions,
+  .saber-dock {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    background: var(--bg);
+  }
+
+  .saber-play > .saber-actions button,
+  .saber-dock button {
+    flex: 1;
+    min-height: 48px;
+  }
+
+  .saber-route .saber-dock button {
+    width: auto;
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .saber-feedback > .btn-primary {
+    min-height: 72px;
+    width: 100%;
+    clip-path: none;
+  }
+
+  .saber-play,
+  .saber-route {
+    padding-bottom: 96px;
+  }
+
+  .saber-setup .saber-start {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding-block: var(--space-3);
+    background: var(--surface);
+  }
+}
