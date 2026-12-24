@@ -3,6 +3,7 @@ import { advance as advanceSession, buildModuleTimers, createSession, getCurrent
 
 export const SOURCES = ['oficial', 'generado', 'simulacro2']
 export const EXPRESS_DURATIONS = [15, 30, 60]
+export const VARIANTS_PER_TEST = 5
 
 /** Modos de práctica, en el orden en que se ofrecen. */
 export const MODES = [
@@ -108,6 +109,12 @@ export function startMode(catalog, mode, options = {}, now = Date.now()) {
       return begin({ mode, moduleFilter: options.moduleFilter ?? null, moduleTimers: timers, questions: shuffle(list) })
     }
     case 'training': {
+      // Prueba del tema: datos nuevos cada vez, sin pista.
+      if (options.variants) {
+        const fresh = catalog.newVariants(options.moduleId, options.topic, VARIANTS_PER_TEST)
+        if (!fresh.length) empty('Ese tema todavía no tiene preguntas con datos variables.')
+        return begin({ mode, moduleFilter: options.moduleId, topic: options.topic, moduleTimers: {}, questions: fresh })
+      }
       const list = trainingPool(catalog, options)
       if (!list.length) empty('No hay preguntas de entrenamiento para ese filtro. Prueba con otra fuente o tema.')
       // Con tema: primero las oficiales (la referencia de cómo pregunta el ICFES) y luego las propias.
