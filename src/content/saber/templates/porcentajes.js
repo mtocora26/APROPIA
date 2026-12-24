@@ -3,21 +3,9 @@
  * datos que sobran y varios pasos. Cada una sortea sus datos, calcula la
  * respuesta y arma las opciones falsas a partir de errores típicos (`error` explica cada uno).
  */
-const number = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
-const units = (v) => number.format(Math.round(v))
-const money = (v) => `$${number.format(Math.round(v))}`
-const percent = (v) => `${number.format(v)} %`
-const range = (rng, from, to, step = 1) => from + step * Math.floor(rng() * ((to - from) / step + 1))
-const pick = (rng, list) => list[Math.floor(rng() * list.length)]
+import { percent, pick, range, shuffled, units } from './helpers.js'
 
-function shuffled(rng, list) {
-  const out = list.slice()
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
+const money = (v) => `$${units(v)}`
 
 const BRANCHES = ['Norte', 'Sur', 'Centro', 'Occidente']
 const LINES = ['Cuadernos', 'Morrales', 'Calculadoras', 'Agendas']

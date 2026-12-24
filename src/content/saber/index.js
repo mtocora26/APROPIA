@@ -12,7 +12,7 @@ import { CONTEXTS as S2_C, QUESTIONS as S2_Q } from './banks/s2.js'
 import { CONTEXTS as TYT_C, QUESTIONS as TYT_Q } from './banks/tyt.js'
 import { EXPLANATIONS } from './explanations.js'
 import { MODULES } from './modules.js'
-import { PORCENTAJES } from './templates/porcentajes.js'
+import { TEMPLATES } from './templates/index.js'
 import { TOPICS } from './topics.js'
 import { TRAINING_META } from './trainingMeta.js'
 
@@ -37,5 +37,5 @@ export const SABER = buildCatalog({
   explanations: EXPLANATIONS,
   trainingMeta: TRAINING_META,
   topics: TOPICS,
-  templates: { RC: { porcentajes: PORCENTAJES } },
+  templates: TEMPLATES,
 })

@@ -1,5 +1,25 @@
 # Apropia
 
+## El proyecto
+
+- Apropia reúne en una sola app el estudio (sección Plataforma: rutas, Saber, flashcards, inglés) y el trabajo de Manuel como tutor (sección Aplika: clases, estudiantes, juegos).
+- React + Vite. API en `api/` (funciones de Vercel) sobre la lógica de `server/`; reglas sin DOM en `src/core/`, contenido en `src/content/`, pantallas en `src/features/`. El README todavía dice que no hay backend: está desactualizado.
+- Datos: MongoDB Atlas (`MONGODB_URI` en `.env.local` y en Vercel). Las claves de `localStorage` que empiezan por `apropia.` se sincronizan con la base. Acceso con cuenta de tutor (`npm run crear-tutor`).
+- Producción: https://apropia.vercel.app, se publica con cada merge a `main`. Trabajo en rama y PR; el preview usa la misma base que producción. Commit, push y merge solo cuando Manuel lo pida.
+- `npm run dev` para probar en local. Antes de entregar: `npm test`, `npm run lint` y `npm run build`.
+- Celular: la vista móvil es prioridad, no una adaptación del escritorio. Revisa a 360 px: sin desbordes de lado, acciones al alcance del pulgar y poco desplazamiento. (Las clases de Aplika se dan compartiendo pantalla desde el computador.)
+
+## Saber Pro
+
+Preparación para el examen Saber Pro, el de universitarios (`/saber`). La meta es pulir primero Razonamiento Cuantitativo (RC).
+
+- Bancos en `src/content/saber/banks/`, fichas por tema en `topics.js`, plantillas en `templates/`, lógica en `src/core/saber/`, pantallas en `src/features/saber/`. Fuentes documentadas en `docs/saber/FUENTES.md`.
+- Las preguntas oficiales se transcriben de cuadernillos del ICFES, con su clave. No las inventes ni las cambies. Lo propio (banco `GEN`, fichas, pistas, plantillas) va marcado como elaboración propia, nunca como material del ICFES.
+- El nivel es Saber Pro: Saber 11 y TyT sirven para practicar, pero no cuentan para dominar un tema.
+- Ruta (`/saber/ruta`): área → tema → ficha → práctica. Cada tema tiene "Estudiado" (lo marca Manuel) y "Dominado" (80 % en las últimas 10 preguntas nuevas, mínimo 5 o las que haya). Solo cuenta el primer intento: repetir una pregunta mide memoria, no conocimiento.
+- Plantillas (datos variables): un caso al estilo del examen (contexto, tabla, datos que sobran, varios pasos o juzgar una afirmación), respuesta calculada por el código, opciones falsas sacadas de errores típicos y explicación de cada una. Todo el azar sale de `rng`, para poder reconstruir la pregunta por su id. Cada plantilla nueva lleva una prueba que recalcule la respuesta y compruebe que las otras opciones son falsas.
+- Los 16 temas de RC tienen plantillas (registro en `templates/index.js`; las figuras salen de `templates/figures.js`; las pruebas en `templates.test.js` y `route.test.js`). Faltan más casos por tema, una prueba mixta de todo RC, confirmar "Dominado" días después y las fichas de los otros módulos.
+
 ## Clases de Aplika
 
 - Las notas de clase están en la carpeta adicional de Aplika (`E:/Obsidian Vault/02_Areas/Personal/Aplika`). Cada nota trae al final los bloques JSON de los juegos ("Datos para Apropia (JSON)" o "Ejercicios JSON"); son la única fuente de datos.
