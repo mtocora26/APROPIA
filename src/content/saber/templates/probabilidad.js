@@ -110,4 +110,24 @@ export const PROBABILIDAD = [
       }
     },
   },
+  {
+    id: 'al-menos-una-alarma',
+    competencia: 'Formulación y ejecución',
+    build(rng) {
+      const p = range(rng, 60, 90, 10)
+      const q = range(rng, 50, 90, 10)
+      const none = ((100 - p) * (100 - q)) / 100
+      return {
+        context: { title: 'Alarmas de una bodega', body: `Una bodega tiene dos alarmas que funcionan de forma independiente. Ante un incendio, la primera se activa con probabilidad de ${percent(p)} y la segunda, de ${percent(q)}.` },
+        prompt: 'Si hay un incendio, ¿cuál es la probabilidad de que se active al menos una de las dos?',
+        correct: percent(100 - none),
+        wrong: [
+          { text: percent((p * q) / 100), error: 'esa es la probabilidad de que se activen las dos.' },
+          { text: percent((p + q) / 2), error: 'promediaste las dos probabilidades.' },
+          { text: percent(p + q), error: 'sumaste: así cuentas dos veces cuando se activan ambas y pasas de 100 %.' },
+        ],
+        steps: [`Que ninguna se active: ${percent(100 - p)} de ${percent(100 - q)} = ${percent(none)}.`, `Al menos una: 100 % − ${percent(none)} = ${percent(100 - none)}.`],
+      }
+    },
+  },
 ]

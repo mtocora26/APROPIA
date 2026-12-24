@@ -78,4 +78,51 @@ export const PLANO = [
       }
     },
   },
+  {
+    id: 'cerca-de-un-lote',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const [dx, dy] = [range(rng, 5, 8), range(rng, 3, 4)]
+      const [x, y] = [range(rng, 1, 2), range(rng, 1, 5)]
+      const scale = range(rng, 5, 12)
+      const corners = [[x, y], [x + dx, y], [x, y + dy]]
+      const image = figure('Tres esquinas de un lote rectangular en un plano', [...grid, ...axes, ...corners.flatMap((p, i) => point(['A', 'B', 'C'][i], p))], 290)
+      const at = ([px, py]) => `(${px}; ${py})`
+      return {
+        context: { title: 'Cercado de un lote', body: `Un lote rectangular tiene tres de sus esquinas en A ${at(corners[0])}, B ${at(corners[1])} y C ${at(corners[2])}. Cada unidad del plano equivale a ${scale} metros.`, image },
+        prompt: '¿Cuántos metros de cerca se necesitan para rodear todo el lote?',
+        correct: units(2 * (dx + dy) * scale),
+        wrong: [
+          { text: units((dx + dy) * scale), error: 'contaste solo dos de los cuatro lados.' },
+          { text: units(dx * dy * scale * scale), error: 'calculaste el área.' },
+          { text: units(2 * (dx + dy)), error: 'no convertiste las unidades del plano a metros.' },
+        ],
+        steps: [`Lados: ${dx} y ${dy} unidades, es decir ${dx * scale} m y ${dy * scale} m.`, `Perímetro: 2 × (${dx * scale} + ${dy * scale}) = ${units(2 * (dx + dy) * scale)} m.`],
+      }
+    },
+  },
+  {
+    id: 'calle-paralela',
+    competencia: 'Formulación y ejecución',
+    build(rng) {
+      const [dx, dy] = pick(rng, [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]])
+      const a = [range(rng, 0, 3), range(rng, 0, 3)]
+      const b = [a[0] + dx, a[1] + dy]
+      const c = [range(rng, 3, 6), range(rng, 4, 6)]
+      const at = ([px, py]) => `(${px}; ${py})`
+      const move = (mx, my) => at([c[0] + mx, c[1] + my])
+      const image = figure('Una calle que pasa por A y B, y un punto C aparte', [...grid, ...axes, line(40 + a[0] * 24, 260 - a[1] * 24, 40 + b[0] * 24, 260 - b[1] * 24), ...point('A', a), ...point('B', b), ...point('C', c)], 290)
+      return {
+        context: { title: 'Trazado de una calle', body: `Una calle recta pasa por A ${at(a)} y B ${at(b)}. Se construirá otra calle recta, paralela a ella, que pase por C ${at(c)}.`, image },
+        prompt: '¿Por cuál de estos puntos pasará la nueva calle?',
+        correct: move(dx, dy),
+        wrong: [
+          { text: move(dy, dx), error: 'intercambiaste el avance horizontal y el vertical.' },
+          { text: move(dx, -dy), error: 'esa recta baja cuando la original sube.' },
+          { text: move(dy, -dx), error: 'esa dirección es perpendicular a la calle, no paralela.' },
+        ],
+        steps: [`De A a B se avanza ${dx} en x y ${dy} en y.`, `La paralela repite ese avance desde C: ${move(dx, dy)}.`],
+      }
+    },
+  },
 ]

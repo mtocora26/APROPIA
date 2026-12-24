@@ -91,4 +91,24 @@ export const ECUACIONES = [
       }
     },
   },
+  {
+    id: 'plantear-la-ecuacion',
+    competencia: 'Argumentación',
+    build(rng) {
+      const extra = range(rng, 4, 12) * 1000
+      const x = range(rng, 10, 25) * 1000
+      const total = 4 * x + extra
+      return {
+        context: { title: 'Cuenta compartida', body: `Ana, Bruno y Carla pagan juntos una cuenta de ${money(total)}. Ana paga ${money(extra)} más que Bruno y Carla paga el doble que Bruno.` },
+        prompt: 'Si x es lo que paga Bruno, ¿cuál ecuación permite hallar ese valor?',
+        correct: `x + (x + ${units(extra)}) + 2x = ${units(total)}`,
+        wrong: [
+          { text: `x + (x − ${units(extra)}) + 2x = ${units(total)}`, error: 'Ana paga más que Bruno: se suma, no se resta.' },
+          { text: `x + (x + ${units(extra)}) + (x + 2) = ${units(total)}`, error: 'el doble es 2x, no x + 2.' },
+          { text: `(x + ${units(extra)}) + 2x = ${units(total)}`, error: 'falta lo que paga Bruno.' },
+        ],
+        steps: ['Bruno: x.', `Ana: x + ${units(extra)}. Carla: 2x.`, `La suma de los tres es ${units(total)}.`],
+      }
+    },
+  },
 ]

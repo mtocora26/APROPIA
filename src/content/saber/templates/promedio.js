@@ -92,4 +92,28 @@ export const PROMEDIO = [
       }
     },
   },
+  {
+    // La mediana se cuenta sobre los estudiantes, no sobre la columna de valores.
+    id: 'mediana-con-frecuencias',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const counts = [range(rng, 10, 12), range(rng, 7, 9), range(rng, 3, 5), range(rng, 6, 8), range(rng, 1, 3)]
+      const least = range(rng, 3, 5)
+      const data = counts.flatMap((n, i) => Array(n).fill(least + i))
+      const n = data.length
+      const median = (data[Math.floor((n - 1) / 2)] + data[Math.floor(n / 2)]) / 2
+      const mean = data.reduce((a, b) => a + b, 0) / n
+      return {
+        context: { title: 'Materias inscritas', body: 'La tabla muestra cuántos estudiantes de un grupo inscribieron cada número de materias.', table: { headers: ['Materias', 'Estudiantes'], rows: counts.map((c, i) => [String(least + i), String(c)]) } },
+        prompt: '¿Cuál es la mediana del número de materias inscritas?',
+        correct: decimal(median),
+        wrong: [
+          { text: String(least + 2), error: 'tomaste el centro de la primera columna sin contar cuántos estudiantes hay en cada fila.' },
+          { text: String(least), error: 'ese es el dato más repetido: la moda.' },
+          { text: decimal(mean), error: 'ese es el promedio.' },
+        ],
+        steps: [`Hay ${n} estudiantes.`, `Al ordenarlos, los ${counts[0]} primeros tienen ${least} materias y los ${counts[1]} siguientes, ${least + 1}.`, `El centro cae en ${decimal(median)}.`],
+      }
+    },
+  },
 ]

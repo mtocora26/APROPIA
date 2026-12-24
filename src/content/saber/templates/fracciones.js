@@ -93,4 +93,24 @@ export const FRACCIONES = [
       }
     },
   },
+  {
+    // Proporción inversa: el trabajo que falta se reparte entre más personas.
+    id: 'llegan-mas-obreros',
+    competencia: 'Formulación y ejecución',
+    build(rng) {
+      const [workers, days, done, extra] = pick(rng, [[12, 20, 5, 3], [10, 18, 6, 5], [8, 15, 3, 4], [15, 24, 8, 5], [6, 20, 5, 3], [20, 30, 12, 4]])
+      const left = (workers * (days - done)) / (workers + extra)
+      return {
+        context: { title: 'Obra en un colegio', body: `Una cuadrilla de ${workers} obreros puede hacer una obra en ${days} días. Trabajan ${done} días y entonces llegan ${extra} obreros más. Todos rinden igual.` },
+        prompt: '¿Cuántos días más se necesitan para terminar la obra?',
+        correct: `${units(left)} días`,
+        wrong: [
+          { text: `${units(days - done)} días`, error: 'no tuviste en cuenta a los obreros que llegan.' },
+          { text: `${decimal((workers * days) / (workers + extra))} días`, error: 'repartiste toda la obra: una parte ya estaba hecha.' },
+          { text: `${decimal(((days - done) * (workers + extra)) / workers)} días`, error: 'usaste proporción directa: con más obreros se tarda menos, no más.' },
+        ],
+        steps: [`Falta: ${workers} × ${days - done} = ${workers * (days - done)} días de trabajo de un obrero.`, `Entre ${workers + extra} obreros: ${units(left)} días.`],
+      }
+    },
+  },
 ]

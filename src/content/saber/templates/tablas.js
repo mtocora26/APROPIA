@@ -102,4 +102,26 @@ export const TABLAS = [
       }
     },
   },
+  {
+    id: 'accidentes-por-vehiculo',
+    competencia: 'Argumentación',
+    build(rng) {
+      const vehicles = range(rng, 10, 30) * 2000
+      const then = range(rng, 14, 18)
+      const now = then - range(rng, 2, 3)
+      const later = (vehicles * 3) / 2
+      const [a, b] = [(vehicles / 1000) * then, (later / 1000) * now]
+      return {
+        context: { title: 'Seguridad vial de un municipio', body: 'La tabla muestra los vehículos registrados y los accidentes de tránsito en dos años.', table: { headers: ['Año', 'Vehículos', 'Accidentes'], rows: [['2024', units(vehicles), units(a)], ['2025', units(later), units(b)]] } },
+        prompt: 'Un concejal afirma que en 2025 circular fue más riesgoso para cada vehículo, porque hubo más accidentes. La afirmación es',
+        correct: `incorrecta, pues por cada 1.000 vehículos los accidentes pasaron de ${then} a ${now}.`,
+        wrong: [
+          { text: `correcta, pues en 2025 hubo ${units(b - a)} accidentes más.`, error: 'más accidentes no significa más riesgo: también hay más vehículos.' },
+          { text: `correcta, pues los accidentes aumentaron ${percent(((b - a) / a) * 100)}.`, error: 'ese es el aumento de accidentes, sin compararlo con los vehículos.' },
+          { text: `incorrecta, pues hubo ${units(later - vehicles)} vehículos nuevos y solo ${units(b - a)} accidentes nuevos.`, error: 'restar cantidades distintas no mide el riesgo de cada vehículo.' },
+        ],
+        steps: [`2024: ${units(a)} ÷ ${units(vehicles)} × 1.000 = ${then}.`, `2025: ${units(b)} ÷ ${units(later)} × 1.000 = ${now}.`],
+      }
+    },
+  },
 ]

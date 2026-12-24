@@ -96,4 +96,24 @@ export const LINEALES = [
       }
     },
   },
+  {
+    id: 'vaciado-de-un-tanque',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const rate = range(rng, 8, 20)
+      const end = range(rng, 30, 60)
+      const left = (m) => rate * (end - m)
+      return {
+        context: { title: 'Vaciado de un tanque', body: 'Un tanque se desocupa a ritmo constante. La tabla muestra el agua que queda en tres momentos, contados desde que se abrió la llave.', table: { headers: ['Minuto', 'Litros que quedan'], rows: [5, 10, 15].map((m) => [String(m), units(left(m))]) } },
+        prompt: '¿En qué minuto quedará vacío el tanque?',
+        correct: `En el minuto ${end}.`,
+        wrong: [
+          { text: `En el minuto ${end - 5}.`, error: 'contaste desde la primera lectura y olvidaste los 5 minutos anteriores.' },
+          { text: `En el minuto ${end - 15}.`, error: 'eso es lo que falta después de la última lectura.' },
+          { text: `En el minuto ${end + 5}.`, error: 'sumaste un intervalo de más.' },
+        ],
+        steps: [`Cada 5 minutos salen ${units(5 * rate)} L: ${rate} L por minuto.`, `Desde el minuto 5: ${units(left(5))} ÷ ${rate} = ${end - 5} minutos más.`, `Queda vacío en el minuto ${end}.`],
+      }
+    },
+  },
 ]

@@ -1,5 +1,5 @@
 /** Plantillas de tasas y valor unitario al estilo de Saber Pro (elaboración propia, no son del ICFES). */
-import { decimal, pick, range, units } from './helpers.js'
+import { decimal, percent, pick, range, units } from './helpers.js'
 
 const money = (v) => `$${units(v)}`
 
@@ -88,6 +88,28 @@ export const TASAS = [
           { text: `${decimal(alone + (a + b) / 2)} horas`, error: 'los tiempos no se promedian: se suman las partes que llena cada una por hora.' },
         ],
         steps: [`En ${alone} h la primera llena ${alone}/${a}.`, `Juntas llenan 1/${a} + 1/${b} por hora; lo que falta toma ${decimal(together)} h.`, `Total: ${decimal(total)} h.`],
+      }
+    },
+  },
+  {
+    id: 'interes-mensual-o-anual',
+    competencia: 'Argumentación',
+    build(rng) {
+      const monthly = pick(rng, [1, 1.5, 2])
+      const yearly = monthly * 12 - range(rng, 2, 6)
+      const capital = range(rng, 2, 9) * 1000000
+      const a = (capital * monthly * 12) / 100
+      const diff = a - (capital * yearly) / 100
+      return {
+        context: { title: 'Dos inversiones', body: `Una persona invertirá ${money(capital)} durante un año. El banco A paga un interés simple de ${percent(monthly)} cada mes. El banco B paga ${percent(yearly)} una sola vez, al final del año.` },
+        prompt: `La persona afirma que le conviene el banco B, porque ${percent(yearly)} es mucho más que ${percent(monthly)}. La afirmación es`,
+        correct: `incorrecta: en el año, A paga ${money(diff)} más que B.`,
+        wrong: [
+          { text: `correcta: ${percent(yearly)} es mayor que ${percent(monthly)}.`, error: 'las dos tasas son de periodos distintos.' },
+          { text: `incorrecta: en el año, A paga ${money(a)} más que B.`, error: 'ese es todo el interés de A, no la diferencia.' },
+          { text: `correcta: A solo paga ${money((capital * monthly) / 100)} en todo el año.`, error: 'eso es lo que paga A en un solo mes.' },
+        ],
+        steps: [`A: 12 × ${percent(monthly)} = ${percent(monthly * 12)}, es decir ${money(a)}.`, `B: ${percent(yearly)}, es decir ${money((capital * yearly) / 100)}.`, `Diferencia: ${money(diff)}.`],
       }
     },
   },

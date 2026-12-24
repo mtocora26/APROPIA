@@ -70,4 +70,50 @@ export const VOLUMENES = [
       }
     },
   },
+  {
+    id: 'vasos-de-un-dispensador',
+    competencia: 'Formulación y ejecución',
+    build(rng) {
+      const [a, b, h] = [range(rng, 20, 40, 5), range(rng, 20, 30, 5), range(rng, 30, 50, 5)]
+      const filled = pick(rng, [60, 70, 80])
+      const glass = pick(rng, [200, 250, 300])
+      const water = (a * b * h * filled) / 100
+      const glasses = Math.floor(water / glass)
+      return {
+        context: { title: 'Bebida para una reunión', body: `Un dispensador en forma de caja mide ${a} cm de largo, ${b} cm de ancho y ${h} cm de alto, y está lleno hasta el ${filled} % de su altura. Se sirven vasos de ${glass} mL. Recuerda que 1 cm³ equivale a 1 mL.` },
+        prompt: '¿Cuántos vasos completos se pueden servir?',
+        correct: units(glasses),
+        wrong: [
+          { text: units(Math.floor((a * b * h) / glass)), error: 'supusiste que el dispensador está lleno.' },
+          { text: units(Math.floor((a * b * h - water) / glass)), error: 'calculaste con el espacio vacío.' },
+          { text: units(Math.floor(water / 1000)), error: 'esos son los litros que hay, no los vasos.' },
+        ],
+        steps: [`Bebida: ${a} × ${b} × ${h} × ${filled} % = ${units(water)} cm³.`, `${units(water)} ÷ ${glass}, sin contar el vaso incompleto = ${glasses}.`],
+      }
+    },
+  },
+  {
+    // El volumen de lo sumergido es lo que sube el agua.
+    id: 'piedras-en-un-acuario',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const a = range(rng, 40, 80, 10)
+      const b = range(rng, 20, 40, 10)
+      const n = pick(rng, [4, 5, 10])
+      const before = range(rng, 20, 30)
+      const rise = range(rng, 2, 4)
+      const each = (a * b * rise) / n
+      return {
+        context: { title: 'Decoración de un acuario', body: `La base de un acuario mide ${a} cm por ${b} cm y el agua llega a ${before} cm de altura. Al meter ${n} piedras iguales, que quedan cubiertas, el agua sube hasta ${before + rise} cm sin derramarse.` },
+        prompt: '¿Cuál es el volumen de cada piedra?',
+        correct: `${units(each)} cm³`,
+        wrong: [
+          { text: `${units(a * b * rise)} cm³`, error: 'ese es el volumen de todas las piedras juntas.' },
+          { text: `${units((a * b * (before + rise)) / n)} cm³`, error: 'usaste toda la altura del agua, no lo que subió.' },
+          { text: `${units((a * b * before) / n)} cm³`, error: 'repartiste el volumen del agua que ya estaba.' },
+        ],
+        steps: [`El agua sube ${rise} cm.`, `Volumen desplazado: ${a} × ${b} × ${rise} = ${units(a * b * rise)} cm³.`, `Entre ${n} piedras: ${units(each)} cm³.`],
+      }
+    },
+  },
 ]

@@ -1,5 +1,5 @@
 /** Plantillas de áreas al estilo de Saber Pro (elaboración propia, no son del ICFES). */
-import { figure, label, rect } from './figures.js'
+import { circle, figure, label, rect } from './figures.js'
 import { decimal, pick, range, units } from './helpers.js'
 
 const money = (v) => `$${units(v)}`
@@ -76,6 +76,50 @@ export const AREAS = [
           { text: `${decimal((2 * (a + b) * scale) / 100)} m²`, error: 'calculaste el perímetro.' },
         ],
         steps: [`Medidas reales: ${decimal((a * scale) / 100)} m y ${decimal((b * scale) / 100)} m.`, `Área: ${decimal(real)} m².`],
+      }
+    },
+  },
+  {
+    id: 'jardin-con-fuente',
+    competencia: 'Formulación y ejecución',
+    build(rng) {
+      const a = range(rng, 10, 14)
+      const b = range(rng, 7, 9)
+      const d = range(rng, 2, 4)
+      const price = range(rng, 2, 6) * 10000
+      const grass = a * b - 3.14 * (d / 2) ** 2
+      const image = figure(`Jardín rectangular de ${a} m por ${b} m con una fuente circular en el centro`, [rect(40, 30, 240, 140, '#ddd'), circle(160, 100, 32, '#fff'), label(160, 192, `${a} m`), label(22, 104, `${b} m`), label(160, 104, 'fuente')], 205)
+      return {
+        context: { title: 'Césped de un jardín', body: `Un jardín rectangular de ${a} m por ${b} m tiene en el centro una fuente circular de ${d} m de diámetro. Se pondrá césped en todo lo demás, a ${money(price)} por metro cuadrado. Usa π = 3,14.`, image },
+        prompt: '¿Cuánto cuesta el césped?',
+        correct: money(grass * price),
+        wrong: [
+          { text: money((a * b - 3.14 * d * d) * price), error: 'usaste el diámetro como radio.' },
+          { text: money(a * b * price), error: 'no descontaste la fuente.' },
+          { text: money((a * b - d * d) * price), error: 'descontaste un cuadrado, no un círculo.' },
+        ],
+        steps: [`Jardín: ${a * b} m². Fuente: 3,14 × ${decimal(d / 2)}² m².`, `Césped: ${a * b} − 3,14 × ${decimal(d / 2)}², multiplicado por ${money(price)} = ${money(grass * price)}.`],
+      }
+    },
+  },
+  {
+    id: 'lamina-ampliada',
+    competencia: 'Argumentación',
+    build(rng) {
+      const a = range(rng, 20, 40, 5)
+      const b = range(rng, 10, 18)
+      const price = range(rng, 3, 9) * 1000
+      const k = range(rng, 3, 4)
+      return {
+        context: { title: 'Avisos de acrílico', body: `Un aviso rectangular de ${a} cm por ${b} cm cuesta ${money(price)}. El precio es proporcional a la cantidad de material. Se pide otro aviso con cada lado ${k} veces más largo.` },
+        prompt: `El cliente afirma que pagará ${money(k * price)}, porque las medidas son ${k} veces mayores. La afirmación es`,
+        correct: `incorrecta: pagará ${money(k * k * price)}, porque el área se multiplica por ${k * k}.`,
+        wrong: [
+          { text: `correcta: pagará ${money(k * price)}.`, error: 'crecen los dos lados, así que el material crece mucho más.' },
+          { text: `incorrecta: pagará ${money(2 * k * price)}, porque crecen dos lados.`, error: 'los factores de los lados se multiplican, no se suman.' },
+          { text: `incorrecta: pagará ${money(k ** 3 * price)}, porque el material se multiplica por ${k ** 3}.`, error: 'el cubo del factor corresponde a volúmenes.' },
+        ],
+        steps: [`Área nueva: (${k} × ${a}) × (${k} × ${b}) = ${k * k} veces la anterior.`, `Precio: ${k * k} × ${money(price)} = ${money(k * k * price)}.`],
       }
     },
   },

@@ -78,4 +78,24 @@ export const CONTEO = [
       }
     },
   },
+  {
+    // Suma entre alternativas, multiplica entre tramos y vuelve a multiplicar para el regreso.
+    id: 'ida-y-regreso',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const [ab, bc, direct] = [range(rng, 2, 4), range(rng, 2, 4), range(rng, 1, 3)]
+      const ways = ab * bc + direct
+      return {
+        context: { title: 'Rutas entre tres pueblos', body: 'Para ir del pueblo A al pueblo C se puede pasar por B o tomar una ruta directa. Todas las rutas se pueden recorrer en los dos sentidos.', table: { headers: ['Tramo', 'Rutas disponibles'], rows: [['A a B', String(ab)], ['B a C', String(bc)], ['A a C (directa)', String(direct)]] } },
+        prompt: '¿De cuántas formas se puede ir de A a C y regresar, sin repetir en el regreso el mismo recorrido de la ida?',
+        correct: units(ways * (ways - 1)),
+        wrong: [
+          { text: units(ways * ways), error: 'permitiste regresar por el mismo recorrido.' },
+          { text: units(ab * bc * (ab * bc - 1)), error: 'dejaste por fuera las rutas directas.' },
+          { text: units(2 * ways), error: 'sumaste la ida y el regreso: cada ida se combina con cada regreso.' },
+        ],
+        steps: [`Formas de ir: ${ab} × ${bc} + ${direct} = ${ways}.`, `El regreso tiene una menos: ${ways - 1}.`, `${ways} × ${ways - 1} = ${ways * (ways - 1)}.`],
+      }
+    },
+  },
 ]

@@ -167,13 +167,97 @@ const CHECKS = {
     })
     return valid.length === 1 ? valid[0][0] : 'varios'
   },
+  'accidentes-por-vehiculo': ({ rows, answer }) => {
+    const [[v1, a1], [v2, a2]] = rows.map((r) => r.slice(1).map(first))
+    const [, then, now] = numbers(answer)
+    return a2 > a1 && then === (a1 / v1) * 1000 && now === (a2 / v2) * 1000 && now < then && answer.startsWith('incorrecta') ? answer : 'otra'
+  },
+  'mediana-con-frecuencias': ({ rows }) => {
+    const data = rows.flatMap(([value, n]) => Array(Number(n)).fill(Number(value)))
+    return (data[Math.floor((data.length - 1) / 2)] + data[Math.floor(data.length / 2)]) / 2
+  },
+  'ninguno-desde-solo': ({ body, rows }) => {
+    const [a, b, onlyA] = rows.map((r) => first(r[1]))
+    return first(body) - (a + b - (a - onlyA))
+  },
+  'ida-y-regreso': ({ rows }) => {
+    const [ab, bc, direct] = rows.map((r) => Number(r[1]))
+    const ways = ab * bc + direct
+    return ways * (ways - 1)
+  },
+  'al-menos-una-alarma': ({ body }) => {
+    const [p, q] = numbers(body)
+    return 100 * (1 - (1 - p / 100) * (1 - q / 100))
+  },
+  'muestra-proporcional': ({ body, rows }) => (first(body) * first(rows[1][1])) / rows.reduce((n, r) => n + first(r[1]), 0),
+  'llegan-mas-obreros': ({ body }) => {
+    const [workers, days, done, extra] = numbers(body)
+    return (workers * days - workers * done) / (workers + extra)
+  },
+  'plantear-la-ecuacion': ({ body, answer }) => {
+    const [total, extra] = numbers(body)
+    const [a, two, b] = numbers(answer)
+    return answer.startsWith('x + (x + ') && answer.includes(') + 2x =') && a === extra && two === 2 && b === total ? answer : 'otra'
+  },
+  'vaciado-de-un-tanque': ({ rows }) => {
+    const [[m1, l1], [m2, l2]] = rows.map((r) => r.map(first))
+    return m1 + l1 / ((l1 - l2) / (m2 - m1))
+  },
+  'interes-mensual-o-anual': ({ body, answer }) => {
+    const [capital, monthly, yearly] = numbers(body)
+    return answer.startsWith('incorrecta') && first(answer.slice(answer.indexOf('$'))) === (capital * (12 * monthly - yearly)) / 100 ? answer : 'otra'
+  },
+  'consumo-electrico': ({ body, rows }) => (rows.reduce((n, r) => n + first(r[1]) * first(r[2]), 0) * 30 * first(body.slice(body.indexOf('$')))) / 1000,
+  'precio-por-litro': ({ rows }) => best(rows, ([, content, price]) => -first(price) / (first(content) * (content.endsWith(' L') ? 1000 : 1))),
+  'jardin-con-fuente': ({ body }) => {
+    const [a, b, d, price] = numbers(body)
+    return Math.round((a * b - 3.14 * (d / 2) ** 2) * price)
+  },
+  'lamina-ampliada': ({ body, answer }) => {
+    const [, , price, k] = numbers(body)
+    return answer.startsWith('incorrecta') && first(answer.slice(answer.indexOf('$'))) === price * k * k ? answer : 'otra'
+  },
+  'vasos-de-un-dispensador': ({ body }) => {
+    const [a, b, h, filled, glass] = numbers(body)
+    return Math.floor((a * b * h * filled) / 100 / glass)
+  },
+  'piedras-en-un-acuario': ({ body }) => {
+    const [a, b, before, n, after] = numbers(body)
+    return (a * b * (after - before)) / n
+  },
+  'cerca-de-un-lote': ({ body }) => {
+    const [ax, ay, bx, , , cy, scale] = numbers(body)
+    return 2 * (bx - ax + cy - ay) * scale
+  },
+  'calle-paralela': ({ body, answer }) => {
+    const [ax, ay, bx, by, cx, cy] = numbers(body)
+    const [x, y] = numbers(answer)
+    return (x - cx) * (by - ay) === (y - cy) * (bx - ax) ? answer : 'otra'
+  },
+  'escalera-y-ventana': ({ body, answer }) => {
+    const [ladder, base, height] = numbers(body)
+    const reach = Math.sqrt(ladder ** 2 - base ** 2)
+    const [shown, missing] = numbers(answer)
+    return reach < height && shown === reach && close(missing, height - reach) && answer.startsWith('incorrecta') ? answer : 'otra'
+  },
+  'tercer-lado-posible': ({ body, answer }) => {
+    const [a, b] = numbers(body)
+    const x = first(answer)
+    return x > Math.abs(b - a) && x < a + b ? answer : 'otra'
+  },
 }
 
-const NEW_TOPICS = ['tablas', 'promedio', 'conteo', 'ecuaciones', 'lineales', 'fracciones', 'tasas', 'unidades', 'areas', 'volumenes', 'plano', 'triangulos']
+// Estas se comprueban en route.test.js.
+const CHECKED_IN_ROUTE = [
+  'bono-dos-condiciones', 'participacion', 'compra-condicionada', 'cobertura', 'comision-tramos',
+  'ambos-con-ninguno', 'exactamente-uno', 'suman-mas-de-cien', 'tres-cursos',
+  'dado-el-grupo', 'linea-con-mas-riesgo', 'dos-sin-devolver', 'ruleta-sin-memoria',
+  'estimacion-por-zonas', 'muestra-representativa', 'margen-de-error', 'conclusion-valida',
+]
 
 test('las plantillas dan la respuesta que se calcula desde el caso', () => {
-  for (const topic of NEW_TOPICS) {
-    for (const template of TEMPLATES.RC[topic]) {
+  for (const [topic, templates] of Object.entries(TEMPLATES.RC)) {
+    for (const template of templates.filter((t) => !CHECKED_IN_ROUTE.includes(t.id))) {
       assert.ok(CHECKS[template.id], `falta la comprobación de ${template.id}`)
       for (let seed = 0; seed < 300; seed += 1) {
         const q = SABER.getQuestion(`VAR:RC:${topic}:${template.id}:${seed.toString(36)}`)
@@ -188,5 +272,12 @@ test('las plantillas dan la respuesta que se calcula desde el caso', () => {
         else assert.ok(close(first(answer), expected), `${where} → ${answer} ≠ ${expected}`)
       }
     }
+  }
+})
+
+test('cada tema de RC tiene al menos cinco casos distintos', () => {
+  for (const [topic, templates] of Object.entries(TEMPLATES.RC)) {
+    assert.ok(templates.length >= 5, topic)
+    assert.equal(new Set(templates.map((t) => t.id)).size, templates.length, topic)
   }
 })

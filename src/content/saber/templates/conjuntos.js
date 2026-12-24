@@ -113,4 +113,32 @@ export const CONJUNTOS = [
       }
     },
   },
+  {
+    id: 'ninguno-desde-solo',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const [place, people, a, b] = pick(rng, PAIRS)
+      const onlyA = range(rng, 30, 80)
+      const both = range(rng, 20, 40)
+      const onlyB = range(rng, 25, 70)
+      const none = 2 * both + range(rng, 5, 40)
+      const total = onlyA + onlyB + both + none
+      const [usesA, usesB] = [onlyA + both, onlyB + both]
+      return {
+        context: {
+          title: `Encuesta en ${place}`,
+          body: `Se preguntó a ${total} ${people} de ${place} qué servicios usan.`,
+          table: { headers: ['Respuesta', 'Personas'], rows: [[`Usa ${a}`, units(usesA)], [`Usa ${b}`, units(usesB)], [`Usa solo ${a}`, units(onlyA)]] },
+        },
+        prompt: '¿Cuántas personas no usan ninguno de los dos servicios?',
+        correct: units(none),
+        wrong: [
+          { text: units(total - usesA - usesB), error: 'restaste dos veces a quienes usan los dos.' },
+          { text: units(total - usesA), error: 'eso incluye a quienes usan solo el segundo.' },
+          { text: units(both), error: 'esos usan los dos servicios.' },
+        ],
+        steps: [`Usan los dos: ${usesA} − ${onlyA} = ${both}.`, `Usan al menos uno: ${usesA} + ${usesB} − ${both} = ${usesA + onlyB}.`, `Ninguno: ${total} − ${usesA + onlyB} = ${none}.`],
+      }
+    },
+  },
 ]

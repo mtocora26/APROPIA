@@ -119,4 +119,26 @@ export const MUESTREO = [
       }
     },
   },
+  {
+    id: 'muestra-proporcional',
+    competencia: 'Formulación y ejecución',
+    build(rng) {
+      const parts = [range(rng, 8, 12), range(rng, 4, 7), range(rng, 2, 3)]
+      const sum = parts[0] + parts[1] + parts[2]
+      const factor = range(rng, 3, 6)
+      const sample = sum * factor
+      const mine = parts[1] * factor
+      return {
+        context: { title: 'Encuesta de bienestar', body: `Una institución encuestará a ${sample} estudiantes, repartidos en proporción al número de matriculados de cada sede.`, table: { headers: ['Sede', 'Matriculados'], rows: ['Norte', 'Sur', 'Centro'].map((n, i) => [n, units(parts[i] * 100)]) } },
+        prompt: '¿Cuántos estudiantes de la sede Sur deben encuestarse?',
+        correct: units(mine),
+        wrong: [
+          { text: units(sample / 3), error: 'repartiste la muestra en partes iguales.' },
+          { text: units((sample * parts[1]) / (parts[0] + parts[2])), error: 'dividiste entre las otras dos sedes, no entre el total.' },
+          { text: units(parts[1]), error: 'tomaste el 1 % de la sede, no su parte de la muestra.' },
+        ],
+        steps: [`Total de matriculados: ${units(sum * 100)}.`, `Sur: ${units(parts[1] * 100)} ÷ ${units(sum * 100)} × ${sample} = ${mine}.`],
+      }
+    },
+  },
 ]

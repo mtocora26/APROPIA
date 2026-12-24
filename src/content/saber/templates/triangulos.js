@@ -76,4 +76,43 @@ export const TRIANGULOS = [
       }
     },
   },
+  {
+    id: 'escalera-y-ventana',
+    competencia: 'Argumentación',
+    build(rng) {
+      const [ladder, base, height] = pick(rng, [[5, 3, 4], [10, 6, 8], [13, 5, 12], [15, 9, 12], [17, 8, 15]])
+      const window = height + 0.5
+      return {
+        context: { title: 'Trabajo en una fachada', body: `Una escalera de ${ladder} m se apoya en una pared vertical, con su base en el piso horizontal a ${base} m de la pared. La ventana que se quiere alcanzar está a ${decimal(window)} m de altura.` },
+        prompt: `Un operario afirma que la escalera alcanza la ventana, porque ${ladder} m es más que ${decimal(window)} m. La afirmación es`,
+        correct: `incorrecta: la escalera llega a ${height} m y le faltan 0,5 m.`,
+        wrong: [
+          { text: `correcta: la escalera mide ${decimal(ladder - window)} m más que la altura de la ventana.`, error: 'inclinada, la escalera sube menos de lo que mide.' },
+          { text: `incorrecta: la escalera llega a ${ladder - base} m y le faltan ${decimal(window - (ladder - base))} m.`, error: 'restaste los lados: en un triángulo rectángulo se restan los cuadrados.' },
+          { text: `correcta: la escalera llega a ${ladder + base} m de altura.`, error: 'la altura no puede ser mayor que la escalera.' },
+        ],
+        steps: [`Altura: √(${ladder}² − ${base}²) = ${height} m.`, `${height} m es menos que ${decimal(window)} m.`],
+      }
+    },
+  },
+  {
+    id: 'tercer-lado-posible',
+    competencia: 'Interpretación y representación',
+    build(rng) {
+      const a = range(rng, 4, 9)
+      const b = a + range(rng, 3, 7)
+      const third = range(rng, b - a + 1, a + b - 1)
+      return {
+        context: { title: 'Huerta triangular', body: `Se quiere cercar una huerta en forma de triángulo. Ya están puestos dos de sus lados, de ${a} m y ${b} m.` },
+        prompt: '¿Cuál de estas medidas puede tener el tercer lado?',
+        correct: `${third} m`,
+        wrong: [
+          { text: `${a + b} m`, error: 'con la suma exacta los lados quedan en línea recta.' },
+          { text: `${b - a} m`, error: 'con la diferencia exacta tampoco se forma el triángulo.' },
+          { text: `${a + b + range(rng, 1, 4)} m`, error: 'los otros dos lados juntos no alcanzan a cerrarlo.' },
+        ],
+        steps: [`El tercer lado debe ser mayor que ${b} − ${a} = ${b - a} m y menor que ${a} + ${b} = ${a + b} m.`, `${third} m cumple.`],
+      }
+    },
+  },
 ]
