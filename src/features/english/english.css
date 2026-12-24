@@ -34,3 +34,16 @@
   color: var(--ink-muted);
   font-size: var(--text-sm);
 }
+
+/* Celular: el submenú en una sola fila que se desliza, para llegar antes al contenido. */
+@media (max-width: 600px) {
+  .english-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .english-nav__link {
+    flex: none;
+  }
+}
