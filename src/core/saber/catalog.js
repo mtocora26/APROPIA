@@ -9,11 +9,13 @@
  *  - simulacro2: simulacro interno 2026-2.
  * El ensayo (CE) no se califica solo y queda fuera de la práctica.
  */
+import { buildVariant, newVariantIds } from './variants.js'
+
 export const EXTRA_OFFICIAL_BANKS = ['TYT', 'S11']
 
 const scored = (q) => q.kind === 'single-select'
 
-export function buildCatalog({ modules, banks, explanations = {}, trainingMeta = {}, topics = {} }) {
+export function buildCatalog({ modules, banks, explanations = {}, trainingMeta = {}, topics = {}, templates = {} }) {
   const choiceModules = modules.filter((m) => m.kind === 'single-select')
   const questionsById = new Map()
   const contextsById = new Map()
@@ -33,10 +35,12 @@ export function buildCatalog({ modules, banks, explanations = {}, trainingMeta =
     choiceModules,
     questionsById,
     getModule: (id) => modules.find((m) => m.id === id) ?? null,
-    getQuestion: (id) => questionsById.get(id) ?? null,
+    getQuestion: (id) => questionsById.get(id) ?? buildVariant(templates, id),
     getContext: (id) => (id ? contextsById.get(id) ?? null : null),
     explanationFor: (q) => explanations[q.id] ?? q.explanation ?? null,
-    trainingMetaFor: (q) => trainingMeta[q.id] ?? null,
+    trainingMetaFor: (q) => trainingMeta[q.id] ?? q.meta ?? null,
+    hasVariants: (moduleId, topic) => Boolean(templates[moduleId]?.[topic]?.length),
+    newVariants: (moduleId, topic, count) => newVariantIds(templates, moduleId, topic, count).map((id) => buildVariant(templates, id)),
     topics,
     officialOf,
     generatedOf,

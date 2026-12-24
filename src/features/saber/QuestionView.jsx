@@ -57,8 +57,20 @@ function ContextBox({ context }) {
  * El padre cambia la `key` por pregunta para reiniciar el estado.
  */
 function QuestionView({ question, context, selected, revealed, disabled, onSelect }) {
+  const [picked, setTab] = useState(null)
+  // Un caso corto se lee junto a la pregunta; uno largo o con tabla va en su propia pestaña.
+  const split = Boolean(context && (context.table || context.image || context.wordBank || (context.body ?? '').length > 280))
+  const tab = picked ?? (revealed ? 'pregunta' : 'caso')
+
   return (
-    <div className="saber-question">
+    <div className={`saber-question${split ? ` saber-question--split saber-question--${tab}` : ''}`}>
+      {split && (
+        <div className="saber-switch" role="group" aria-label="Ver el caso o la pregunta">
+          {[['caso', 'Caso'], ['pregunta', 'Pregunta']].map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+      )}
       <ContextBox context={context} />
       <p className="saber-question__prompt">{question.prompt}</p>
       <ol className="saber-options">

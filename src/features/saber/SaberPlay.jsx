@@ -132,7 +132,7 @@ function SaberPlay({ session, onFinish }) {
       <QuestionView
         key={question.id}
         question={question}
-        context={SABER.getContext(question.contextId)}
+        context={question.context ?? SABER.getContext(question.contextId)}
         selected={picked?.option ?? null}
         revealed={Boolean(picked)}
         disabled={Boolean(picked)}

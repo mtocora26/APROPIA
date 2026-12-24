@@ -4,12 +4,13 @@ import { SABER } from '../../content/saber/index.js'
 import { goalStreak, lastDays, todayProgress } from '../../core/saber/daily.js'
 import { startMode } from '../../core/saber/modes.js'
 import { localDateKey } from '../../core/gamification/playerStats.js'
-import { SABER_PATH, SABER_PROGRESS_PATH } from './paths.js'
+import { SABER_PATH, SABER_PROGRESS_PATH, SABER_ROUTE_PATH } from './paths.js'
 import { saberRepository } from './repository.js'
 import SaberHome from './SaberHome.jsx'
 import SaberPlay from './SaberPlay.jsx'
 import SaberProgress from './SaberProgress.jsx'
 import SaberResults from './SaberResults.jsx'
+import SaberRoute from './SaberRoute.jsx'
 import './saber.css'
 
 /** Lee del almacenamiento sin tumbar la pantalla si está dañado o bloqueado. */
@@ -116,7 +117,7 @@ function SaberPage({ view = 'practicar' }) {
   const goalMet = stage.name === 'results' && snapshot.daily.progress.met
 
   return (
-    <div className="saber">
+    <div className={`saber${view !== 'progreso' && stage.name === 'play' ? ' saber--playing' : ''}`}>
       <header className="saber-head">
         <div>
           <p className="saber-label">Plataforma</p>
@@ -124,6 +125,7 @@ function SaberPage({ view = 'practicar' }) {
         </div>
         <nav aria-label="Secciones de Saber" className="saber-tabs">
           <Link to={SABER_PATH} aria-current={view === 'practicar' ? 'page' : undefined} onClick={home}>Practicar</Link>
+          <Link to={SABER_ROUTE_PATH} aria-current={view === 'ruta' ? 'page' : undefined} onClick={home}>Ruta</Link>
           <Link to={SABER_PROGRESS_PATH} aria-current={view === 'progreso' ? 'page' : undefined}>Progreso</Link>
         </nav>
       </header>
@@ -141,6 +143,8 @@ function SaberPage({ view = 'practicar' }) {
           onAgain={() => start(stage.mode, stage.options)}
           onHome={home}
         />
+      ) : view === 'ruta' ? (
+        <SaberRoute onStart={start} />
       ) : (
         <SaberHome snapshot={snapshot} startError={startError} onToday={startToday} onGoal={setGoal} onStart={start} />
       )}

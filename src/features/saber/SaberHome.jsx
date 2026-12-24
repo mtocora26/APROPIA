@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { SABER } from '../../content/saber/index.js'
 import { EXPRESS_DURATIONS, expressCount, MODES, simulacro2Count, trainingModules, trainingPool } from '../../core/saber/modes.js'
 import Panel from '../../ui/Panel.jsx'
 import { DailyGoal, DailySettings } from './SaberDaily.jsx'
+import { SABER_ROUTE_PATH } from './paths.js'
 
 const SOURCE_LABELS = { oficial: 'Oficial ICFES', generado: 'Entrenamiento propio', simulacro2: 'Simulacro 2026-2' }
 const TRAIN_SOURCES = [['todas', 'Todas'], ['oficial', 'Solo oficiales'], ['propio', 'Banco propio']]
@@ -41,6 +43,8 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
   const [topic, setTopic] = useState('')
   const [area, setArea] = useState('Todas')
   const [error, setError] = useState('')
+  // En el celular los demás modos empiezan cerrados: lo primero es la meta de hoy y la ruta.
+  const [moreOpen] = useState(() => globalThis.matchMedia?.('(min-width: 601px)').matches ?? true)
 
   const toggle = (list, setList, id) => setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
   const topicList = trainModule !== 'Todas' ? SABER.topics[trainModule]?.list ?? [] : []
@@ -86,7 +90,13 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
     <form className="saber-home" onSubmit={submit}>
       <DailyGoal daily={daily} onStart={onToday} error={startError} />
 
-      <h2 className="saber-section">Más formas de practicar</h2>
+      <Link to={SABER_ROUTE_PATH} className="saber-study">
+        <b>Estudiar por temas</b>
+        <small>Fichas, práctica por tema y lo que ya dominas</small>
+      </Link>
+
+      <details className="saber-more" open={moreOpen}>
+      <summary><h2 className="saber-section">Más formas de practicar</h2></summary>
 
       <div className="saber-layout">
         <fieldset className="saber-modes">
@@ -157,6 +167,8 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
           </div>
         </Panel>
       </div>
+
+      </details>
 
       <DailySettings goal={goal} onGoal={onGoal} />
     </form>

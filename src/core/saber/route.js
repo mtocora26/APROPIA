@@ -1,0 +1,67 @@
+/**
+ * La ruta de estudio de un módulo: área → tema. Cada tema tiene dos marcas:
+ *  - estudiado: la pones tú al terminar la ficha;
+ *  - dominado: sale del primer intento de cada pregunta, en cualquier modo. Repetir sirve para estudiar pero
+ *    no cuenta, porque ya conoces la respuesta. Se miran las últimas preguntas nuevas, así un mal comienzo no pesa siempre.
+ */
+import { trainingPool } from './modes.js'
+
+export const MASTERY_MIN_QUESTIONS = 5
+export const MASTERY_ACCURACY = 0.8
+export const MASTERY_WINDOW = 10
+
+export const topicKey = (moduleId, topicId) => `${moduleId}:${topicId}`
+
+/** La primera respuesta a cada pregunta, en orden. «No lo sé» cuenta como fallo. */
+function firstAttempts(sessions) {
+  const answers = sessions.flatMap((s) => s.answers).sort((a, b) => a.answeredAt.localeCompare(b.answeredAt))
+  const first = new Map()
+  for (const a of answers) if (!first.has(a.questionId)) first.set(a.questionId, a.correct === true)
+  return first
+}
+
+function attemptsByTopic(catalog, moduleId, sessions) {
+  const byTopic = new Map()
+  for (const [id, correct] of firstAttempts(sessions)) {
+    const question = catalog.getQuestion(id)
+    const topic = question?.module === moduleId && catalog.trainingMetaFor(question)?.topic
+    if (!topic) continue
+    byTopic.set(topic, [...(byTopic.get(topic) ?? []), correct])
+  }
+  return byTopic
+}
+
+function topicProgress(catalog, moduleId, topic, attempts, studied) {
+  const total = trainingPool(catalog, { moduleId, topic: topic.id }).length
+  const variants = catalog.hasVariants(moduleId, topic.id)
+  const recent = attempts.slice(-MASTERY_WINDOW)
+  const correct = recent.filter(Boolean).length
+  const needed = variants ? MASTERY_MIN_QUESTIONS : Math.min(MASTERY_MIN_QUESTIONS, total)
+  return {
+    ...topic,
+    total,
+    variants,
+    tried: recent.length,
+    correct,
+    needed,
+    studied: studied.has(topicKey(moduleId, topic.id)),
+    mastered: needed > 0 && recent.length >= needed && correct / recent.length >= MASTERY_ACCURACY,
+  }
+}
+
+/** Módulos que ya tienen fichas. */
+export const routeModules = (catalog) => catalog.choiceModules.filter((m) => catalog.topics[m.id]?.list.length)
+
+export function buildRoute(catalog, moduleId, { sessions = [], studied = [] } = {}) {
+  const data = catalog.topics[moduleId]
+  if (!data) return null
+  const attempts = attemptsByTopic(catalog, moduleId, sessions)
+  const marks = new Set(studied)
+  const topics = data.list.map((t) => topicProgress(catalog, moduleId, t, attempts.get(t.id) ?? [], marks))
+  return {
+    topics,
+    areas: data.areas.map((area) => ({ ...area, topics: topics.filter((t) => t.area === area.id) })),
+    studiedCount: topics.filter((t) => t.studied).length,
+    masteredCount: topics.filter((t) => t.mastered).length,
+  }
+}

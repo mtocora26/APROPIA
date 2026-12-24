@@ -29,3 +29,7 @@
 .aplika__door span { color: var(--ink-muted, #9aa4ad); }
 .aplika__door:hover, .aplika__door:focus-visible { border-color: var(--accent); }
 @media (max-width: 760px) { .aplika__grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 600px) {
+  .aplika__stats { grid-template-columns: 1fr 1fr; }
+}

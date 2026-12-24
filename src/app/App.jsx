@@ -114,6 +114,7 @@ function AppShell() {
           ))}
           <Route path="/saber" element={<RequireAuth><SaberPage /></RequireAuth>} />
           <Route path="/saber/progreso" element={<RequireAuth><SaberPage view="progreso" /></RequireAuth>} />
+          <Route path="/saber/ruta/:moduleId?/:topicId?" element={<RequireAuth><SaberPage view="ruta" /></RequireAuth>} />
           <Route path="/practica" element={<RequireAuth><PracticePage /></RequireAuth>} />
           <Route path="/verbos" element={<RequireAuth><VerbsPage /></RequireAuth>} />
           <Route path="/cuestionarios" element={<RequireAuth><QuizzesPage /></RequireAuth>} />

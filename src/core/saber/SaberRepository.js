@@ -5,6 +5,7 @@ import { applyAnswers, boxSummary, dueQuestionIds } from './review.js'
 export const SABER_SESSIONS_KEY = 'apropia.saber.sessions'
 export const SABER_REVIEW_KEY = 'apropia.saber.review'
 export const SABER_SETTINGS_KEY = 'apropia.saber.settings'
+export const SABER_STUDIED_KEY = 'apropia.saber.studied'
 export const SABER_VERSION = 1
 export const MAX_SABER_SESSIONS = 200
 
@@ -68,6 +69,16 @@ export class SaberRepository {
     return record
   }
 
+  /** Temas de la ruta que marcaste como estudiados (`RC:porcentajes`). */
+  getStudied() {
+    return this.#read(SABER_STUDIED_KEY, { version: SABER_VERSION, topics: [] }).topics
+  }
+
+  setStudied(key, studied) {
+    const rest = this.getStudied().filter((k) => k !== key)
+    this.#write(SABER_STUDIED_KEY, { version: SABER_VERSION, topics: studied ? [...rest, key] : rest })
+  }
+
   /** Meta de preguntas por día. */
   getSettings() {
     const saved = this.#read(SABER_SETTINGS_KEY, null)
@@ -97,5 +108,6 @@ export class SaberRepository {
   clear() {
     this.storage.removeItem(SABER_SESSIONS_KEY)
     this.storage.removeItem(SABER_REVIEW_KEY)
+    this.storage.removeItem(SABER_STUDIED_KEY)
   }
 }
