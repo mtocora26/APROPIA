@@ -19,7 +19,7 @@ test('cada tema de RC tiene ficha completa, área y preguntas', () => {
 })
 
 test('dominado solo mira el primer intento de cada pregunta', () => {
-  const ids = trainingPool(SABER, { moduleId: 'RC', topic: 'porcentajes' }).map((q) => q.id).slice(0, 5)
+  const ids = trainingPool(SABER, { moduleId: 'RC', topic: 'porcentajes' }).filter(SABER.isProLevel).map((q) => q.id).slice(0, 5)
   const mastered = (answers) => topicOf(buildRoute(SABER, 'RC', { sessions: [{ answers }] }), 'porcentajes').mastered
 
   assert.equal(mastered([0, 1, 2, 3, 4].map((m) => answer(ids[0], true, m))), false)
@@ -38,9 +38,11 @@ test('la prueba del tema trae datos nuevos, se puede reconstruir y cuenta para d
   assert.equal(topicOf(buildRoute(SABER, 'RC', { sessions }), 'porcentajes').mastered, true)
 })
 
+const TEMPLATED = ['porcentajes', 'conjuntos', 'probabilidad', 'muestreo']
+
 test('cada plantilla da cuatro opciones distintas y una sola correcta', () => {
   for (let i = 0; i < 500; i += 1) {
-    for (const q of SABER.newVariants('RC', 'porcentajes', 5)) {
+    for (const q of TEMPLATED.flatMap((topic) => SABER.newVariants('RC', topic, 4))) {
       assert.equal(new Set(q.options.map((o) => o.text)).size, 4, q.id)
       assert.ok(q.options.some((o) => o.key === q.correctOption), q.id)
       assert.doesNotMatch(q.prompt + q.options.map((o) => o.text).join(), /NaN|undefined|Infinity/, q.id)
@@ -83,4 +85,52 @@ test('la marca de estudiado se guarda y se quita', () => {
   assert.equal(topicOf(buildRoute(SABER, 'RC', { studied: repository.getStudied() }), 'porcentajes').studied, true)
   repository.setStudied('RC:porcentajes', false)
   assert.deepEqual(repository.getStudied(), [])
+})
+
+test('Saber 11 y TyT no cuentan para dominar un tema', () => {
+  const basic = trainingPool(SABER, { moduleId: 'RC', topic: 'porcentajes' }).filter((q) => !SABER.isProLevel(q))
+  assert.ok(basic.length >= 5)
+  const sessions = [{ answers: basic.map((q) => answer(q.id, true)) }]
+  const topic = topicOf(buildRoute(SABER, 'RC', { sessions }), 'porcentajes')
+  assert.equal(topic.tried, 0)
+  assert.equal(topic.mastered, false)
+})
+
+test('las respuestas de conjuntos, probabilidad y muestreo cumplen lo que dice el caso', () => {
+  const value = (text) => Number(text.replaceAll('.', '').replace(',', '.').replace(/[^0-9.]/g, ''))
+  const answerOf = (q) => q.options.find((o) => o.key === q.correctOption).text
+  const ratio = (text) => text.split('/').reduce((a, b) => a / b)
+  for (let i = 0; i < 300; i += 1) {
+    for (const q of ['conjuntos', 'probabilidad', 'muestreo'].flatMap((topic) => SABER.newVariants('RC', topic, 4))) {
+      const rows = q.context.table?.rows
+      const id = q.id.split(':')[3]
+      if (id === 'ambos-con-ninguno') {
+        const [a, b, none] = rows.map((r) => value(r[1]))
+        const total = Number(q.context.body.match(/los (\d+)/)[1])
+        assert.equal(value(answerOf(q)), a + b - (total - none), q.id)
+        assert.ok(value(answerOf(q)) <= Math.min(a, b) && a + b - total > 0, q.id)
+      }
+      if (id === 'exactamente-uno') {
+        const [a, b, both] = rows.map((r) => value(r[1]))
+        assert.equal(value(answerOf(q)), a + b - 2 * both, q.id)
+      }
+      if (id === 'dado-el-grupo') {
+        const [pass, fail] = rows[1].slice(1).map(Number)
+        assert.ok(Math.abs(ratio(answerOf(q)) - fail / (pass + fail)) < 1e-12, q.id)
+      }
+      if (id === 'linea-con-mas-riesgo') {
+        const best = rows.slice().sort((x, y) => value(y[2]) / value(y[1]) - value(x[2]) / value(x[1]))[0]
+        assert.equal(answerOf(q), best[0], q.id)
+      }
+      if (id === 'estimacion-por-zonas') {
+        const expected = rows.reduce((n, [, population, sample, yes]) => n + (value(population) * value(yes)) / value(sample), 0)
+        assert.ok(Math.abs(value(answerOf(q)) - expected) <= 1, q.id)
+      }
+      if (id === 'margen-de-error') {
+        const margin = Number(q.context.body.match(/de (\d+) puntos/)[1])
+        const [first, second] = rows.map((r) => value(r[1]))
+        assert.equal(answerOf(q).startsWith('se sostiene'), first - margin > second + margin, q.id)
+      }
+    }
+  }
 })

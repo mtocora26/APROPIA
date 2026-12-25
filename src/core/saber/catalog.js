@@ -30,7 +30,11 @@ export function buildCatalog({ modules, banks, explanations = {}, trainingMeta =
   const simulacro2Of = (moduleId) => bank('S2').filter((q) => q.module === moduleId)
   const extraOf = (moduleId) => EXTRA_OFFICIAL_BANKS.flatMap((key) => bank(key)).filter((q) => q.module === moduleId)
 
+  // Saber TyT y Saber 11 sirven para practicar, pero son de un nivel más básico.
+  const basicIds = new Set(EXTRA_OFFICIAL_BANKS.flatMap((key) => bank(key)).map((q) => q.id))
+
   return {
+    isProLevel: (q) => !basicIds.has(q.id),
     modules,
     choiceModules,
     questionsById,

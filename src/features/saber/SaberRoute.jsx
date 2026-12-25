@@ -84,7 +84,8 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
       </div>
       <p className="saber-route__source">
         {score(topic)}. «Dominado» pide {MASTERY_ACCURACY * 100} % de aciertos en tus últimas {MASTERY_WINDOW} preguntas nuevas (mínimo {topic.needed}).
-        Solo cuenta el primer intento.
+        Solo cuenta el primer intento, y solo en preguntas de nivel Saber Pro
+        (las de Saber 11 y TyT sirven para practicar).
       </p>
     </article>
   )

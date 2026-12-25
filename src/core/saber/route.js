@@ -3,6 +3,7 @@
  *  - estudiado: la pones tú al terminar la ficha;
  *  - dominado: sale del primer intento de cada pregunta, en cualquier modo. Repetir sirve para estudiar pero
  *    no cuenta, porque ya conoces la respuesta. Se miran las últimas preguntas nuevas, así un mal comienzo no pesa siempre.
+ *    Solo cuentan las de nivel Saber Pro (no las de Saber 11 ni TyT).
  */
 import { trainingPool } from './modes.js'
 
@@ -24,7 +25,7 @@ function attemptsByTopic(catalog, moduleId, sessions) {
   const byTopic = new Map()
   for (const [id, correct] of firstAttempts(sessions)) {
     const question = catalog.getQuestion(id)
-    const topic = question?.module === moduleId && catalog.trainingMetaFor(question)?.topic
+    const topic = question?.module === moduleId && catalog.isProLevel(question) && catalog.trainingMetaFor(question)?.topic
     if (!topic) continue
     byTopic.set(topic, [...(byTopic.get(topic) ?? []), correct])
   }
@@ -32,11 +33,13 @@ function attemptsByTopic(catalog, moduleId, sessions) {
 }
 
 function topicProgress(catalog, moduleId, topic, attempts, studied) {
-  const total = trainingPool(catalog, { moduleId, topic: topic.id }).length
+  const pool = trainingPool(catalog, { moduleId, topic: topic.id })
+  const total = pool.length
+  const proTotal = pool.filter(catalog.isProLevel).length
   const variants = catalog.hasVariants(moduleId, topic.id)
   const recent = attempts.slice(-MASTERY_WINDOW)
   const correct = recent.filter(Boolean).length
-  const needed = variants ? MASTERY_MIN_QUESTIONS : Math.min(MASTERY_MIN_QUESTIONS, total)
+  const needed = variants ? MASTERY_MIN_QUESTIONS : Math.min(MASTERY_MIN_QUESTIONS, proTotal)
   return {
     ...topic,
     total,
