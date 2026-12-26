@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { localDateKey } from '../../core/gamification/playerStats.js'
 import { ClassLogRepository } from '../../core/classes/ClassLogRepository.js'
 import {
@@ -100,6 +101,10 @@ function ClassesPage() {
         <div>
           <h1>Mis clases</h1>
           <p>Lo que das en la academia: días trabajados, sesiones y cuánto llevas.</p>
+          <p className="classes__links">
+            <Link to="/recap">Recap de inicio de clase</Link>
+            <Link to="/tutoria">Cerrar una tutoría</Link>
+          </p>
         </div>
         <nav className="classes__month" aria-label="Mes">
           <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Mes anterior">‹</button>

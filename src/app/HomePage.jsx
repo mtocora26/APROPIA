@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { COURSES } from '../content/courses/index.js'
 import { listLessons } from '../domain/course.js'
-import PlayerStatsCard from '../features/gamification/PlayerStatsCard.jsx'
 import { coursePath } from '../features/lessons/paths.js'
 import { NOTES_UPLOAD_PATH, routePlanPath } from '../features/routes/paths.js'
 import '../features/routes/routes.css'
@@ -27,17 +26,15 @@ function AreaSection({ icon, title, blurb, count, children }) {
   )
 }
 
-function HomePage({ stats }) {
+function HomePage() {
   const routes = routeStore.list()
 
   return (
     <section className="home">
-      <h1>APROPIA</h1>
+      <h1>Biblioteca</h1>
       <p>
-        Plataforma de aprendizaje <span className="mark">personalizado</span>.
+        Cursos, apuntes y sus <span className="mark">rutas</span>.
       </p>
-
-      <PlayerStatsCard stats={stats} />
 
       <div className="home__actions">
         <Link to="/reto" className="tile tile--feature">

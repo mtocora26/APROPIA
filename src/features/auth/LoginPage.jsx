@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { signIn } from '../../core/auth/authClient.js'
-import { APLIKA_PATH } from '../aplika/paths.js'
+import { TODAY_PATH } from '../../app/navigation.js'
 import { useAuth } from './authContext.js'
 import './auth.css'
 
 /** Only paths of this app: "//evil.com" or "https://…" must not work as a destination. */
 function safeNext(value) {
-  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/login') ? value : APLIKA_PATH
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/login') ? value : TODAY_PATH
 }
 
 function LoginPage() {
