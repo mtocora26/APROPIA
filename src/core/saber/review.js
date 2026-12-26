@@ -6,6 +6,21 @@
 export const REVIEW_BOX_DAYS = [1, 3, 7, 16, 30]
 const MASTER_BOX = REVIEW_BOX_DAYS.length - 1
 const DAY_MS = 86_400_000
+/** Cuántas preguntas trae una tanda de Repaso. */
+export const REVIEW_BATCH = 10
+
+/** Una pregunta con datos variables se repasa por su plantilla (`VAR:módulo:tema:plantilla`): cada vez con otro caso. */
+export const reviewKey = (id) => (String(id).startsWith('VAR:') ? String(id).split(':').slice(0, 4).join(':') : id)
+
+/** Junta las entradas guardadas con semilla (una por caso) en la de su plantilla; manda la vista más reciente. */
+function byTemplate(state) {
+  const merged = {}
+  for (const entry of Object.values(state)) {
+    const key = reviewKey(entry.questionId)
+    if (!merged[key] || String(entry.lastSeenAt) > String(merged[key].lastSeenAt)) merged[key] = { ...entry, questionId: key }
+  }
+  return merged
+}
 
 export const reviewIntervalDays = (box) => REVIEW_BOX_DAYS[Math.max(0, Math.min(MASTER_BOX, box || 0))]
 
@@ -37,26 +52,27 @@ export function applyAnswer(state, answer, now = Date.now()) {
 
   entry.lastSeenAt = answer.answeredAt
   entry.nextDueAt = new Date(now + reviewIntervalDays(entry.box) * DAY_MS).toISOString()
-  // Solo las de caja baja entran a la cola inmediata; las altas vuelven por calendario.
-  entry.dueForReview = entry.box < 2
+  // Solo un fallo vuelve de inmediato; lo acertado espera su plazo.
+  entry.dueForReview = !answer.correct
   return { ...state, [answer.questionId]: entry }
 }
 
 /** «No lo sé» no califica, pero cuenta como fallo para el repaso; lo que no se corrige no entra. */
 export function applyAnswers(state, answers, now = Date.now()) {
-  let next = state
-  for (const answer of answers) {
+  let next = byTemplate(state)
+  for (const original of answers) {
+    const answer = { ...original, questionId: reviewKey(original.questionId) }
     if (answer.dontKnow) next = applyAnswer(next, { ...answer, correct: false }, now)
     else if (answer.correct != null) next = applyAnswer(next, answer, now)
   }
   return next
 }
 
-const isDue = (entry, now) => entry.dueForReview || (entry.nextDueAt != null && new Date(entry.nextDueAt).getTime() <= now)
+const isDue = (entry, now) => (entry.dueForReview && !entry.box) || (entry.nextDueAt != null && new Date(entry.nextDueAt).getTime() <= now)
 
 /** Ids pendientes de repaso, los más fallados primero. */
 export function dueQuestionIds(state, moduleFilter = null, now = Date.now()) {
-  return Object.values(state)
+  return Object.values(byTemplate(state))
     .filter((entry) => (!moduleFilter || entry.module === moduleFilter) && isDue(entry, now))
     .sort(
       (a, b) =>
@@ -69,7 +85,7 @@ export function dueQuestionIds(state, moduleFilter = null, now = Date.now()) {
 
 export function boxSummary(state, now = Date.now()) {
   const summary = { total: 0, byBox: REVIEW_BOX_DAYS.map(() => 0), dueNow: 0 }
-  for (const entry of Object.values(state)) {
+  for (const entry of Object.values(byTemplate(state))) {
     summary.total += 1
     summary.byBox[Math.max(0, Math.min(MASTER_BOX, entry.box || 0))] += 1
     if (isDue(entry, now)) summary.dueNow += 1

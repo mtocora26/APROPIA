@@ -1,4 +1,5 @@
 import { DEFAULT_GOAL, pickDaily } from './daily.js'
+import { REVIEW_BATCH } from './review.js'
 import { advance as advanceSession, buildModuleTimers, createSession, getCurrentQuestion, shuffle, start } from './engine.js'
 
 export const SOURCES = ['oficial', 'generado', 'simulacro2']
@@ -8,10 +9,10 @@ export const VARIANTS_PER_TEST = 5
 /** Modos de práctica, en el orden en que se ofrecen. */
 export const MODES = [
   { id: 'today', title: 'Hoy', text: 'Tu meta del día: repaso pendiente y preguntas nuevas de todos los módulos.' },
+  { id: 'review', title: 'Repaso', text: 'Lo que fallaste o respondiste lento, cuando toca y en tandas cortas.' },
   { id: 'practice', title: 'Práctica libre', text: 'Un módulo, con el reloj como referencia y sin corte.' },
   { id: 'simulation', title: 'Simulacro', text: 'Un módulo completo contra el reloj, al ritmo del examen.' },
   { id: 'express', title: 'Exprés', text: '15, 30 o 60 minutos mezclando las áreas que elijas.' },
-  { id: 'review', title: 'Repaso', text: 'Las preguntas que fallaste o respondiste lento.' },
   { id: 'training', title: 'Entrenamiento', text: 'Por tema, con pista y «No lo sé». Sin presión de tiempo.' },
   { id: 'simulacro2', title: 'Simulacro 2026-2', text: 'El simulacro interno, por área o todo junto.' },
 ]
@@ -35,13 +36,14 @@ function trainingOfficial(catalog, moduleId) {
 /** Módulos con banco de entrenamiento propio. */
 export const trainingModules = (catalog) => catalog.choiceModules.filter((m) => catalog.generatedOf(m.id).length > 0)
 
-export function trainingPool(catalog, { moduleId = 'Todas', source = 'todas', topic = null, competencia = null } = {}) {
+export function trainingPool(catalog, { moduleId = 'Todas', source = 'todas', topic = null, competencia = null, contextId = null } = {}) {
   const ids = moduleId === 'Todas' ? trainingModules(catalog).map((m) => m.id) : [moduleId]
   let list = ids.flatMap((id) => [...trainingOfficial(catalog, id), ...catalog.generatedOf(id)])
   if (source === 'oficial') list = list.filter((q) => !q.generated)
   else if (source === 'propio') list = list.filter((q) => q.generated)
   if (topic) list = list.filter((q) => catalog.trainingMetaFor(q)?.topic === topic)
   if (competencia) list = list.filter((q) => q.competencia === competencia)
+  if (contextId) list = list.filter((q) => q.contextId === contextId)
   return list
 }
 
@@ -55,7 +57,7 @@ function empty(message) {
 /**
  * Arma y arranca una sesión. `options` según el modo:
  *  practice {moduleId, competencia?} · simulation {moduleId} · express {durationMinutes, modules, sources}
- *  review {moduleFilter?, dueIds} · training {moduleId?, source?, topic?, competencia?, seenIds?} · simulacro2 {area?}
+ *  review {moduleFilter?, dueIds} · training {moduleId?, source?, topic?, competencia?, contextId?, seenIds?} · simulacro2 {area?}
  */
 export function startMode(catalog, mode, options = {}, now = Date.now()) {
   const timers = buildModuleTimers(catalog.modules)
@@ -64,7 +66,7 @@ export function startMode(catalog, mode, options = {}, now = Date.now()) {
   switch (mode) {
     case 'today': {
       const goal = options.goal ?? DEFAULT_GOAL
-      const dueQuestions = (options.dueIds ?? []).map((id) => catalog.getQuestion(id)).filter(Boolean)
+      const dueQuestions = (options.dueIds ?? []).map((id) => catalog.reviewQuestion(id)).filter(Boolean)
       const pools = catalog.choiceModules.map((m) => catalog.officialOf(m.id)).filter((p) => p.length)
       const list = pickDaily({ goal, dueQuestions, pools, seenIds: new Set(options.seenIds ?? []), shuffle })
       if (!list.length) empty('No hay preguntas para la meta de hoy.')
@@ -104,7 +106,8 @@ export function startMode(catalog, mode, options = {}, now = Date.now()) {
       return session
     }
     case 'review': {
-      const list = (options.dueIds ?? []).map((id) => catalog.getQuestion(id)).filter(Boolean)
+      // Vienen por prioridad: la tanda son las primeras.
+      const list = (options.dueIds ?? []).map((id) => catalog.reviewQuestion(id)).filter(Boolean).slice(0, REVIEW_BATCH)
       if (!list.length) return null // nada pendiente
       return begin({ mode, moduleFilter: options.moduleFilter ?? null, moduleTimers: timers, questions: shuffle(list) })
     }
@@ -121,8 +124,8 @@ export function startMode(catalog, mode, options = {}, now = Date.now()) {
       const seen = new Set(options.topic ? options.seenIds ?? [] : [])
       const pending = list.filter((q) => !seen.has(q.id))
       const left = pending.length ? pending : list
-      // Con tema: primero las oficiales (la referencia de cómo pregunta el ICFES) y luego las propias.
-      const questions = options.topic ? [...shuffle(left.filter((q) => !q.generated)), ...shuffle(left.filter((q) => q.generated))] : shuffle(left)
+      // Con un texto elegido: en el orden del cuadernillo. Con tema: primero las oficiales (la referencia de cómo pregunta el ICFES) y luego las propias.
+      const questions = options.contextId ? left : options.topic ? [...shuffle(left.filter((q) => !q.generated)), ...shuffle(left.filter((q) => q.generated))] : shuffle(left)
       const session = begin({ mode, moduleFilter: !options.moduleId || options.moduleId === 'Todas' ? null : options.moduleId, topic: options.topic ?? null, moduleTimers: {}, questions })
       session.offset = list.length - left.length // ya respondidas, para numerar sobre el total del tema
       return session
