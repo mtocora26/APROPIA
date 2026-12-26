@@ -6,7 +6,7 @@ Documento de traspaso para continuar en otra sesión (escrito el 2026-12-25).
 - En `main`: avance guardado por pregunta y teoría en la práctica de Saber (PR #30).
 - En `racha-unica` (subida, sin PR): racha única. 483 pruebas, lint y build pasaron. En el navegador se probó Saber; lecciones y flashcards no.
 - Esta rama (`mi-ingles-plan`) sale de `racha-unica` y solo agrega documentos.
-- Nada de inglés ni del menú está construido.
+- En `menu-nuevo`: menú nuevo (secciones arriba, columna que se oculta; barra abajo en celular) y pronunciación de -ed y *the* en `/ingles/pronunciacion`. Ruta B1 (semanas 1 a 10 y proyecto oral) en `/ingles/ruta`. Faltan B2 y C1.
 
 ## Lo que se quiere (palabras de Manuel, resumidas)
 - Plan de estudio de B1 a C1 con el sílabo de Aplika **y** Cambridge, sin descartar ninguno.

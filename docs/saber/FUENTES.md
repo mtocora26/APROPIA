@@ -78,6 +78,20 @@ la oficial del ICFES y no se toca.
 - **Saber 11 — Matemáticas 2026** (`app/data/questions.s11.rc.js`, banco `S11`): 50 preguntas oficiales del "Prueba Matemáticas. Cuadernillo de preguntas Saber 11.º" (ICFES, marzo de 2026), https://www.icfes.gov.co/wp-content/uploads/2026/04/09-Marzo_Cuadernillo-de-Preguntas-Matematicas-Saber-11-2026.pdf. Clave de la "Tabla de respuestas correctas" (págs. 33-34), verificada en `tools/auditar.js`. Figuras recortadas del PDF (`S11-RC-Q*.png`); tablas y fórmulas transcritas como texto. Es el material oficial de matemáticas más reciente y usa las mismas tres competencias que RC; solo entra al Modo Entrenamiento.
 - En TyT y Saber 11, **la competencia, el tema, la pista y la explicación de cada pregunta son elaboración propia**; el enunciado, las opciones y la clave son los oficiales.
 
+## Lectura Crítica y Comunicación Escrita en Entrenamiento — diciembre 2026
+
+- **Lectura Crítica, Saber Pro 2026** (`banks/lc26.js`, banco `LC26`): 24 preguntas oficiales. https://www.icfes.gov.co/wp-content/uploads/2026/10/cuadernillo-lectura-critica-saber-pro-2026.pdf
+- **Lectura Crítica, Saber TyT 2026** (`banks/tytlc.js`, banco `TYTLC`): 24 preguntas oficiales. https://www.icfes.gov.co/wp-content/uploads/2026/10/cuadernillo-lectura-critica-saber-tyt-2026.pdf
+- **Lectura Crítica, Saber 11 2026** (`banks/s11lc.js`, banco `S11LC`): 49 preguntas oficiales. https://www.icfes.gov.co/wp-content/uploads/2026/03/16-feb-cuadernillo-de-preguntas-lectura-critica-saber-11-2026.pdf
+- En los tres, el enunciado, las opciones, la clave y **la competencia** son los del cuadernillo («Tabla de respuestas correctas»), y `lectura.test.js` compara las claves. El tema, la pista, el tipo de trampa y la explicación son elaboración propia. Las figuras son recortes del PDF. Solo entran al Entrenamiento: Práctica y Simulacro siguen con las 25 de 2018.
+- Diferencias con el PDF: en TYTLC-Q21 el ícono dibujado dentro del enunciado se escribió como «el ícono de la hamburguesa»; en TYTLC-Q04 se corrigió «no es es tan fácil»; las infografías llevan además una transcripción o descripción en texto.
+- **Claves discutibles**: se conserva siempre la del ICFES y la explicación lo dice (LC26-Q07 y S11LC-Q46).
+- **Repetidas**: TYTLC-Q19, TYTLC-Q20, LC26-Q11 y LC26-Q10 son las mismas LC-2018-Q17, Q19, Q23 y Q24. En Entrenamiento sale solo la de 2018 (`REPEATED_LC` en `src/content/saber/index.js`), así se conserva lo ya respondido.
+- **Banco propio LC parte 2** (`banks/gen-lc.js`): 17 preguntas NO oficiales (GEN-LC-Q31 a Q47) con textos, ciudades y cifras inventados.
+- **Mapa de 10 temas y fichas** (`topicsLc.js`), **plantilla de lectura y lecturas modelo** (`reading.js`) y **plantillas** (`templates/lc*.js`): elaboración propia sobre las afirmaciones y evidencias de la guía de orientación del ICFES.
+- **Temas de ensayo**: además de los dos de Saber Pro 2018, dos oficiales de Saber TyT (`banks/ce-extra.js`), https://www.icfes.gov.co/wp-content/uploads/2025/07/cuadernillo_de_preguntas_comunicacion_escrita_tyt.pdf, y uno del curso de Comunicación Escrita de la UPC (GEN-CE-T06, no oficial).
+- **Comunicación Escrita por etapas** (`writing.js`): los niveles y rangos son de «Niveles de desempeño, módulo Comunicación Escrita» (ICFES, 2023); los descriptores por aspecto son una adaptación. La estructura de 4 párrafos, los conectores y la lista rápida vienen del material del curso de la UPC. Los ejercicios son propios.
+
 ## Guía de orientación del examen
 
 - **Guía de orientación del Examen Saber Pro, Aplicación 2026-1** — ICFES. Usada para la estructura del examen (módulos, tiempos, puntaje) y las competencias/pesos por módulo (ver `docs/PLAN.md`, sección "Investigación realizada"). URL: https://www.icfes.gov.co/wp-content/uploads/2026/03/guia-orientacion-examen-saber-pro-2026-1.pdf
