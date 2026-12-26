@@ -28,9 +28,10 @@ export function DailyGoal({ daily, onStart, error }) {
         <p className="saber-label">Hoy</p>
         <p className="saber-today__count">
           <b>{Math.min(progress.done, progress.goal)}</b>
-          <span> / {progress.goal} preguntas</span>
+          <span> / {progress.goal} actividades</span>
         </p>
-        <Meter value={progress.done} max={progress.goal} segments={progress.goal <= 10 ? progress.goal : 10} label={`${progress.done} de ${progress.goal} preguntas de hoy`} />
+        <Meter value={progress.done} max={progress.goal} segments={progress.goal <= 10 ? progress.goal : 10} label={`${progress.done} de ${progress.goal} actividades de hoy`} />
+        <p className="saber-start__count">Cuentan las preguntas de Saber, las lecciones y las flashcards.</p>
         <div className="saber-start">
           <button type="button" className="btn-primary" onClick={onStart}>{label}</button>
           {progress.met && <p className="saber-start__count">Puedes seguir si quieres: cada pregunta suma al repaso.</p>}
@@ -49,7 +50,7 @@ export function DailyGoal({ daily, onStart, error }) {
             <li key={day.key} className={`saber-week__day${day.met ? ' saber-week__day--met' : ''}${day.key === progress.today ? ' saber-week__day--today' : ''}`}>
               <i aria-hidden="true" />
               <span>{weekdayOf(day.key)}</span>
-              <span className="saber-sr">{day.met ? ', meta cumplida' : `, ${day.done} preguntas`}</span>
+              <span className="saber-sr">{day.met ? ', meta cumplida' : `, ${day.done} actividades`}</span>
             </li>
           ))}
         </ol>
@@ -96,7 +97,7 @@ export function DailySettings({ goal, onGoal }) {
           {GOALS.map((g) => (
             <label key={g} className={`saber-chip${goal === g ? ' saber-chip--on' : ''}`}>
               <input type="radio" name="goal" checked={goal === g} onChange={() => onGoal(g)} />
-              <span>{g} preguntas</span>
+              <span>{g} actividades</span>
             </label>
           ))}
         </div>

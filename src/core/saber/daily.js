@@ -4,9 +4,12 @@ export const DEFAULT_GOAL = 10
 export const MIN_GOAL = 5
 export const MAX_GOAL = 50
 
-/** Preguntas respondidas por día local ("YYYY-MM-DD" → n), según la hora de cada respuesta. */
-export function questionsByDay(sessions) {
-  const days = {}
+/**
+ * Actividades por día local ("YYYY-MM-DD" → n): las respuestas de Saber según su hora, más `extra`
+ * (lecciones y flashcards, ya contadas por día).
+ */
+export function questionsByDay(sessions, extra = {}) {
+  const days = { ...extra }
   for (const session of sessions) {
     for (const answer of session.answers) {
       const key = localDateKey(new Date(answer.answeredAt))
@@ -17,20 +20,20 @@ export function questionsByDay(sessions) {
 }
 
 /** Avance de la meta de hoy. */
-export function todayProgress(sessions, today, goal = DEFAULT_GOAL) {
-  const done = questionsByDay(sessions)[today] ?? 0
+export function todayProgress(sessions, today, goal = DEFAULT_GOAL, extra = {}) {
+  const done = questionsByDay(sessions, extra)[today] ?? 0
   return { done, goal, met: done >= goal, remaining: Math.max(0, goal - done) }
 }
 
 /** Días seguidos cumpliendo la meta (sigue viva hoy hasta que termine el día). */
-export function goalStreak(sessions, today, goal = DEFAULT_GOAL) {
-  const days = Object.entries(questionsByDay(sessions)).filter(([, n]) => n >= goal).map(([key]) => key)
+export function goalStreak(sessions, today, goal = DEFAULT_GOAL, extra = {}) {
+  const days = Object.entries(questionsByDay(sessions, extra)).filter(([, n]) => n >= goal).map(([key]) => key)
   return currentStreak(days, today)
 }
 
 /** Los últimos `count` días terminando hoy: `{ key, done, met }`, el más antiguo primero. */
-export function lastDays(sessions, today, goal = DEFAULT_GOAL, count = 7) {
-  const byDay = questionsByDay(sessions)
+export function lastDays(sessions, today, goal = DEFAULT_GOAL, count = 7, extra = {}) {
+  const byDay = questionsByDay(sessions, extra)
   const keys = [today]
   while (keys.length < count) keys.unshift(previousDateKey(keys[0]))
   return keys.map((key) => ({ key, done: byDay[key] ?? 0, met: (byDay[key] ?? 0) >= goal }))

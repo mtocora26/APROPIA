@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { appEvents } from '../../app/appEvents.js'
 import { useProgressRepository, useStudents } from '../students/studentContext.js'
 import { getCourse } from '../../app/courseCatalog.js'
+import { isOwnProfile } from '../../core/gamification/activity.js'
 import { starsForAccuracy, xpForSession } from '../../core/gamification/scoring.js'
 import { speechLang } from '../../core/speech/speech.js'
 import { ADMIN_STUDENT_ID } from '../../core/students/studentModel.js'
@@ -81,6 +82,7 @@ function LessonPage() {
 
 /** Theory → exercises → review of mistakes → result (stars and XP). */
 function LessonPlayer({ course, lesson, onRestart }) {
+  const { activeStudent } = useStudents()
   const progressRepository = useProgressRepository()
   const context = { alphabet: course.alphabet }
   const lang = speechLang(course.language)
@@ -106,6 +108,7 @@ function LessonPlayer({ course, lesson, onRestart }) {
     exerciseId: lesson.id,
     exercise,
     xp: xp.total,
+    activity: isOwnProfile(activeStudent.id) ? items.length : 0,
     events: appEvents,
   })
   const nextLesson = findNextLesson(course, lesson.id)

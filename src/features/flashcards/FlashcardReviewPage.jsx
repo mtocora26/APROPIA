@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { appEvents } from '../../app/appEvents.js'
+import { APP_EVENTS } from '../../core/events/eventBus.js'
+import { isOwnProfile, recordActivity } from '../../core/gamification/activity.js'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getDeck } from '../../content/decks/index.js'
 import { VERB_DECKS, verbOfCard } from '../../content/decks/verbDecks.js'
@@ -133,6 +136,11 @@ function FlashcardReview({ decks, title, packTitle, paceId, mixed = false }) {
       setSaveError(error)
       setSaving(false)
       return
+    }
+
+    if (isOwnProfile(activeStudent.id)) {
+      recordActivity(1)
+      appEvents.emit(APP_EVENTS.PROGRESS_SAVED)
     }
 
     setState((prev) => ({
