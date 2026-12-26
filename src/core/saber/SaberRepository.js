@@ -59,13 +59,19 @@ export class SaberRepository {
     return this.#read(SABER_REVIEW_KEY, { version: SABER_VERSION, entries: {} }).entries
   }
 
-  /** Guarda la sesión terminada y actualiza la cola de repaso. Una sesión con el mismo id no se duplica. */
+  /**
+   * Guarda la sesión, terminada o a medias, y actualiza la cola de repaso. Se llama tras cada respuesta, así nada
+   * se pierde al salir. Una sesión con el mismo id no se duplica y cada respuesta entra al repaso una sola vez.
+   */
   recordSession(session) {
     const record = toRecord(session)
     const sessions = this.getSessions()
-    if (sessions.some((s) => s.id === record.id)) return record
-    this.#write(SABER_SESSIONS_KEY, { version: SABER_VERSION, sessions: [...sessions, record].slice(-MAX_SABER_SESSIONS) })
-    this.#write(SABER_REVIEW_KEY, { version: SABER_VERSION, entries: applyAnswers(this.getReviewState(), record.answers) })
+    const saved = sessions.find((s) => s.id === record.id)
+    const fresh = record.answers.slice(saved?.answers.length ?? 0)
+    if (saved && !fresh.length && saved.endedAt === record.endedAt) return record
+    const next = saved ? sessions.map((s) => (s === saved ? record : s)) : [...sessions, record].slice(-MAX_SABER_SESSIONS)
+    this.#write(SABER_SESSIONS_KEY, { version: SABER_VERSION, sessions: next })
+    this.#write(SABER_REVIEW_KEY, { version: SABER_VERSION, entries: applyAnswers(this.getReviewState(), fresh) })
     return record
   }
 

@@ -6,6 +6,7 @@ import { formatClock, MODE_LABELS } from './format.js'
 import Meter from '../../ui/Meter.jsx'
 import Panel from '../../ui/Panel.jsx'
 import QuestionView from './QuestionView.jsx'
+import TopicTheory from './TopicTheory.jsx'
 
 /** Modos con respuesta a la vista al instante; en los cronometrados se revisa al terminar. */
 const getTotalSpent = (s) => getTotalElapsedMs(s)
@@ -16,7 +17,7 @@ const INSTANT_FEEDBACK = new Set(['today', 'practice', 'review', 'training', 'si
  * Una sesión en curso. La sesión es mutable (el motor la va llenando); `tick` fuerza el repintado.
  * Avisa con `onFinish(session)` al terminar, por agotarse las preguntas, el tiempo o a petición.
  */
-function SaberPlay({ session, onFinish }) {
+function SaberPlay({ session, onAnswer, onFinish }) {
   const [, setTick] = useState(0)
   const [picked, setPicked] = useState(null) // { option, answer }
   const [hint, setHint] = useState(false)
@@ -59,6 +60,7 @@ function SaberPlay({ session, onFinish }) {
     (option) => {
       if (picked) return
       const answer = submitAnswer(session, option)
+      onAnswer(session)
       if (instant) setPicked({ option, answer })
       else {
         setPicked(null)
@@ -67,12 +69,14 @@ function SaberPlay({ session, onFinish }) {
         else setTick((n) => n + 1)
       }
     },
-    [picked, session, instant, end],
+    [picked, session, instant, onAnswer, end],
   )
 
   useEffect(() => {
     function onKey(event) {
       if (event.target.closest?.('input, textarea, select')) return
+      // En el título de la teoría, Enter y espacio la abren: no avanzan.
+      if (event.target.closest?.('summary') && (event.key === 'Enter' || event.key === ' ')) return
       if (picked && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault()
         advance()
@@ -94,6 +98,12 @@ function SaberPlay({ session, onFinish }) {
   const explanation = SABER.explanationFor(question)
   const trainingMeta = SABER.trainingMetaFor(question)
   const answered = session.answers.length
+  const offset = session.offset ?? 0
+  const number = offset + session.currentIndex + 1
+  const total = offset + session.questions.length
+  const topic = SABER.topics[question.module]?.list.find((t) => t.id === trainingMeta?.topic)
+  // La teoría no se ofrece contra el reloj, ni antes de responder en la prueba con datos nuevos.
+  const theory = instant && topic && (picked || !(session.topic && question.id.startsWith('VAR:')))
 
   return (
     <section className="saber-play" aria-label={MODE_LABELS[session.mode]}>
@@ -101,7 +111,7 @@ function SaberPlay({ session, onFinish }) {
         <div className="saber-play__where">
           <span className="saber-label">{MODE_LABELS[session.mode]} · {meta?.name ?? question.module}</span>
           <span className="saber-play__count">
-            {session.mode === 'express' || timed ? `${answered} respondidas` : `Pregunta ${session.currentIndex + 1} de ${session.questions.length}`}
+            {session.mode === 'express' || timed ? `${answered} respondidas` : `Pregunta ${number} de ${total}`}
           </span>
         </div>
         <div className="saber-play__clocks">
@@ -119,13 +129,19 @@ function SaberPlay({ session, onFinish }) {
           <button type="button" className="btn-secondary saber-play__end" onClick={end} disabled={answered === 0}>Terminar</button>
         </div>
         {!timed && session.mode !== 'express' && (
-          <Meter value={session.currentIndex + (picked ? 1 : 0)} max={session.questions.length} segments={20} label={`Avance: pregunta ${session.currentIndex + 1} de ${session.questions.length}`} />
+          <Meter value={number - (picked ? 0 : 1)} max={total} segments={20} label={`Avance: pregunta ${number} de ${total}`} />
         )}
         {timed && <Meter value={getTotalSpent(session)} max={session.totalTimeLimitMs} segments={20} label="Tiempo usado" />}
       </header>
 
       {timed && isTimeUp(session) && <p className="saber-banner" role="status">Se acabó el tiempo. Responde esta pregunta y termina.</p>}
-      
+
+      {theory && (
+        <details key={question.id} className="panel saber-block saber-fold">
+          <summary><h3>Teoría: {topic.name}</h3></summary>
+          <TopicTheory topic={topic} />
+        </details>
+      )}
 
       <Panel className="saber-play__panel">
       {question.competencia && <p className="saber-label">{question.competencia}</p>}
@@ -147,7 +163,14 @@ function SaberPlay({ session, onFinish }) {
               Ver pista
             </button>
           )}
-          <button type="button" className="btn-secondary" onClick={() => setPicked({ option: null, answer: submitAnswer(session, null) })}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setPicked({ option: null, answer: submitAnswer(session, null) })
+              onAnswer(session)
+            }}
+          >
             No lo sé
           </button>
         </div>

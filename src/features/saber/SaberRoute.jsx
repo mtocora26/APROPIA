@@ -5,6 +5,7 @@ import { buildRoute, MASTERY_ACCURACY, MASTERY_WINDOW, routeModules, topicKey } 
 import Panel from '../../ui/Panel.jsx'
 import { SABER_ROUTE_PATH } from './paths.js'
 import { saberRepository } from './repository.js'
+import { Example } from './TopicTheory.jsx'
 
 function load() {
   try {
@@ -23,7 +24,38 @@ function Marks({ topic }) {
   )
 }
 
-const score = (topic) => (topic.tried ? `${topic.correct} de ${topic.tried} a la primera` : `${topic.total} preguntas`)
+const score = (topic) =>
+  topic.results.length
+    ? `${topic.results.length} de ${topic.total} respondidas · ${topic.results.filter(Boolean).length} bien`
+    : `${topic.total} preguntas`
+
+/** Una casilla por pregunta del tema: las respondidas en orden y después las que faltan. */
+function Progress({ topic }) {
+  return (
+    <section className="saber-progress-cells" aria-label="Tu avance en este tema">
+      <p>
+        <b>{score(topic)}</b>
+        {topic.results.length > 0 && topic.results.length < topic.total && ` · sigues en la ${topic.results.length + 1}`}
+      </p>
+      <ol>
+        {Array.from({ length: topic.total }, (_, i) => {
+          const ok = topic.results[i]
+          const state = ok === undefined ? 'sin responder' : ok ? 'bien' : 'mal'
+          return (
+            <li key={i} className={ok === undefined ? undefined : ok ? 'is-ok' : 'is-bad'} aria-label={`Pregunta ${i + 1}: ${state}`}>
+              {i + 1}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+function practiceLabel({ results, total }) {
+  if (!results.length) return `Practicar este tema (${total} preguntas)`
+  return results.length < total ? `Continuar en la pregunta ${results.length + 1} de ${total}` : `Repasar las ${total} preguntas`
+}
 
 const isWide = () => globalThis.matchMedia?.('(min-width: 601px)').matches ?? true
 
@@ -49,15 +81,16 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
         <Marks topic={topic} />
       </header>
 
+      <Progress topic={topic} />
+
       <Fold title="La idea" open>
         <p>{topic.idea}</p>
       </Fold>
       <Fold title="Cómo se hace">
         <ol>{topic.pasos.map((paso) => <li key={paso}>{paso}</li>)}</ol>
       </Fold>
-      <Fold title="Ejemplo resuelto">
-        <p>{topic.ejemplo.enunciado}</p>
-        <ol>{topic.ejemplo.solucion.map((paso) => <li key={paso}>{paso}</li>)}</ol>
+      <Fold title={topic.masEjemplos ? 'Ejemplos resueltos' : 'Ejemplo resuelto'}>
+        {[topic.ejemplo, ...(topic.masEjemplos ?? [])].map((example) => <Example key={example.enunciado} example={example} />)}
       </Fold>
       <Fold title="Trampa típica">
         <p>{topic.trampa}</p>
@@ -69,7 +102,7 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
       <div className="saber-actions">
         <div className="saber-dock">
           <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, source: 'todas', topic: topic.id })}>
-            Practicar este tema
+            {practiceLabel(topic)}
           </button>
           {topic.variants && (
             <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, topic: topic.id, variants: true })}>
@@ -83,7 +116,7 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
         {next && <Link to={`${SABER_ROUTE_PATH}/${moduleId}/${next.id}`} className="saber-link">Siguiente: {next.name}</Link>}
       </div>
       <p className="saber-route__source">
-        {score(topic)}. «Dominado» pide {MASTERY_ACCURACY * 100} % de aciertos en tus últimas {MASTERY_WINDOW} preguntas nuevas (mínimo {topic.needed}).
+        «Dominado» pide {MASTERY_ACCURACY * 100} % de aciertos en tus últimas {MASTERY_WINDOW} preguntas nuevas (mínimo {topic.needed}).
         Solo cuenta el primer intento, y solo en preguntas de nivel Saber Pro
         (las de Saber 11 y TyT sirven para practicar).
       </p>

@@ -21,9 +21,9 @@ function firstAttempts(sessions) {
   return first
 }
 
-function attemptsByTopic(catalog, moduleId, sessions) {
+function attemptsByTopic(catalog, moduleId, first) {
   const byTopic = new Map()
-  for (const [id, correct] of firstAttempts(sessions)) {
+  for (const [id, correct] of first) {
     const question = catalog.getQuestion(id)
     const topic = question?.module === moduleId && catalog.isProLevel(question) && catalog.trainingMetaFor(question)?.topic
     if (!topic) continue
@@ -32,17 +32,21 @@ function attemptsByTopic(catalog, moduleId, sessions) {
   return byTopic
 }
 
-function topicProgress(catalog, moduleId, topic, attempts, studied) {
+function topicProgress(catalog, moduleId, topic, attempts, studied, first) {
   const pool = trainingPool(catalog, { moduleId, topic: topic.id })
   const total = pool.length
   const proTotal = pool.filter(catalog.isProLevel).length
   const variants = catalog.hasVariants(moduleId, topic.id)
   const recent = attempts.slice(-MASTERY_WINDOW)
   const correct = recent.filter(Boolean).length
+  const inPool = new Set(pool.map((q) => q.id))
+  // Aciertos y fallos de las preguntas del tema, en el orden en que las respondiste.
+  const results = [...first].filter(([id]) => inPool.has(id)).map(([, ok]) => ok)
   const needed = variants ? MASTERY_MIN_QUESTIONS : Math.min(MASTERY_MIN_QUESTIONS, proTotal)
   return {
     ...topic,
     total,
+    results,
     variants,
     tried: recent.length,
     correct,
@@ -58,9 +62,10 @@ export const routeModules = (catalog) => catalog.choiceModules.filter((m) => cat
 export function buildRoute(catalog, moduleId, { sessions = [], studied = [] } = {}) {
   const data = catalog.topics[moduleId]
   if (!data) return null
-  const attempts = attemptsByTopic(catalog, moduleId, sessions)
+  const first = firstAttempts(sessions)
+  const attempts = attemptsByTopic(catalog, moduleId, first)
   const marks = new Set(studied)
-  const topics = data.list.map((t) => topicProgress(catalog, moduleId, t, attempts.get(t.id) ?? [], marks))
+  const topics = data.list.map((t) => topicProgress(catalog, moduleId, t, attempts.get(t.id) ?? [], marks, first))
   return {
     topics,
     areas: data.areas.map((area) => ({ ...area, topics: topics.filter((t) => t.area === area.id) })),
