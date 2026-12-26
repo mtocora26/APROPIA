@@ -1,0 +1,96 @@
+// Tema 2: preposiciones de tiempo y lugar. Elaboración propia.
+import { topicActivities } from './build.js'
+
+export const PREPOSITIONS = topicActivities(2, {
+  card: {
+    title: 'In, on, at, to e into',
+    blocks: [
+      { title: 'Tiempo: de lo grande a lo exacto', table: [['', 'Se usa con', 'Ejemplo'], ['in', 'meses, años, partes del día', 'in May, in the morning'], ['on', 'días y fechas', 'on Monday, on May 5th'], ['at', 'horas y momentos', 'at seven, at night']] },
+      { title: 'Lugar', body: 'in: dentro de un espacio. on: sobre una superficie o en una calle. at: un punto o una actividad.', examples: ['The books are in the bag.', 'The keys are on the table.', 'I’ll wait at the door.'] },
+      { title: 'Movimiento', body: 'to indica hacia dónde vas. into indica que entras. Con home no va to.', examples: ['I walk to work.', 'She walked into the classroom.', 'I go home at six.'] },
+      { title: 'Sin preposición', body: 'Con next, last, this y every no va preposición.', examples: ['See you next Monday.', 'I teach every morning.'] },
+    ],
+  },
+  listen: {
+    title: '¿Qué preposición oíste?',
+    pairs: [
+      ['The keys are in the box.', 'The keys are on the box.', 'in: dentro de la caja. on: encima de ella.'],
+      ['I’ll call you in an hour.', 'I’ll call you at one hour.', 'in an hour: dentro de una hora. La segunda no se dice.'],
+      ['He is at the bus stop.', 'He is in the bus stop.', 'Un punto: at the bus stop.'],
+      ['She walked into the room.', 'She walked in the room.', 'into: entra. in: camina dentro.'],
+      ['We met in June.', 'We met on June 2nd.', 'Mes: in. Fecha: on.'],
+      ['I’m going to the library.', 'I’m in the library.', 'going to: hacia allá. in: ya está dentro.'],
+      ['The picture is on the wall.', 'The window is in the wall.', 'El cuadro va sobre la pared; la ventana está dentro de ella.'],
+      ['Turn left at the corner.', 'The lamp is in the corner.', 'En la esquina de la calle: at. En el rincón de un cuarto: in.'],
+    ],
+  },
+  first: {
+    title: 'Las tres cestas del tiempo y el lugar',
+    titulo: 'Baskets: In, on or at',
+    mecanica: 'clasifica',
+    mision: ['Put each card in its basket: in, on or at.', 'Pon cada tarjeta en su cesta: in, on o at.'],
+    pregunta: ['Which basket: in, on or at?', '¿Qué cesta: in, on o at?'],
+    rows: [
+      ['reconocer', 'seven o’clock', 'las siete en punto', 'at', ['in', 'on'], 'Clock times take at.', 'Las horas llevan at.', 'tiempo'],
+      ['reconocer', 'Monday morning', 'el lunes por la mañana', 'on', ['in', 'at'], 'With a day, on wins.', 'Con un día manda on.', 'tiempo'],
+      ['reconocer', 'December', 'diciembre', 'in', ['on', 'at'], 'Months take in.', 'Los meses llevan in.', 'tiempo'],
+      ['reconocer', 'the wall', 'la pared (un cuadro colgado)', 'on', ['in', 'at'], 'On a surface: on.', 'Sobre una superficie: on.', 'lugar'],
+      ['construir', 'night', 'la noche', 'at', ['in', 'on'], 'We say at night.', 'Se dice at night.', 'tiempo'],
+      ['construir', 'Fifth Street', 'la calle Quinta', 'on', ['in', 'at'], 'Streets take on.', 'Las calles llevan on.', 'lugar'],
+      ['construir', 'the bus stop', 'el paradero', 'at', ['in', 'on'], 'A point takes at.', 'Un punto lleva at.', 'lugar'],
+      ['construir', '2019', 'el año 2019', 'in', ['on', 'at'], 'Years take in.', 'Los años llevan in.', 'tiempo'],
+      ['producir', 'my birthday', 'mi cumpleaños', 'My birthday is on the third of May.', null, 'A date takes on.', 'Una fecha lleva on.', 'tiempo', ['Say when your birthday is.', 'Di cuándo cumples años.']],
+      ['producir', 'your phone, right now', 'tu celular, ahora mismo', 'It’s on the desk, next to my bag.', null, 'on a surface; next to.', 'on para superficie; next to.', 'lugar', ['Say where it is.', 'Di dónde está.']],
+    ],
+  },
+  practice: {
+    title: 'Elige la preposición',
+    rows: [
+      ['I teach ___ the morning.', 'in', ['on', 'at'], 'in the morning, in the afternoon, in the evening.'],
+      ['The meeting is ___ Friday morning.', 'on', ['in', 'at'], 'Si dices el día, manda on.'],
+      ['He works ___ a school.', 'at', ['on', 'to'], 'at para el lugar donde haces una actividad.'],
+      ['There is a map ___ the wall.', 'on', ['in', 'at'], 'Colgado sobre una superficie: on.'],
+      ['We moved here ___ 2022.', 'in', ['on', 'at'], 'Los años llevan in.'],
+      ['I’ll see you ___ next week.', '(nada)', ['in', 'on'], 'Con next no va preposición.'],
+      ['I left my bag ___ the car.', 'in', ['on', 'to'], 'Dentro del carro: in.'],
+      ['She is ___ the bus right now.', 'on', ['in', 'at'], 'Bus, tren y avión: on the bus.'],
+      ['How do I get ___ the station?', 'to', ['at', 'in'], 'get to: llegar a.'],
+      ['The shop is closed ___ the weekend.', 'at', ['to', 'into'], 'at the weekend (británico) u on the weekend (americano).'],
+    ],
+  },
+  second: {
+    title: 'Los avisos del barrio',
+    titulo: 'Signs: Around the neighbourhood',
+    mecanica: 'cartel',
+    mision: ['Read each sign out loud. Then answer.', 'Lee cada aviso en voz alta. Luego responde.'],
+    carteles: [
+      ['library', 'City Library', 'Open from Monday to Friday, from nine to six. Closed on Sundays. The library is on Park Street, next to the bank.', 'Abre de lunes a viernes, de nueve a seis. Cierra los domingos. Está en la calle Park, junto al banco.'],
+      ['class', 'English Club', 'We meet on Saturdays at ten in the morning, in Room 4. Please do not take food into the room.', 'Nos reunimos los sábados a las diez, en el salón 4. No entres comida al salón.'],
+      ['bus', 'Bus 12', 'The bus to the airport stops in front of the hospital. The first bus leaves at five.', 'El bus al aeropuerto para frente al hospital. El primero sale a las cinco.'],
+    ],
+    rows: [
+      ['reconocer', 'When is the library closed?', '¿Cuándo cierra la biblioteca?', 'On Sundays.', ['In Sundays.'], 'Days take on.', 'Los días llevan on.', 'tiempo', null, 'library'],
+      ['reconocer', 'Where is it?', '¿Dónde queda?', 'On Park Street.', ['At the Park Street.'], 'Streets take on.', 'Las calles llevan on.', 'lugar', null, 'library'],
+      ['construir', 'What time does the club meet?', '¿A qué hora se reúne el club?', 'At ten in the morning.', ['In ten at the morning.'], 'at ten, in the morning.', 'at con la hora, in the morning.', 'tiempo', null, 'class'],
+      ['construir', 'What can’t you do?', '¿Qué no se puede hacer?', 'Take food into the room.', ['Take food to inside the room.'], 'Movement inside: into.', 'Movimiento hacia dentro: into.', 'movimiento', null, 'class'],
+      ['construir', 'Where does the bus stop?', '¿Dónde para el bus?', 'In front of the hospital.', ['In front to the hospital.'], 'We say in front of.', 'Se dice in front of.', 'lugar', null, 'bus'],
+      ['producir', 'Where does this bus go?', '¿Adónde va este bus?', 'It goes to the airport.', null, 'to shows the destination.', 'to indica el destino.', 'movimiento', ['Answer out loud.', 'Responde en voz alta.'], 'bus'],
+      ['producir', 'When can you go to the library?', '¿Cuándo puedes ir a la biblioteca?', 'I can go on Fridays in the afternoon.', null, 'on for days, in the afternoon.', 'on para días, in the afternoon.', 'tiempo', ['Answer about you.', 'Responde sobre ti.'], 'library'],
+    ],
+  },
+  lines: [
+    ['I get up at six in the morning.', 'Me levanto a las seis de la mañana.', 'Une at six: «at-six», sin separar.'],
+    ['On Mondays I teach at a school in the north.', 'Los lunes enseño en un colegio del norte.', '«at a» suena casi como una sola palabra.'],
+    ['My house is on the corner of the street.', 'Mi casa está en la esquina de la calle.', '«the corner» /ðə/, «the street» /ðə/.'],
+    ['I walk to the office in the afternoon.', 'Camino a la oficina por la tarde.', '«the office» y «the afternoon» suenan /ði/.'],
+    ['The bus stops in front of the hospital.', 'El bus para frente al hospital.', 'stops termina en /ps/. «of the» va débil.'],
+    ['We usually meet in the park at the weekend.', 'Solemos vernos en el parque el fin de semana.', '«usually» suena «yushuli».'],
+  ],
+  talk: 'Muéstrale tu barrio a un visitante',
+  mission: {
+    title: 'Describe tu día y tu barrio',
+    intro: 'Habla un minuto y medio: a qué hora haces las cosas y dónde queda cada lugar. Grábate y escúchate.',
+    steps: ['I get up at…', 'On Mondays…', 'My house is on…', 'Next to it there is…', 'To get there, you…'],
+    checks: ['Usé at con las horas y on con los días', 'Usé in con meses y partes del día', 'No dije to home', 'Se oye la diferencia entre the /ðə/ y /ði/'],
+  },
+})
