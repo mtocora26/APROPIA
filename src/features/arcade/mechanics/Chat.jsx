@@ -7,7 +7,7 @@ import Bi from '../../games/practice/Bi.jsx'
  * The options are reply bubbles; the right one is sent to the chat with an arrow up (the voice goes up).
  * Without options ("producir") the student echoes it and the tutor marks it; then the model is shown.
  */
-function Chat({ exercise, options, last, locked, onChoose }) {
+function Chat({ exercise, options, last, locked, onChoose, lang }) {
   const sent = last ? (last.ok ? last.chosen : exercise.respuesta) : null
   return (
     <div className="mech mech--chat">
@@ -45,7 +45,7 @@ function Chat({ exercise, options, last, locked, onChoose }) {
         {last && (
           <div className="say-aloud">
             <Bi en="Now echo it, voice up." es="Ahora haz el eco, con la voz arriba." />
-            <SpeakButton text={exercise.respuesta} lang="en-US" label="Escuchar la respuesta" />
+            <SpeakButton text={exercise.respuesta} lang={lang} label="Escuchar la respuesta" />
           </div>
         )}
       </div>

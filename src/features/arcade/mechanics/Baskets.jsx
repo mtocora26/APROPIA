@@ -24,7 +24,7 @@ function basketState(option, { exercise, last, locked }) {
  * the tutor picks it; Apo says why and the student says the whole sentence aloud.
  * "producir" has no baskets: the student changes the sentence (THEN to NOW or the other way) and the model appears.
  */
-function Baskets({ exercise, options, last, locked, onChoose }) {
+function Baskets({ exercise, options, last, locked, onChoose, lang }) {
   return (
     <div className="mech mech--baskets">
       <div className="mech__prompt">
@@ -64,7 +64,7 @@ function Baskets({ exercise, options, last, locked, onChoose }) {
       {last && options && (
         <div className="say-aloud">
           <Bi en="Now say the whole sentence aloud." es="Ahora di la frase completa en voz alta." />
-          <SpeakButton text={exercise.frase} lang="en-US" label="Escuchar la frase" />
+          <SpeakButton text={exercise.frase} lang={lang} label="Escuchar la frase" />
         </div>
       )}
     </div>

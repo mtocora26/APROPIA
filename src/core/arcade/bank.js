@@ -11,7 +11,7 @@
  *     respuesta:   the right answer; in "producir", the model sentence
  *     porque:      {en, es} why, in one short sentence, no theory (old banks may bring only es)
  *     etiqueta:    topic measured ("because")
- *     instruccion: {en, es} optional, overrides the mechanic's default ("Choose one.")
+ *     instruccion: {en, es} optional, overrides the mechanic's default ("Choose one."); like `porque`, only es in Spanish-only games
  *     pista:       {en, es} optional hint
  *     imagen:      optional icon of the class slides (src/ui/aplika-icons.js)
  *     nivel:       optional 1 | 2, support inside the round (1 = more help)
@@ -46,7 +46,7 @@ function isPair(value, loose) {
 
 /** Same sentence written twice: case, spaces, punctuation and apostrophes do not count. */
 export function sameSentence(a, b) {
-  const plain = (value) => String(value).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'_ ]/g, ' ').replace(/\s+/g, ' ').trim()
+  const plain = (value) => String(value).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^\p{L}\p{N}'_ ]/gu, ' ').replace(/\s+/g, ' ').trim()
   return plain(a) === plain(b)
 }
 
@@ -60,7 +60,7 @@ export function validateExercise(exercise, { strict = true, mecanica } = {}) {
   if (strict && !text(exercise.frase_es)) throw fail(exercise, 'falta «frase_es» (traducción simple)')
   if (!isPair(exercise.porque, !strict)) throw fail(exercise, '«porque» debe ser {en, es}')
   for (const key of ['instruccion', 'pista']) {
-    if (exercise[key] !== undefined && !isPair(exercise[key], false)) throw fail(exercise, `«${key}» debe ser {en, es}`)
+    if (exercise[key] !== undefined && !isPair(exercise[key], !strict)) throw fail(exercise, `«${key}» debe ser {en, es}`)
   }
   if (exercise.imagen !== undefined && !text(exercise.imagen)) throw fail(exercise, '«imagen» debe ser el nombre de un icono')
   if (exercise.nivel !== undefined && exercise.nivel !== 1 && exercise.nivel !== 2) throw fail(exercise, '«nivel» debe ser 1 o 2')

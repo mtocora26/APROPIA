@@ -9,7 +9,7 @@ const SPOKES = 8
  * Mechanic "ruleta": a pixel wheel spins and stops on the question (the engine has already picked it, without
  * repeating). The student reads it aloud and answers; the tutor picks the option or, in "producir", marks it.
  */
-function Wheel({ exercise, options, last, locked, onChoose }) {
+function Wheel({ exercise, options, last, locked, onChoose, lang }) {
   // The wheel stops at a different angle every question; steps() keeps it looking 8-bit.
   const [stop] = useState(() => 1080 + Math.floor(Math.random() * SPOKES) * (360 / SPOKES))
   const said = last ? (last.ok ? last.chosen : exercise.respuesta) : null
@@ -45,7 +45,7 @@ function Wheel({ exercise, options, last, locked, onChoose }) {
         {last && (
           <div className="say-aloud">
             <Bi en="Now say it aloud." es="Ahora dilo en voz alta." />
-            <SpeakButton text={exercise.respuesta} lang="en-US" label="Escuchar la respuesta" />
+            <SpeakButton text={exercise.respuesta} lang={lang} label="Escuchar la respuesta" />
           </div>
         )}
       </div>

@@ -30,3 +30,22 @@ export const ACADEMY_RESOURCES = [
   { id: 'places-there-is', tema: 'places', titulo: 'Tema 6: This, that, there is and there are', tipo: 'pdf', url: drive('1k6_RksdCxCKKZdyzALsucPeC5b9XjMJL') },
   { id: 'places-london-3-hoja', tema: 'places', titulo: 'London to Edinburgh, episodio 3: hoja de trabajo', tipo: 'pdf', url: drive('1IBatzOGRVRxrNFl7yZnM494L7-O1Wzq9') },
 ]
+
+/** Free material from outside the academy, picked for the first topics of the plan. */
+export const EXTERNAL_RESOURCES = [
+  { id: 'bc-meeting', tema: 'greetings', titulo: 'Video: Meeting new people (British Council)', tipo: 'web', url: 'https://learnenglish.britishcouncil.org/free-resources/speaking/a1/meeting-new-people' },
+  { id: 'bc-students', tema: 'greetings', titulo: 'Listening: Meeting other students (British Council)', tipo: 'web', url: 'https://learnenglish.britishcouncil.org/free-resources/listening/a1/meeting-other-students' },
+  { id: 'elllo-teachers', tema: 'greetings', titulo: 'Listening: Meet the teachers, verbo to be (ELLLO)', tipo: 'web', url: 'https://elllo.org/english/grammar/A1-01-Be-Verbs-Aimee-Todd-Introductions.htm' },
+  { id: 'yt-formal', tema: 'greetings', titulo: 'Video: saludos formales e informales', tipo: 'video', url: 'https://www.youtube.com/watch?v=WyBY5KoOf8g' },
+  { id: 'yt-introductions', tema: 'greetings', titulo: 'Video: saludar y presentarse', tipo: 'video', url: 'https://www.youtube.com/watch?v=7aWhs5G6I-I' },
+  { id: 'bc-from', tema: 'personal-questions', titulo: 'Video: Talking about where you are from (British Council)', tipo: 'web', url: 'https://learnenglish.britishcouncil.org/free-resources/speaking/a1/talking-about-where-youre' },
+  { id: 'bbc-from', tema: 'personal-questions', titulo: 'Video: Saying where you are from (BBC)', tipo: 'video', url: 'https://www.youtube.com/watch?v=31y2Bq1RYQA' },
+  { id: 'yt-basic', tema: 'personal-questions', titulo: 'Video: conversación muy básica, A1-A2', tipo: 'video', url: 'https://www.youtube.com/watch?v=0K6w0yKHRtc' },
+  { id: 'elllo-name', tema: 'personal-questions', titulo: 'Listening corto: What is your name? (ELLLO)', tipo: 'web', url: 'https://elllo.org/video/A1BEG/A1-002-SYUZAN-NAME.htm' },
+  { id: 'elllo-from', tema: 'personal-questions', titulo: 'Listening corto: Where are you from? (ELLLO)', tipo: 'web', url: 'https://elllo.org/video/A1BEG/A1-023-DANDARA-WHERE-ARE-YOU-FROM.html' },
+  { id: 'yt-possessive-adj', tema: 'family', titulo: 'Video: familia y adjetivos posesivos', tipo: 'video', url: 'https://www.youtube.com/watch?v=oMx--wqIKWE' },
+  { id: 'yt-family-quiz', tema: 'family', titulo: 'Video: familia y posesivo ’s, con quiz', tipo: 'video', url: 'https://www.youtube.com/watch?v=7s_1kDT49Ns' },
+  { id: 'yt-possessive-s', tema: 'family', titulo: 'Video: el posesivo ’s', tipo: 'video', url: 'https://www.youtube.com/watch?v=ngrxJ5LZb-0' },
+  { id: 'elllo-family', tema: 'family', titulo: 'Listening: My family, posesivos (ELLLO)', tipo: 'web', url: 'https://elllo.org/english/grammar/A1-17-Possessives.htm' },
+  { id: 'elllo-katie', tema: 'family', titulo: 'Video: My English family, nivel A2 (ELLLO)', tipo: 'web', url: 'https://elllo.org/english/1451/1467-Katie-Family.htm' },
+]

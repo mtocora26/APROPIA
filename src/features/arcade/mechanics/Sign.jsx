@@ -7,7 +7,7 @@ import Bi from '../../games/practice/Bi.jsx'
  * presses "Ready" and the questions about that sign come one at a time, with the sign still in view.
  * Choice questions have options; "producir" is answered aloud and the model answer is shown afterwards.
  */
-function Sign({ exercise, options, last, locked, sign, reading, onReady, onChoose }) {
+function Sign({ exercise, options, last, locked, sign, reading, onReady, onChoose, lang }) {
   const board = (
     <section className="sign" data-reading={reading ? '' : undefined} aria-label={sign.titulo}>
       <div className="sign__posts" aria-hidden="true" />
@@ -65,7 +65,7 @@ function Sign({ exercise, options, last, locked, sign, reading, onReady, onChoos
         {last && options && (
           <div className="say-aloud">
             <Bi en="Now say it aloud." es="Ahora dilo en voz alta." />
-            <SpeakButton text={exercise.respuesta} lang="en-US" label="Escuchar la respuesta" />
+            <SpeakButton text={exercise.respuesta} lang={lang} label="Escuchar la respuesta" />
           </div>
         )}
       </div>

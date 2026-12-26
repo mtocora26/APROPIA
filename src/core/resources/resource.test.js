@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ACADEMY_RESOURCES } from '../../content/aplika/resources.js'
+import { ACADEMY_RESOURCES, EXTERNAL_RESOURCES } from '../../content/aplika/resources.js'
 import { TOPICS } from '../../content/aplika/topics.js'
 import { createMemoryStorage } from '../storage/memoryStorage.js'
 import { ResourceRepository, ResourceStorageError, RESOURCES_KEY } from './ResourceRepository.js'
@@ -47,10 +47,11 @@ test('the repository adds, refuses repeated links in a topic, removes and report
   assert.throws(() => repository.read(), ResourceStorageError)
 })
 
-test('the academy material is valid, unique and under an existing topic', () => {
-  assert.equal(new Set(ACADEMY_RESOURCES.map((item) => item.id)).size, ACADEMY_RESOURCES.length)
-  assert.equal(new Set(ACADEMY_RESOURCES.map((item) => item.url)).size, ACADEMY_RESOURCES.length)
-  for (const item of ACADEMY_RESOURCES) {
+test('the built-in material is valid, unique and under an existing topic', () => {
+  const all = [...ACADEMY_RESOURCES, ...EXTERNAL_RESOURCES]
+  assert.equal(new Set(all.map((item) => item.id)).size, all.length)
+  assert.equal(new Set(all.map((item) => item.url)).size, all.length)
+  for (const item of all) {
     assert.doesNotThrow(() => validateResource({ ...item, createdAt: 'x' }), item.id)
     assert.ok(TOPICS.some((topic) => topic.id === item.tema), `${item.id}: tema`)
   }
