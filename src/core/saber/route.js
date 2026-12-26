@@ -3,9 +3,11 @@
  *  - estudiado: la pones tú al terminar la ficha;
  *  - dominado: sale del primer intento de cada pregunta, en cualquier modo. Repetir sirve para estudiar pero
  *    no cuenta, porque ya conoces la respuesta. Se miran las últimas preguntas nuevas, así un mal comienzo no pesa siempre.
- *    Solo cuentan las de nivel Saber Pro (no las de Saber 11 ni TyT).
+ *    Solo cuentan las de nivel Saber Pro (no las de Saber 11 ni TyT). En Lectura Crítica tampoco cuentan los casos
+ *    de plantilla, porque reutilizan textos (ver catalog.js).
  */
 import { trainingPool } from './modes.js'
+import { isVariantId } from './variants.js'
 
 export const MASTERY_MIN_QUESTIONS = 5
 export const MASTERY_ACCURACY = 0.8
@@ -23,7 +25,9 @@ function firstAttempts(sessions) {
 
 function attemptsByTopic(catalog, moduleId, first) {
   const byTopic = new Map()
+  const variantsCount = catalog.variantsCount(moduleId)
   for (const [id, correct] of first) {
+    if (!variantsCount && isVariantId(id)) continue
     const question = catalog.getQuestion(id)
     const topic = question?.module === moduleId && catalog.isProLevel(question) && catalog.trainingMetaFor(question)?.topic
     if (!topic) continue
@@ -42,12 +46,14 @@ function topicProgress(catalog, moduleId, topic, attempts, studied, first) {
   const inPool = new Set(pool.map((q) => q.id))
   // Aciertos y fallos de las preguntas del tema, en el orden en que las respondiste.
   const results = [...first].filter(([id]) => inPool.has(id)).map(([, ok]) => ok)
-  const needed = variants ? MASTERY_MIN_QUESTIONS : Math.min(MASTERY_MIN_QUESTIONS, proTotal)
+  const variantsCount = variants && catalog.variantsCount(moduleId)
+  const needed = variantsCount ? MASTERY_MIN_QUESTIONS : Math.min(MASTERY_MIN_QUESTIONS, proTotal)
   return {
     ...topic,
     total,
     results,
     variants,
+    variantsCount,
     tried: recent.length,
     correct,
     needed,

@@ -15,6 +15,7 @@ import SaberProgress from './SaberProgress.jsx'
 import SaberResults from './SaberResults.jsx'
 import SaberRoute from './SaberRoute.jsx'
 import './saber.css'
+import './saberTools.css'
 
 /** Lee del almacenamiento sin tumbar la pantalla si está dañado o bloqueado. */
 const safe = (read, fallback) => {
@@ -30,9 +31,14 @@ function loadSnapshot() {
   const sessions = safe(() => saberRepository.getSessions(), [])
   const today = localDateKey(new Date())
   const extra = readActivity()
+  // Pendientes de repaso por módulo (solo las que todavía existen).
+  const due = safe(() => saberRepository.dueQuestionIds().map((id) => SABER.reviewQuestion(id)?.module).filter(Boolean), [])
+  const dueByModule = {}
+  for (const id of due) dueByModule[id] = (dueByModule[id] ?? 0) + 1
   return {
     goal: settings.goal,
-    dueCount: safe(() => saberRepository.dueQuestionIds().length, 0),
+    dueCount: due.length,
+    dueByModule,
     sessionCount: sessions.length,
     daily: {
       progress: { ...todayProgress(sessions, today, settings.goal, extra), today },
@@ -45,7 +51,7 @@ function loadSnapshot() {
 /** Arma la sesión de un modo (lanza un error legible si no hay preguntas). */
 function makeStage(mode, options) {
   const extra =
-    mode === 'review' ? { dueIds: saberRepository.dueQuestionIds() }
+    mode === 'review' ? { dueIds: saberRepository.dueQuestionIds(options.moduleFilter) }
     : mode === 'training' && options.topic && !options.variants ? { seenIds: [...saberRepository.answeredIds()] }
     : mode === 'today' ? { dueIds: saberRepository.dueQuestionIds(), seenIds: [...saberRepository.answeredIds()], goal: saberRepository.getSettings().goal }
     : {}
@@ -134,12 +140,15 @@ function SaberPage({ view = 'practicar' }) {
   }, [stage.name])
 
   const goalMet = stage.name === 'results' && snapshot.daily.progress.met
+  // El repaso puede quedar al día: ahí no se ofrece otra tanda.
+  const nothingDue =
+    stage.mode === 'review' && !(stage.options?.moduleFilter ? snapshot.dueByModule[stage.options.moduleFilter] : snapshot.dueCount)
 
   return (
     <div className={`saber${view !== 'progreso' && stage.name === 'play' ? ' saber--playing' : ''}`}>
       <header className="saber-head">
         <div>
-          <p className="saber-label">Plataforma</p>
+          <p className="saber-label">Aprendo</p>
           <h1 className="saber-title">Prepara tu <mark>Saber</mark></h1>
         </div>
         <nav aria-label="Secciones de Saber" className="saber-tabs">
@@ -159,7 +168,7 @@ function SaberPage({ view = 'practicar' }) {
           previousSessions={stage.previous?.filter((s) => s.id !== stage.session.id)}
           goalMet={goalMet}
           streak={snapshot.daily.streak}
-          onAgain={() => start(stage.mode, stage.options)}
+          onAgain={nothingDue ? null : () => start(stage.mode, stage.options)}
           onHome={home}
         />
       ) : view === 'ruta' ? (

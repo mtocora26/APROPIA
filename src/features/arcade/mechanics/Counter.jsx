@@ -4,7 +4,7 @@ import PixelSprite from '../PixelSprite.jsx'
 import { CUSTOMER } from '../sprites.js'
 
 /** Mechanic 2, shop or restaurant counter: a pixel customer says something; choose the answer, then say it aloud. */
-function Counter({ exercise, options, last, locked, onChoose }) {
+function Counter({ exercise, options, last, locked, onChoose, lang }) {
   const said = last ? (last.ok ? last.chosen : exercise.respuesta) : null
   return (
     <div className="mech mech--counter">
@@ -41,7 +41,7 @@ function Counter({ exercise, options, last, locked, onChoose }) {
       {last && (
         <div className="say-aloud">
           <Bi en="Now say it aloud." es="Ahora dilo en voz alta." />
-          <SpeakButton text={exercise.respuesta} lang="en-US" label="Escuchar la respuesta" />
+          <SpeakButton text={exercise.respuesta} lang={lang} label="Escuchar la respuesta" />
         </div>
       )}
     </div>

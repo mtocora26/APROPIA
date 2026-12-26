@@ -3,9 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { SABER } from '../../content/saber/index.js'
 import { buildRoute, MASTERY_ACCURACY, MASTERY_WINDOW, routeModules, topicKey } from '../../core/saber/route.js'
 import Panel from '../../ui/Panel.jsx'
-import { SABER_ROUTE_PATH } from './paths.js'
+import { SABER_READING_PATH, SABER_ROUTE_PATH } from './paths.js'
+import ReadingTemplate from './ReadingTemplate.jsx'
 import { saberRepository } from './repository.js'
 import { Example } from './TopicTheory.jsx'
+import Writing from './Writing.jsx'
 
 function load() {
   try {
@@ -106,7 +108,7 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
           </button>
           {topic.variants && (
             <button type="button" className="btn-primary" onClick={() => onStart('training', { moduleId, topic: topic.id, variants: true })}>
-              Prueba con datos nuevos
+              {topic.variantsCount ? 'Prueba con datos nuevos' : 'Prueba con situaciones nuevas'}
             </button>
           )}
         </div>
@@ -119,14 +121,36 @@ function TopicSheet({ moduleId, topic, next, onToggle, onStart }) {
         «Dominado» pide {MASTERY_ACCURACY * 100} % de aciertos en tus últimas {MASTERY_WINDOW} preguntas nuevas (mínimo {topic.needed}).
         Solo cuenta el primer intento, y solo en preguntas de nivel Saber Pro
         (las de Saber 11 y TyT sirven para practicar).
+        {topic.variants && !topic.variantsCount && ' La prueba con datos nuevos también es solo práctica: sus textos se repiten.'}
       </p>
     </article>
+  )
+}
+
+/** Módulos de la ruta. Comunicación Escrita no tiene preguntas de opción múltiple: va por etapas. */
+function ModuleTabs({ modules, moduleId }) {
+  return (
+    <nav aria-label="Módulos" className="saber-tabs saber-tabs--modules">
+      {[...modules.map((m) => m.id), 'CE'].map((id) => (
+        <Link key={id} to={`${SABER_ROUTE_PATH}/${id}`} aria-current={id === moduleId ? 'page' : undefined}>
+          {SABER.getModule(id).name}
+        </Link>
+      ))}
+    </nav>
   )
 }
 
 /** Ruta de estudio: `/saber/ruta/:moduleId?/:topicId?` */
 function SaberRoute({ onStart }) {
   const params = useParams()
+  if (params.moduleId === 'CE') {
+    return <Writing key={params.topicId ?? 'inicio'} stageId={params.topicId} tabs={<ModuleTabs modules={routeModules(SABER)} moduleId="CE" />} />
+  }
+  if (params.moduleId === 'LC' && params.topicId === 'leer') return <ReadingTemplate onStart={onStart} />
+  return <ModuleRoute params={params} onStart={onStart} />
+}
+
+function ModuleRoute({ params, onStart }) {
   const modules = routeModules(SABER)
   const moduleId = modules.some((m) => m.id === params.moduleId) ? params.moduleId : modules[0].id
   const [saved, setSaved] = useState(load)
@@ -163,12 +187,12 @@ function SaberRoute({ onStart }) {
           {route.studiedCount} de {route.topics.length} temas estudiados · {route.masteredCount} dominados
         </p>
       </header>
-      {modules.length > 1 && (
-        <nav aria-label="Módulos" className="saber-tabs">
-          {modules.map((m) => (
-            <Link key={m.id} to={`${SABER_ROUTE_PATH}/${m.id}`} aria-current={m.id === moduleId ? 'page' : undefined}>{m.id}</Link>
-          ))}
-        </nav>
+      <ModuleTabs modules={modules} moduleId={moduleId} />
+      {moduleId === 'LC' && (
+        <Link to={SABER_READING_PATH} className="saber-door">
+          <b>Leer con plantilla</b>
+          <small>Cuatro preguntas para entender cualquier texto, con una lectura modelo para comparar</small>
+        </Link>
       )}
       {route.areas.map((area) => (
         <Panel key={area.id} className="saber-block">

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SABER } from '../../content/saber/index.js'
+import { TRAPS } from '../../content/saber/topicsLc.js'
 import { finish, getCurrentQuestion, getTotalElapsedMs, getElapsedForCurrentQuestionMs, getRemainingTotalMs, isTimeUp, submitAnswer } from '../../core/saber/engine.js'
 import { nextQuestion } from '../../core/saber/modes.js'
 import { formatClock, MODE_LABELS } from './format.js'
 import Meter from '../../ui/Meter.jsx'
 import Panel from '../../ui/Panel.jsx'
+import AiComment from './AiComment.jsx'
 import QuestionView from './QuestionView.jsx'
 import TopicTheory from './TopicTheory.jsx'
 
@@ -12,6 +14,24 @@ import TopicTheory from './TopicTheory.jsx'
 const getTotalSpent = (s) => getTotalElapsedMs(s)
 
 const INSTANT_FEEDBACK = new Set(['today', 'practice', 'review', 'training', 'simulacro2'])
+
+/** El caso en texto plano, para la IA. */
+function contextText(context) {
+  if (!context) return ''
+  const rows = context.table ? [context.table.headers, ...context.table.rows].map((row) => row.join(' | ')) : []
+  const image = context.image ? `(Hay una imagen que no puedes ver. Descripción: ${context.image.alt || 'sin descripción'})` : ''
+  return [context.title, context.body, ...rows, image].filter(Boolean).join('\n')
+}
+
+const optionText = (question, key) => `${key}. ${question.options.find((o) => o.key === key)?.text ?? ''}`
+
+const questionData = (question, context, picked, explanation) => ({
+  contexto: contextText(context),
+  pregunta: [question.prompt, ...question.options.map((o) => optionText(question, o.key))].join('\n'),
+  correcta: optionText(question, question.correctOption),
+  respondio: picked.option === null ? 'No supo cuál elegir.' : optionText(question, picked.option),
+  explicacion: explanation ?? '',
+})
 
 /**
  * Una sesión en curso. La sesión es mutable (el motor la va llenando); `tick` fuerza el repintado.
@@ -97,6 +117,8 @@ function SaberPlay({ session, onAnswer, onFinish }) {
   const slow = target != null && elapsed > target
   const explanation = SABER.explanationFor(question)
   const trainingMeta = SABER.trainingMetaFor(question)
+  const trap = picked?.option && !picked.answer.correct ? TRAPS[trainingMeta?.traps?.[question.options.findIndex((o) => o.key === picked.option)]] : null
+  const context = question.context ?? SABER.getContext(question.contextId)
   const answered = session.answers.length
   const offset = session.offset ?? 0
   const number = offset + session.currentIndex + 1
@@ -148,7 +170,7 @@ function SaberPlay({ session, onAnswer, onFinish }) {
       <QuestionView
         key={question.id}
         question={question}
-        context={question.context ?? SABER.getContext(question.contextId)}
+        context={context}
         selected={picked?.option ?? null}
         revealed={Boolean(picked)}
         disabled={Boolean(picked)}
@@ -183,10 +205,14 @@ function SaberPlay({ session, onAnswer, onFinish }) {
             {picked.option === null ? 'Sin responder' : picked.answer.correct ? 'Correcta' : 'Incorrecta'}
             {!picked.answer.correct && <span className="saber-feedback__key"> · la respuesta era {question.correctOption}</span>}
           </p>
+          {trap && <p className="saber-feedback__trap"><b>La trampa de tu opción: {trap.name.toLowerCase()}.</b> {trap.tip}</p>}
           {explanation && <p className="saber-feedback__why">{explanation}</p>}
           <button type="button" className="btn-primary" onClick={advance} autoFocus>
             {session.currentIndex >= session.questions.length - 1 && session.mode !== 'express' ? 'Ver resultados' : 'Siguiente'}
           </button>
+          {training && (
+            <AiComment key={question.id} tipo="pregunta" datos={questionData(question, context, picked, explanation)} label="Pedir otra explicación a la IA" />
+          )}
         </div>
       )}
     </section>

@@ -8,17 +8,24 @@ Solo escucha en 127.0.0.1. La app lo prueba primero y, si no responde, usa las
 voces del navegador. Ver tools/kokoro-server/README.md.
 """
 import io
+import os
 import threading
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
 HOST, PORT = "127.0.0.1", 8787
-MODEL = "/opt/kokoro-tts/models/kokoro-v1.0.onnx"
-VOICES = "/opt/kokoro-tts/models/voices.bin"
+# Dónde está la instalación: KOKORO_HOME, o ~/kokoro en Windows y /opt/kokoro-tts en Linux.
+ROOT = Path(os.environ.get("KOKORO_HOME") or (Path.home() / "kokoro" if os.name == "nt" else "/opt/kokoro-tts"))
+MODEL = str(ROOT / "models" / "kokoro-v1.0.onnx")
+VOICES = next(
+    (str(path) for path in (ROOT / "models" / name for name in ("voices-v1.0.bin", "voices.bin")) if path.exists()),
+    str(ROOT / "models" / "voices-v1.0.bin"),
+)
 MAX_TEXT = 400
 CACHE_SIZE = 200
 
@@ -27,6 +34,7 @@ VOICE_FOR = {
     "en": ("af_heart", "en-us"),
     "it": ("if_sara", "it"),
     "es": ("ef_dora", "es"),
+    "fr": ("ff_siwis", "fr-fr"),
 }
 
 kokoro = Kokoro(MODEL, VOICES)
@@ -58,7 +66,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(length))
         self.send_header("Access-Control-Allow-Origin", "*")
+        # El navegador lo pide cuando una página de internet llama a este equipo.
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
+
+    def do_OPTIONS(self):
+        self._headers(204, "text/plain")
 
     def do_GET(self):
         url = urlparse(self.path)

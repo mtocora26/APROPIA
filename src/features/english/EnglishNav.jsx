@@ -6,7 +6,10 @@ import { ENGLISH_COURSE_ID } from './useStudiedEnglish.js'
 import './english.css'
 
 const SECTIONS = [
+  { to: '/ingles/plan', label: 'Mi plan' },
   { to: coursePath(ENGLISH_COURSE_ID), label: 'Módulos', end: true },
+  { to: '/ingles/ruta', label: 'Ruta B1' },
+  { to: '/ingles/pronunciacion', label: 'Pronunciación' },
   { to: '/ingles/estudiado', label: 'Lo estudiado' },
   { to: '/practica', label: 'Práctica' },
   { to: '/verbos', label: 'Verbos' },

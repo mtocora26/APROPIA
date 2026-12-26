@@ -10,13 +10,16 @@ import { SaberRepository } from './SaberRepository.js'
 const answer = (questionId, correct, minute = 0) => ({ questionId, correct, answeredAt: `2026-12-23T10:${String(minute).padStart(2, '0')}:00.000Z` })
 const topicOf = (route, id) => route.topics.find((t) => t.id === id)
 
-test('cada tema de RC tiene ficha completa, área y preguntas', () => {
-  assert.deepEqual(routeModules(SABER).map((m) => m.id), ['RC'])
-  const route = buildRoute(SABER, 'RC')
-  assert.equal(route.areas.flatMap((a) => a.topics).length, route.topics.length)
-  for (const t of route.topics) {
-    assert.ok(t.idea && t.pasos.length && t.ejemplo.solucion.length && t.trampa, t.id)
-    assert.ok(t.total > 0, t.id)
+test('cada tema de la ruta tiene ficha completa, área y preguntas', () => {
+  assert.deepEqual(routeModules(SABER).map((m) => m.id), ['RC', 'LC'])
+  for (const { id } of routeModules(SABER)) {
+    const route = buildRoute(SABER, id)
+    assert.equal(route.areas.flatMap((a) => a.topics).length, route.topics.length)
+    for (const t of route.topics) {
+      assert.ok(t.idea && t.pasos.length && t.ejemplo.solucion.length && t.trampa, t.id)
+      assert.ok(t.total > 0, t.id)
+      assert.ok(t.variantsCount || t.needed <= t.total, t.id)
+    }
   }
 })
 

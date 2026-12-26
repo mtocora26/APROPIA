@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
-/** El contexto de una pregunta: título, texto, imagen y tabla del cuadernillo. */
-function ContextBox({ context }) {
+/** El contexto de una pregunta: título, texto, imagen y tabla del cuadernillo. `full`: sin recortar el texto. */
+export function ContextBox({ context, full = false }) {
   const [open, setOpen] = useState(false)
   if (!context) return null
-  const long = (context.body ?? '').length > 620
+  const long = !full && (context.body ?? '').length > 620
   return (
     <div className="saber-context">
       {context.title && <strong>{context.title}</strong>}

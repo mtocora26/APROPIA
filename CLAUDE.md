@@ -2,7 +2,7 @@
 
 ## El proyecto
 
-- Apropia reúne en una sola app el estudio (sección Plataforma: rutas, Saber, flashcards, inglés) y el trabajo de Manuel como tutor (sección Aplika: clases, estudiantes, juegos).
+- Apropia reúne en una sola app el estudio y el trabajo de Manuel como tutor. El menú (`src/app/navigation.js`) va por para qué se entra: Hoy, Aprendo (Idiomas, Saber), Enseño (Aplika: clases, juegos, estudiantes) y Biblioteca (cursos, apuntes, reto). Desde 1024 px las secciones van arriba y sus lugares en una columna que se puede ocultar; en pantallas menores, barra abajo.
 - React + Vite. API en `api/` (funciones de Vercel) sobre la lógica de `server/`; reglas sin DOM en `src/core/`, contenido en `src/content/`, pantallas en `src/features/`. El README todavía dice que no hay backend: está desactualizado.
 - Datos: MongoDB Atlas (`MONGODB_URI` en `.env.local` y en Vercel). Las claves de `localStorage` que empiezan por `apropia.` se sincronizan con la base. Acceso con cuenta de tutor (`npm run crear-tutor`).
 - Producción: https://apropia.vercel.app, se publica con cada merge a `main`. Trabajo en rama y PR; el preview usa la misma base que producción. Commit, push y merge solo cuando Manuel lo pida.
@@ -18,7 +18,16 @@ Preparación para el examen Saber Pro, el de universitarios (`/saber`). La meta 
 - El nivel es Saber Pro: Saber 11 y TyT sirven para practicar, pero no cuentan para dominar un tema.
 - Ruta (`/saber/ruta`): área → tema → ficha → práctica. Cada tema tiene "Estudiado" (lo marca Manuel) y "Dominado" (80 % en las últimas 10 preguntas nuevas, mínimo 5 o las que haya). Solo cuenta el primer intento: repetir una pregunta mide memoria, no conocimiento. Cada respuesta se guarda al momento; la práctica de un tema continúa con las que faltan, y la teoría se puede abrir desde la pregunta (no en modos contra el reloj).
 - Plantillas (datos variables): un caso al estilo del examen (contexto, tabla, datos que sobran, varios pasos o juzgar una afirmación), respuesta calculada por el código, opciones falsas sacadas de errores típicos y explicación de cada una. Todo el azar sale de `rng`, para poder reconstruir la pregunta por su id. Cada plantilla nueva lleva una prueba que recalcule la respuesta y compruebe que las otras opciones son falsas.
-- Los 16 temas de RC tienen plantillas (registro en `templates/index.js`; las figuras salen de `templates/figures.js`; las pruebas en `templates.test.js` y `route.test.js`). Faltan más casos por tema, una prueba mixta de todo RC, confirmar "Dominado" días después y las fichas de los otros módulos.
+- Los 16 temas de RC tienen plantillas (registro en `templates/index.js`; las figuras salen de `templates/figures.js`; las pruebas en `templates.test.js` y `route.test.js`). Faltan más casos por tema, una prueba mixta de todo RC, confirmar "Dominado" días después y las fichas de Competencias Ciudadanas e Inglés.
+- Lectura Crítica: 10 temas (`topicsLc.js`), trampa de cada opción en `trainingMetaLc.js` y plantillas en `templates/lc*.js`. Sus plantillas reutilizan textos, así que son solo práctica: no cuentan para "Dominado". `/saber/ruta/LC/leer`: leer con plantilla (`reading.js`).
+- Comunicación Escrita (`/saber/ruta/CE`): seis etapas (`writing.js`, lógica en `src/core/saber/writing.js`). La revisión automática y el nivel son orientación, nunca un puntaje.
+- IA (`/api/comentar-saber`): lo que se le pide está en `src/core/saber/tutorPrompts.js`, igual para el servidor y para «Copiar para otra IA». Nunca escribe el ensayo.
+
+## Inglés
+
+- Plan en `docs/mi-ingles/PLAN.md`. Pronunciación (`/ingles/pronunciacion`): contenido propio en `src/content/english/pronunciation.js`, reglas en `src/core/english/`. Se aprende al acertar en tres días distintos; la grabación no se guarda.
+- Mi plan (`/ingles/plan`): 37 temas de B1 a C1 en `src/content/languages/en/route.js`; formato en `docs/idiomas/MODULO.md`, reglas en `src/core/languages/`, pantallas en `src/features/languages/`. Cada tema trae su charla para la IA de voz; el tema 1 (`pastStory.js`) está completo y es el modelo para los demás. Los juegos de un tema van en su archivo, no en el catálogo de Aplika. El plan de francés va aparte: `/frances/plan`, 17 temas (0 a 16) en `src/content/languages/fr/`, con la guía solo en español; un juego con `idioma: 'fr'` suena en francés.
+- Ruta B1 (`/ingles/ruta`): semanas en `src/content/english/route-b1.js` (teoría, preguntas y consignas propias; no presentarlas como de Cambridge ni de Aplika). Cuenta el primer intento; dominada con todas respondidas y 80 %.
 
 ## Racha y progreso
 

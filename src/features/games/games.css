@@ -635,7 +635,7 @@
 
 .practice-feedback {
   position: sticky;
-  bottom: var(--space-3);
+  bottom: calc(var(--space-3) + var(--tabbar, 0px));
   z-index: 2;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line-strong);

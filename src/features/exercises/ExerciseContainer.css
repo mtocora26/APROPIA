@@ -159,7 +159,7 @@
 @media (max-width: 640px) {
   .exercise__feedback {
     position: sticky;
-    bottom: 0;
+    bottom: var(--tabbar, 0px);
     z-index: 1;
     margin-inline: calc(var(--space-5) * -1);
     padding-inline: var(--space-5);

@@ -8,7 +8,7 @@ import Bi from '../../games/practice/Bi.jsx'
  * and the sentence builds on a band. In "construir" one tile (`sobra`) does not go. Without pieces ("producir")
  * the student transforms the sentence and the tutor marks it. Keys 1-6 tap a tile, X clears the band.
  */
-function Build({ exercise, options, last, locked, onChoose }) {
+function Build({ exercise, options, last, locked, onChoose, lang }) {
   const [placed, setPlaced] = useState([])
   const needed = options ? options.length - (exercise.sobra ? 1 : 0) : 0
   const built = last ? (last.ok ? last.chosen : exercise.respuesta) : (options ?? []).length ? placed.map((index) => options[index]).join(' ') : ''
@@ -66,7 +66,7 @@ function Build({ exercise, options, last, locked, onChoose }) {
       {last && (
         <div className="say-aloud">
           <Bi en="Now say the whole sentence." es="Ahora di toda la frase." />
-          <SpeakButton text={exercise.respuesta} lang="en-US" label="Escuchar la respuesta" />
+          <SpeakButton text={exercise.respuesta} lang={lang} label="Escuchar la respuesta" />
         </div>
       )}
     </div>

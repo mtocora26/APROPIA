@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SABER } from '../../content/saber/index.js'
+import { REVIEW_BATCH } from '../../core/saber/review.js'
+import { STAGES } from '../../content/saber/writing.js'
 import { EXPRESS_DURATIONS, expressCount, MODES, simulacro2Count, trainingModules, trainingPool } from '../../core/saber/modes.js'
 import Panel from '../../ui/Panel.jsx'
 import { DailyGoal, DailySettings } from './SaberDaily.jsx'
-import { SABER_ROUTE_PATH } from './paths.js'
+import { SABER_ROUTE_PATH, SABER_WRITING_PATH } from './paths.js'
 
 const SOURCE_LABELS = { oficial: 'Oficial ICFES', generado: 'Entrenamiento propio', simulacro2: 'Simulacro 2026-2' }
 const TRAIN_SOURCES = [['todas', 'Todas'], ['oficial', 'Solo oficiales'], ['propio', 'Banco propio']]
+const pendingLabel = (n) => `${n} ${n === 1 ? 'pendiente' : 'pendientes'}`
 
 /** Grupo de opciones como fichas: una sola (`radio`) o varias (`checkbox`). */
 function Chips({ legend, type, name, options, value, onChange }) {
@@ -30,7 +33,7 @@ function Chips({ legend, type, name, options, value, onChange }) {
 
 /** Elige el modo y sus opciones; `onStart(mode, options)` arma la sesión (puede lanzar un error legible). */
 function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
-  const { dueCount, daily, goal } = snapshot
+  const { dueCount, dueByModule, daily, goal } = snapshot
   const modules = SABER.choiceModules
   const [mode, setMode] = useState('practice')
   const [moduleId, setModuleId] = useState(modules[0].id)
@@ -42,12 +45,19 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
   const [trainSource, setTrainSource] = useState('todas')
   const [topic, setTopic] = useState('')
   const [area, setArea] = useState('Todas')
+  const [stageId, setStageId] = useState(STAGES[0].id)
+  const navigate = useNavigate()
+  const [reviewModule, setReviewModule] = useState('Todos')
   const [error, setError] = useState('')
   // En el celular los demás modos empiezan cerrados: lo primero es la meta de hoy y la ruta.
   const [moreOpen] = useState(() => globalThis.matchMedia?.('(min-width: 601px)').matches ?? true)
 
   const toggle = (list, setList, id) => setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+  // Comunicación Escrita se entrena escribiendo: en vez de preguntas, abre una de sus etapas.
+  const writing = mode === 'training' && trainModule === 'CE'
   const topicList = trainModule !== 'Todas' ? SABER.topics[trainModule]?.list ?? [] : []
+  const reviewFilter = dueByModule[reviewModule] ? reviewModule : null
+  const pending = reviewFilter ? dueByModule[reviewFilter] : dueCount
   const current = MODES.find((m) => m.id === mode)
   const moduleChips = modules.map((m) => ({ id: m.id, label: m.id, hint: m.name }))
 
@@ -56,7 +66,7 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
       case 'practice': return SABER.officialOf(moduleId).filter((q) => !competencia || q.competencia === competencia).length
       case 'simulation': return SABER.officialOf(moduleId).length
       case 'express': return expressCount(SABER, expressModules, sources)
-      case 'review': return dueCount
+      case 'review': return Math.min(pending, REVIEW_BATCH)
       case 'training': return trainingPool(SABER, { moduleId: trainModule, source: trainSource, topic: topic || null }).length
       default: return simulacro2Count(SABER, area)
     }
@@ -65,11 +75,15 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
   function submit(event) {
     event.preventDefault()
     setError('')
+    if (writing) {
+      navigate(`${SABER_WRITING_PATH}/${stageId}`)
+      return
+    }
     const options = {
       practice: { moduleId, competencia: competencia || undefined },
       simulation: { moduleId },
       express: { durationMinutes: duration, modules: expressModules, sources },
-      review: {},
+      review: { moduleFilter: reviewFilter },
       training: { moduleId: trainModule, source: trainSource, topic: topic || null },
       simulacro2: { area },
     }[mode]
@@ -92,7 +106,7 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
 
       <Link to={SABER_ROUTE_PATH} className="saber-study">
         <b>Estudiar por temas</b>
-        <small>Fichas, práctica por tema y lo que ya dominas</small>
+        <small>Razonamiento, Lectura Crítica y Comunicación Escrita</small>
       </Link>
 
       <details className="saber-more" open={moreOpen}>
@@ -140,8 +154,17 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
           )}
           {mode === 'training' && (
             <>
-              <Chips legend="Módulo" type="radio" name="tmod" options={[{ id: 'Todas', label: 'Todas' }, ...trainingModules(SABER).map((m) => ({ id: m.id, label: m.id, hint: m.name }))]} value={trainModule} onChange={(id) => { setTrainModule(id); setTopic('') }} />
-              <Chips legend="Fuente" type="radio" name="tsrc" options={TRAIN_SOURCES.map(([id, label]) => ({ id, label }))} value={trainSource} onChange={setTrainSource} />
+              <Chips legend="Módulo" type="radio" name="tmod" options={[{ id: 'Todas', label: 'Todas' }, ...trainingModules(SABER).map((m) => ({ id: m.id, label: m.id, hint: m.name })), { id: 'CE', label: 'CE', hint: SABER.getModule('CE').name }]} value={trainModule} onChange={(id) => { setTrainModule(id); setTopic('') }} />
+              {writing ? (
+                <label className="saber-field">
+                  <span>Etapa</span>
+                  <select className="field" value={stageId} onChange={(e) => setStageId(e.target.value)}>
+                    {STAGES.map((s) => <option key={s.id} value={s.id}>{s.n}. {s.name}</option>)}
+                  </select>
+                </label>
+              ) : (
+                <Chips legend="Fuente" type="radio" name="tsrc" options={TRAIN_SOURCES.map(([id, label]) => ({ id, label }))} value={trainSource} onChange={setTrainSource} />
+              )}
               {topicList.length > 0 && (
                 <label className="saber-field">
                   <span>Tema</span>
@@ -156,13 +179,23 @@ function SaberHome({ snapshot, startError, onToday, onGoal, onStart }) {
           {mode === 'simulacro2' && (
             <Chips legend="Área" type="radio" name="area" options={['Todas', ...SABER.simulacro2Areas()].map((id) => ({ id, label: id }))} value={area} onChange={setArea} />
           )}
-          {mode === 'review' && dueCount === 0 && <p className="saber-setup__text">No tienes nada pendiente. Aquí aparecen las preguntas que fallas o respondes lento.</p>}
+          {mode === 'review' && dueCount > 0 && (
+            <Chips
+              legend="Módulo"
+              type="radio"
+              name="rmod"
+              options={[{ id: 'Todos', label: 'Todos', hint: pendingLabel(dueCount) }, ...modules.filter((m) => dueByModule[m.id]).map((m) => ({ id: m.id, label: m.id, hint: pendingLabel(dueByModule[m.id]) }))]}
+              value={reviewFilter ?? 'Todos'}
+              onChange={setReviewModule}
+            />
+          )}
+          {mode === 'review' && dueCount === 0 && <p className="saber-setup__text">No tienes nada pendiente. Lo que fallas vuelve de una vez; lo que aciertas, al día siguiente o más tarde.</p>}
 
           {error && <p role="alert" className="saber-error">{error}</p>}
           <div className="saber-start">
-            <button type="submit" className="btn-primary" disabled={n === 0}>Empezar</button>
+            <button type="submit" className="btn-primary" disabled={!writing && n === 0}>Empezar</button>
             <p className="saber-start__count">
-              <b>{n}</b> preguntas{extra}
+              {writing ? <><b>{STAGES.length}</b> etapas</> : <><b>{n}</b> preguntas{mode === 'review' && pending > n ? ` de ${pending} pendientes` : extra}</>}
             </p>
           </div>
         </Panel>

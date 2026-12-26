@@ -6,8 +6,11 @@ export const SABER_SESSIONS_KEY = 'apropia.saber.sessions'
 export const SABER_REVIEW_KEY = 'apropia.saber.review'
 export const SABER_SETTINGS_KEY = 'apropia.saber.settings'
 export const SABER_STUDIED_KEY = 'apropia.saber.studied'
+export const SABER_WRITING_KEY = 'apropia.saber.writing'
+export const SABER_READING_KEY = 'apropia.saber.reading'
 export const SABER_VERSION = 1
 export const MAX_SABER_SESSIONS = 200
+export const MAX_WRITING_REVIEWS = 60
 
 export class SaberStorageError extends Error {
   constructor(message, options) {
@@ -98,6 +101,27 @@ export class SaberRepository {
     return this.getSettings()
   }
 
+  /**
+   * Comunicación Escrita: tema elegido, borradores por tema (`{ plan, paragraphs, essay, checks, marks }`),
+   * ejercicios vistos, etapas hechas, revisiones guardadas y el ensayo con reloj en curso.
+   */
+  getWriting() {
+    return { topicId: null, drafts: {}, seen: [], done: [], reviews: [], exam: null, ...this.#read(SABER_WRITING_KEY, {}) }
+  }
+
+  saveWriting(writing) {
+    this.#write(SABER_WRITING_KEY, { ...writing, version: SABER_VERSION, reviews: writing.reviews.slice(-MAX_WRITING_REVIEWS) })
+  }
+
+  /** Lecturas con plantilla: `{ [contextId]: { tema, tesis, partes, intencion, done } }`. */
+  getReadings() {
+    return this.#read(SABER_READING_KEY, { version: SABER_VERSION, texts: {} }).texts
+  }
+
+  saveReading(contextId, answers) {
+    this.#write(SABER_READING_KEY, { version: SABER_VERSION, texts: { ...this.getReadings(), [contextId]: answers } })
+  }
+
   /** Ids de las preguntas que ya respondiste alguna vez. */
   answeredIds() {
     return new Set(this.getSessions().flatMap((s) => s.answers.map((a) => a.questionId)))
@@ -115,5 +139,7 @@ export class SaberRepository {
     this.storage.removeItem(SABER_SESSIONS_KEY)
     this.storage.removeItem(SABER_REVIEW_KEY)
     this.storage.removeItem(SABER_STUDIED_KEY)
+    this.storage.removeItem(SABER_WRITING_KEY)
+    this.storage.removeItem(SABER_READING_KEY)
   }
 }

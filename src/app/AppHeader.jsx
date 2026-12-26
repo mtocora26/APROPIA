@@ -1,52 +1,21 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { APLIKA_ARCADE_PATH, APLIKA_CLASSES_PATH, APLIKA_GAMES_PATH, APLIKA_PATH, APLIKA_STUDENTS_PATH } from '../features/aplika/paths.js'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext.js'
 import UserMenu from '../features/auth/UserMenu.jsx'
 import PlayerBadge from '../features/gamification/PlayerBadge.jsx'
-import { NOTES_UPLOAD_PATH } from '../features/routes/paths.js'
+import Icon from '../ui/Icon.jsx'
 import Logo from '../ui/Logo.jsx'
-
-// "Rutas" stays lit inside a course, a lesson or a generated route.
-const ROUTES_SECTIONS = ['/inicio', '/curso/', '/ruta/', '/clase/']
-
-// Two sections: Aplika (the tutor's private area) and Plataforma (the global content).
-const SECTIONS = [
-  {
-    id: 'aplika',
-    label: 'Aplika',
-    to: APLIKA_PATH,
-    links: [
-      { to: APLIKA_PATH, label: 'Panel', match: (path) => path === APLIKA_PATH },
-      { to: APLIKA_CLASSES_PATH, label: 'Clases' },
-      { to: APLIKA_GAMES_PATH, label: 'Juegos', match: (path) => path.startsWith(APLIKA_GAMES_PATH) || path.startsWith(APLIKA_ARCADE_PATH) },
-      { to: APLIKA_STUDENTS_PATH, label: 'Estudiantes' },
-    ],
-  },
-  {
-    id: 'plataforma',
-    label: 'Plataforma',
-    to: '/inicio',
-    links: [
-      { to: '/inicio', label: 'Rutas', match: (path) => ROUTES_SECTIONS.some((prefix) => path.startsWith(prefix)) },
-      { to: '/saber', label: 'Saber', match: (path) => path.startsWith('/saber') },
-      { to: '/flashcards', label: 'Flashcards' },
-    ],
-  },
-]
-
-const activeSection = (path) => (path.startsWith(APLIKA_PATH) ? SECTIONS[0] : SECTIONS[1])
+import { SECTIONS, sectionOf, TODAY_PATH } from './navigation.js'
 
 /**
- * App header. Without a session it is only the logo and "Entrar". With one: the two sections, the links of the
- * section you are in, and your account. On lessons and card reviews (`immersive`) it shrinks to the logo so the task
- * has the screen. Under 768px the links fold into a menu. In modo feria (`demo`) there is no navigation at all.
+ * Top bar. Without a session it is only the logo and "Entrar". With one: the four sections (below 1024px they move to a
+ * bar at the bottom, within reach of the thumb), the streak and the account. On lessons and card reviews (`immersive`)
+ * it shrinks to the logo so the task has the screen. In modo feria (`demo`) there is no navigation at all.
  */
 function AppHeader({ stats, immersive, demo = false }) {
   const { pathname } = useLocation()
   const { user } = useAuth()
-  const [open, setOpen] = useState(false)
-  const section = activeSection(pathname)
+  const current = sectionOf(pathname)
 
   if (immersive || demo || !user) {
     return (
@@ -55,56 +24,87 @@ function AppHeader({ stats, immersive, demo = false }) {
           <Logo />
         </Link>
         {!user && !demo && !immersive && pathname !== '/login' && (
-          <Link to="/login" className="app-nav__cta">Entrar</Link>
+          <Link to="/login" className="app-header__cta">Entrar</Link>
         )}
       </header>
     )
   }
 
   return (
-    <header className={`app-header${open ? ' app-header--open' : ''}`}>
-      <Link to="/" className="app-brand" aria-label="APROPIA, inicio">
-        <Logo />
-      </Link>
-
-      <button type="button" className="app-header__toggle" aria-expanded={open} aria-controls="app-nav" onClick={() => setOpen((value) => !value)}>
-        {open ? 'Cerrar' : 'Menú'}
-      </button>
-
-      {/* Any link inside closes the mobile menu. */}
-      <div className="app-header__panel" id="app-nav" onClick={(event) => event.target.closest('a') && setOpen(false)}>
-        <div className="app-modes" role="group" aria-label="Sección">
-          {SECTIONS.map((item) => (
-            <Link key={item.id} to={item.to} className="app-modes__item" aria-current={item.id === section.id ? 'true' : undefined}>
-              {item.label}
+    <>
+      <header className="app-top">
+        <Link to={TODAY_PATH} className="app-brand" aria-label="APROPIA, inicio">
+          <Logo />
+        </Link>
+        <nav className="app-sections" aria-label="Secciones">
+          {SECTIONS.map((section) => (
+            <Link key={section.id} to={section.to} className="app-section" aria-current={section === current ? 'true' : undefined}>
+              {section.label}
             </Link>
           ))}
-        </div>
-
-        <nav aria-label={`Navegación: ${section.label}`} className="app-nav">
-          {section.links.map(({ to, label, match }) => {
-            const active = match ? match(pathname) : pathname.startsWith(to)
-            return (
-              <Link key={to} to={to} className={`app-nav__link${active ? ' app-nav__link--active' : ''}`} aria-current={active ? 'page' : undefined}>
-                {label}
-              </Link>
-            )
-          })}
         </nav>
+        <PlayerBadge stats={stats} />
+        <UserMenu />
+      </header>
 
-        <div className="app-header__tools">
-          {section.id === 'plataforma' && (
-            <>
-              <NavLink to={NOTES_UPLOAD_PATH} className={({ isActive }) => `app-nav__cta${isActive ? ' app-nav__cta--active' : ''}`}>
-                Sube tus apuntes
-              </NavLink>
-              <PlayerBadge stats={stats} />
-            </>
-          )}
-          <UserMenu />
-        </div>
-      </div>
-    </header>
+      <nav className="app-tabbar" aria-label="Secciones">
+        {SECTIONS.map((section) => (
+          <Link key={section.id} to={section.to} className="app-tab" aria-current={section === current ? 'true' : undefined}>
+            <Icon name={section.icon} />
+            {section.label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  )
+}
+
+// How the side column was left, on this device.
+const SIDE_KEY = 'apropia.__menu'
+
+function readClosed() {
+  try {
+    return localStorage.getItem(SIDE_KEY) === 'iconos'
+  } catch {
+    return false
+  }
+}
+
+/** Wide screens: the places of the current section, beside the page. It folds into a strip of icons. */
+export function SideNav() {
+  const { pathname } = useLocation()
+  const [closed, setClosed] = useState(readClosed)
+  const section = sectionOf(pathname)
+
+  if (!section?.items.length) return null
+
+  function toggle() {
+    setClosed(!closed)
+    try {
+      localStorage.setItem(SIDE_KEY, closed ? '' : 'iconos')
+    } catch {
+      // Without storage it just opens again next time.
+    }
+  }
+
+  return (
+    <aside className={`app-side${closed ? ' app-side--closed' : ''}`}>
+      <button type="button" className="app-side__toggle" onClick={toggle} aria-expanded={!closed} title={closed ? 'Mostrar el menú' : undefined}>
+        <span aria-hidden="true">{closed ? '»' : '«'}</span>
+        <span className={closed ? 'visually-hidden' : undefined}>{closed ? 'Mostrar el menú' : 'Ocultar'}</span>
+      </button>
+      <nav aria-label={section.label}>
+        {section.items.map((item) => {
+          const active = item.match(pathname)
+          return (
+            <Link key={item.to} to={item.to} className="app-link" aria-current={active ? 'page' : undefined} title={closed ? item.label : undefined}>
+              <Icon name={item.icon} />
+              <span className={closed ? 'visually-hidden' : undefined}>{item.label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+    </aside>
   )
 }
 

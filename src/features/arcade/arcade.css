@@ -32,7 +32,7 @@
 
 .arcade-page { display: grid; gap: var(--space-3, 12px); }
 /* A game uses the whole width of the shared screen and fits in it without scrolling */
-.app-main:has(.arcade-page--play) { max-width: min(100%, 1600px); padding-top: var(--space-3, 12px); padding-bottom: var(--space-3, 12px); }
+.app-main:has(.arcade-page--play) { max-width: min(100%, 1600px); padding-top: var(--space-3, 12px); padding-bottom: calc(var(--space-3, 12px) + var(--tabbar, 0px)); }
 .arcade-page--play { gap: 6px; }
 /* The blue stage fills the screen; the key buttons sit at its bottom, apart from the play */
 .arcade-page--play > .arcade { box-sizing: border-box; min-height: calc(100dvh - 128px); grid-template-rows: auto 1fr auto; align-content: stretch; }
@@ -49,6 +49,8 @@
 }
 .arcade .bi { display: inline-grid; gap: 2px; }
 .arcade .bi__es { color: var(--a-muted); font-size: 0.8em; }
+.arcade[data-ui='es'] .bi .bi__en { display: none; }
+.arcade[data-ui='es'] .bi .bi__es { color: inherit; font-size: inherit; }
 
 /* Pixel boxes: square corners cut by shadows, like old consoles */
 .px-box, .px-button, .px-frame, .bubble, .guide__bubble, .choice {
@@ -91,7 +93,7 @@
 /* HUD */
 .arcade-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-family: var(--font-display, system-ui); text-transform: uppercase; letter-spacing: 0.04em; }
 .arcade-hud__title { color: var(--a-lime); font-weight: 700; }
-.arcade-hud__rounds { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.85em; }
+.arcade-hud__rounds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.85em; }
 .arcade-hud__rounds li { padding: 2px 10px; background: var(--a-panel); color: var(--a-muted); }
 .arcade-hud__rounds li[data-state='now'] { background: var(--a-amber); color: var(--a-bg); }
 .arcade-hud__rounds li[data-state='done'] { background: var(--a-panel-2); color: var(--a-ink); text-decoration: line-through; }
@@ -117,7 +119,7 @@
 
 /* Setup, round intro and end */
 .arcade-setup { display: grid; gap: 20px; justify-items: start; }
-.arcade-setup__mission { font-family: var(--font-display, system-ui); font-size: clamp(26px, 3vw, 40px); font-weight: 700; }
+.arcade-setup__mission { font-family: var(--font-display, system-ui); font-size: clamp(26px, 3vw, 40px); font-weight: 700; line-height: 1.25; }
 .arcade-setup__names { display: grid; gap: 6px; width: min(100%, 520px); color: var(--a-muted); font-size: 0.85em; }
 .arcade-setup__names .field { min-height: 48px; padding: 8px 12px; border: var(--px) solid var(--a-ink); background: var(--a-bg); color: var(--a-ink); font: inherit; }
 .arcade-intro { display: grid; place-items: center; gap: 12px; min-height: 220px; text-align: center; }
@@ -266,6 +268,11 @@
   .counter { grid-template-columns: 1fr; }
   .counter__you { justify-items: start; }
   .arcade-controls .px-button--go { margin-left: 0; }
+  .doors-say { grid-template-columns: minmax(0, 1fr); }
+  .doors--one .door__frame { width: 140px; height: auto; }
+  .doors:not(.doors--one) { gap: 12px; }
+  .doors:not(.doors--one) .door { min-width: 0; }
+  .doors:not(.doors--one) .door__frame { width: 100%; height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -323,8 +330,8 @@
 .sign__board { position: relative; display: grid; gap: 8px; padding: 14px 22px 18px; background: var(--a-wood); box-shadow: 0 0 0 var(--px) var(--a-wood-dark), inset 0 var(--px) 0 var(--a-amber); }
 .sign__head { display: flex; align-items: center; gap: 14px; }
 .sign__title { margin: 0; color: var(--a-lime); font-family: var(--font-display, system-ui); font-size: clamp(20px, 2vw, 30px); text-transform: uppercase; letter-spacing: 0.04em; }
-.sign__text { margin: 0; color: var(--a-ink); font-family: var(--font-display, system-ui); font-size: clamp(18px, 1.7vw, 26px); font-weight: 700; line-height: 1.35; }
-.sign__text-es { margin: 0; color: #f3d9b1; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.35; }
+.sign__text { margin: 0; white-space: pre-line; color: var(--a-ink); font-family: var(--font-display, system-ui); font-size: clamp(18px, 1.7vw, 26px); font-weight: 700; line-height: 1.35; }
+.sign__text-es { margin: 0; white-space: pre-line; color: #f3d9b1; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.35; }
 .sign[data-reading] .sign__text { font-size: clamp(24px, 2.6vw, 40px); }
 .sign[data-reading] .sign__text-es { font-size: clamp(17px, 1.6vw, 24px); }
 .sign__ready { display: flex; justify-content: center; }
