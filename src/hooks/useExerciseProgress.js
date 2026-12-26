@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { APP_EVENTS } from '../core/events/eventBus.js'
+import { recordActivity } from '../core/gamification/activity.js'
 import { localDateKey } from '../core/gamification/playerStats.js'
 import { recordExerciseAttempt } from '../core/storage/progressModel.js'
 import { EXERCISE_STATES } from './useExercise.js'
@@ -25,6 +26,7 @@ export const SAVE_STATUSES = Object.freeze({
  *   exercise: { state: { status: string }, stats: { accuracy: number } },
  *   xp?: number,
  *   events?: { emit: Function },
+ *   activity?: number, // lo que suma a la racha al completar (0 = nada)
  * }} options
  * @returns {{ record: object | null, saveStatus: string, error: Error | null }}
  */
@@ -35,6 +37,7 @@ export function useExerciseProgress({
   exercise,
   xp = 0,
   events = null,
+  activity = 0,
 }) {
   const [record, setRecord] = useState(null)
   const [saved, setSaved] = useState(false)
@@ -88,10 +91,11 @@ export function useExerciseProgress({
       .then((savedProgress) => {
         setRecord(savedProgress.exercises[exerciseId])
         setSaved(true)
+        if (activity) recordActivity(activity)
         events?.emit(APP_EVENTS.PROGRESS_SAVED, { courseId, exerciseId })
       })
       .catch(setError)
-  }, [completed, repository, events, courseId, exerciseId, score, xp])
+  }, [completed, repository, events, courseId, exerciseId, score, xp, activity])
 
   return {
     record,

@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router-dom'
-import { COURSES } from '../content/courses/index.js'
 import { usePlayerStats } from '../hooks/usePlayerStats.js'
 import { appEvents } from './appEvents.js'
 import AppHeader from './AppHeader.jsx'
@@ -24,7 +23,6 @@ import { useAuth } from '../features/auth/authContext.js'
 import SyncNotice from '../features/auth/SyncNotice.jsx'
 import RequireAuth from '../features/auth/RequireAuth.jsx'
 import StudentProvider from '../features/students/StudentProvider.jsx'
-import { useProgressRepository } from '../features/students/studentContext.js'
 import { LANDING_PATH } from '../features/routes/paths.js'
 import LandingPage from '../features/landing/LandingPage.jsx'
 import FeriaPage from '../features/feria/FeriaPage.jsx'
@@ -67,12 +65,7 @@ function Home() {
 }
 
 function AppShell() {
-  const progressRepository = useProgressRepository()
-  const stats = usePlayerStats({
-    repository: progressRepository,
-    courses: COURSES,
-    events: appEvents,
-  })
+  const stats = usePlayerStats({ events: appEvents })
 
   return (
     <BrowserRouter>

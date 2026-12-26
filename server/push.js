@@ -7,7 +7,7 @@ import { getDb } from './db.js'
  *
  * Colección `push_subscriptions`: una suscripción por navegador, `{ _id: endpoint, userId, subscription, timeZone }`.
  * El cron revisa, por cada suscripción, si esa persona ya cumplió su meta de hoy (lee `apropia.saber.sessions` y
- * `apropia.saber.settings` del almacén, que la app ya sincroniza) y solo avisa a quien no.
+ * `apropia.saber.settings` y `apropia.actividad` del almacén, que la app ya sincroniza) y solo avisa a quien no.
  *
  * Variables: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: o https:), y CRON_SECRET para el cron.
  */
@@ -18,6 +18,7 @@ const DEFAULT_GOAL = 10
 const DEFAULT_TIME_ZONE = 'America/Bogota'
 const SESSIONS_KEY = 'apropia.saber.sessions'
 const SETTINGS_KEY = 'apropia.saber.settings'
+const ACTIVITY_KEY = 'apropia.actividad'
 
 export const vapidPublicKey = () => process.env.VAPID_PUBLIC_KEY || null
 export const isConfigured = () => Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY && process.env.VAPID_SUBJECT)
@@ -58,6 +59,15 @@ export function countsByDay(sessionsJson, timeZone) {
   return counts
 }
 
+/** Lecciones y flashcards por día (la app ya las guarda contadas). */
+function activityDays(json) {
+  try {
+    return JSON.parse(json ?? 'null')?.days ?? {}
+  } catch {
+    return {}
+  }
+}
+
 export function goalFrom(settingsJson) {
   try {
     const goal = Number(JSON.parse(settingsJson ?? 'null')?.goal)
@@ -71,10 +81,11 @@ export function goalFrom(settingsJson) {
  * Qué avisar a una persona hoy, o null si ya cumplió su meta.
  * @returns {{ title: string, body: string, url: string } | null}
  */
-export function reminderFor({ sessionsJson, settingsJson, timeZone, now = new Date() }) {
+export function reminderFor({ sessionsJson, settingsJson, activityJson, timeZone, now = new Date() }) {
   const zone = validTimeZone(timeZone)
   const goal = goalFrom(settingsJson)
   const counts = countsByDay(sessionsJson, zone)
+  for (const [day, n] of Object.entries(activityDays(activityJson))) counts[day] = (counts[day] ?? 0) + n
   const today = dayKeyIn(zone, now)
   const done = counts[today] ?? 0
   if (done >= goal) return null
@@ -125,7 +136,7 @@ export async function removeSubscription(userId, endpoint) {
 }
 
 async function storeValues(userId) {
-  const docs = await (await getDb()).collection('store').find({ userId, key: { $in: [SESSIONS_KEY, SETTINGS_KEY] } }).toArray()
+  const docs = await (await getDb()).collection('store').find({ userId, key: { $in: [SESSIONS_KEY, SETTINGS_KEY, ACTIVITY_KEY] } }).toArray()
   return Object.fromEntries(docs.map((doc) => [doc.key, doc.value]))
 }
 
@@ -143,7 +154,7 @@ export async function sendDailyReminders({ now = new Date(), send = (subscriptio
   for (const doc of await col.find({}).toArray()) {
     if (!cache.has(doc.userId)) cache.set(doc.userId, await storeValues(doc.userId))
     const values = cache.get(doc.userId)
-    const message = reminderFor({ sessionsJson: values[SESSIONS_KEY], settingsJson: values[SETTINGS_KEY], timeZone: doc.timeZone, now })
+    const message = reminderFor({ sessionsJson: values[SESSIONS_KEY], settingsJson: values[SETTINGS_KEY], activityJson: values[ACTIVITY_KEY], timeZone: doc.timeZone, now })
     if (!message) {
       result.skipped += 1
       continue

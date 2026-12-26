@@ -1,8 +1,5 @@
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// Nivel n empieza en 100 · (1 + 2 + … + (n−1)) XP: 0, 100, 300, 600, 1000…
-const XP_LEVEL_STEP = 100
-
 /** Local calendar day as "YYYY-MM-DD" (streaks follow the user's clock). */
 export function localDateKey(date) {
   const pad = (value) => String(value).padStart(2, '0')
@@ -32,39 +29,4 @@ export function currentStreak(days, today) {
     day = previousDateKey(day)
   }
   return streak
-}
-
-export function xpForLevel(level) {
-  return (XP_LEVEL_STEP * level * (level - 1)) / 2
-}
-
-/** @returns {{ level: number, xpInLevel: number, xpForNext: number }} */
-export function levelForXp(xp) {
-  let level = 1
-  while (xp >= xpForLevel(level + 1)) level += 1
-
-  return {
-    level,
-    xpInLevel: xp - xpForLevel(level),
-    xpForNext: xpForLevel(level + 1) - xpForLevel(level),
-  }
-}
-
-/**
- * Global stats across every course.
- *
- * @param {object[]} progresses course progress documents (core/storage)
- * @param {string} today local date key
- */
-export function computePlayerStats(progresses, today) {
-  const records = progresses.flatMap((progress) => Object.values(progress.exercises))
-  const days = progresses.flatMap((progress) => progress.activityDays ?? [])
-  const totalXp = records.reduce((sum, record) => sum + (record.xp ?? 0), 0)
-
-  return {
-    totalXp,
-    ...levelForXp(totalXp),
-    streak: currentStreak(days, today),
-    studiedToday: days.includes(today),
-  }
 }

@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react'
 import { APP_EVENTS } from '../core/events/eventBus.js'
-import { computePlayerStats, localDateKey } from '../core/gamification/playerStats.js'
+import { readActivity } from '../core/gamification/activity.js'
+import { localDateKey } from '../core/gamification/playerStats.js'
+import { goalStreak, todayProgress } from '../core/saber/daily.js'
+import { SaberRepository } from '../core/saber/SaberRepository.js'
+
+const repository = new SaberRepository()
+
+/** Los temas dominados de RC. El contenido de Saber es grande: se carga aparte. */
+async function loadMastery(sessions) {
+  const [{ SABER }, { buildRoute }] = await Promise.all([import('../content/saber/index.js'), import('../core/saber/route.js')])
+  const route = buildRoute(SABER, 'RC', { sessions })
+  return { mastered: route.masteredCount, topics: route.topics.length }
+}
 
 /**
- * Global player stats (total XP, level, streak) across `courses`. Reloads
- * whenever `events` reports that progress was saved.
- * `repository`, `courses` and `events` must be stable between renders.
+ * La racha, la meta de hoy y lo dominado, iguales en toda la app. Se recalcula cuando `events` avisa que se
+ * guardó progreso. `events` debe ser estable entre renders.
  *
- * @returns {object | null} null while loading or if loading failed
+ * @returns {{ streak: number, done: number, goal: number, studiedToday: boolean, mastery: object | null } | null}
  */
-export function usePlayerStats({ repository, courses, events }) {
+export function usePlayerStats({ events }) {
   const [stats, setStats] = useState(null)
   const [version, setVersion] = useState(0)
 
@@ -21,19 +32,24 @@ export function usePlayerStats({ repository, courses, events }) {
   useEffect(() => {
     let ignore = false
 
-    Promise.all(courses.map((course) => repository.getProgress(course.id)))
-      .then((progresses) => {
-        if (!ignore) setStats(computePlayerStats(progresses, localDateKey(new Date())))
-      })
-      .catch(() => {
-        // Stats are decorative: if progress cannot be read, hide them.
-        if (!ignore) setStats(null)
-      })
+    async function load() {
+      const sessions = repository.getSessions()
+      const { goal } = repository.getSettings()
+      const extra = readActivity()
+      const today = localDateKey(new Date())
+      const { done, met } = todayProgress(sessions, today, goal, extra)
+      const base = { streak: goalStreak(sessions, today, goal, extra), done, goal, studiedToday: met }
+      if (!ignore) setStats((previous) => ({ ...base, mastery: previous?.mastery ?? null }))
+      const mastery = await loadMastery(sessions)
+      if (!ignore) setStats({ ...base, mastery })
+    }
+    // La racha es informativa: si no se puede leer, no se muestra.
+    load().catch(() => {})
 
     return () => {
       ignore = true
     }
-  }, [repository, courses, version])
+  }, [version])
 
   return stats
 }

@@ -3,7 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { SABER } from '../../content/saber/index.js'
 import { goalStreak, lastDays, todayProgress } from '../../core/saber/daily.js'
 import { startMode } from '../../core/saber/modes.js'
+import { readActivity } from '../../core/gamification/activity.js'
 import { localDateKey } from '../../core/gamification/playerStats.js'
+import { APP_EVENTS } from '../../core/events/eventBus.js'
+import { appEvents } from '../../app/appEvents.js'
 import { SABER_PATH, SABER_PROGRESS_PATH, SABER_ROUTE_PATH } from './paths.js'
 import { saberRepository } from './repository.js'
 import SaberHome from './SaberHome.jsx'
@@ -26,14 +29,15 @@ function loadSnapshot() {
   const settings = safe(() => saberRepository.getSettings(), { goal: 10 })
   const sessions = safe(() => saberRepository.getSessions(), [])
   const today = localDateKey(new Date())
+  const extra = readActivity()
   return {
     goal: settings.goal,
     dueCount: safe(() => saberRepository.dueQuestionIds().length, 0),
     sessionCount: sessions.length,
     daily: {
-      progress: { ...todayProgress(sessions, today, settings.goal), today },
-      streak: goalStreak(sessions, today, settings.goal),
-      week: lastDays(sessions, today, settings.goal),
+      progress: { ...todayProgress(sessions, today, settings.goal, extra), today },
+      streak: goalStreak(sessions, today, settings.goal, extra),
+      week: lastDays(sessions, today, settings.goal, 7, extra),
     },
   }
 }
@@ -91,6 +95,7 @@ function SaberPage({ view = 'practicar' }) {
     try {
       saberRepository.recordSession(session)
       setSaveError('')
+      appEvents.emit(APP_EVENTS.PROGRESS_SAVED)
     } catch (error) {
       setSaveError(`${error.message}. Tu respuesta no se guardó.`)
     }
@@ -111,6 +116,7 @@ function SaberPage({ view = 'practicar' }) {
   const setGoal = useCallback((goal) => {
     try {
       saberRepository.saveSettings({ goal })
+      appEvents.emit(APP_EVENTS.PROGRESS_SAVED)
     } catch (error) {
       setSaveError(error.message)
     }

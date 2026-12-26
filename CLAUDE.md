@@ -20,6 +20,11 @@ Preparación para el examen Saber Pro, el de universitarios (`/saber`). La meta 
 - Plantillas (datos variables): un caso al estilo del examen (contexto, tabla, datos que sobran, varios pasos o juzgar una afirmación), respuesta calculada por el código, opciones falsas sacadas de errores típicos y explicación de cada una. Todo el azar sale de `rng`, para poder reconstruir la pregunta por su id. Cada plantilla nueva lleva una prueba que recalcule la respuesta y compruebe que las otras opciones son falsas.
 - Los 16 temas de RC tienen plantillas (registro en `templates/index.js`; las figuras salen de `templates/figures.js`; las pruebas en `templates.test.js` y `route.test.js`). Faltan más casos por tema, una prueba mixta de todo RC, confirmar "Dominado" días después y las fichas de los otros módulos.
 
+## Racha y progreso
+
+- Una sola racha, del tutor: cuentan las respuestas de Saber y, vía `recordActivity` (`src/core/gamification/activity.js`), las lecciones y flashcards de los perfiles propios (`yo`, `admin`). Un día cuenta al cumplir la meta. Toda práctica nueva (idiomas incluido) debe registrar ahí su actividad y emitir `progress:saved`.
+- No hay niveles por XP: el avance se muestra como temas dominados.
+
 ## Clases de Aplika
 
 - Las notas de clase están en la carpeta adicional de Aplika (`E:/Obsidian Vault/02_Areas/Personal/Aplika`). Cada nota trae al final los bloques JSON de los juegos ("Datos para Apropia (JSON)" o "Ejercicios JSON"); son la única fuente de datos.
