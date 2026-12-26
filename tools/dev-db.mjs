@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { startKokoro } from './kokoro.mjs'
 
-// One command: starts MongoDB in Docker (data persists in a named volume) and Vite.
+// One command: starts MongoDB in Docker (data persists in a named volume), the Kokoro voice and Vite.
 const NAME = 'apropia-mongo'
 // 27018 on the host so it doesn't clash with a local MongoDB service on 27017.
 const PORT = process.env.APROPIA_MONGO_PORT || '27018'
@@ -44,10 +45,14 @@ if (atlas) {
   console.warn(`No se pudo iniciar MongoDB (${String(result).trim()}). Se usará solo localStorage.`)
 }
 
+const stopKokoro = startKokoro()
 const vite = spawn('npx', ['vite', ...process.argv.slice(2)], {
   stdio: 'inherit',
   shell: process.platform === 'win32', // npx is npx.cmd on Windows
   env: atlas ? process.env : { ...process.env, MONGODB_URI: process.env.MONGODB_URI || URI },
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => vite.kill(signal))
-vite.on('exit', (code) => process.exit(code ?? 0))
+vite.on('exit', (code) => {
+  stopKokoro()
+  process.exit(code ?? 0)
+})
