@@ -4,6 +4,9 @@ import { CONJUNTOS } from './conjuntos.js'
 import { CONTEO } from './conteo.js'
 import { ECUACIONES } from './ecuaciones.js'
 import { FRACCIONES } from './fracciones.js'
+import { DISCONTINUO, FUNCION, TESIS, VOCES } from './lcGlobal.js'
+import { CONTEXTO, EXPLICITO } from './lcLocales.js'
+import { ESTRATEGIAS, INTENCION, RELACION, VALIDEZ } from './lcReflexion.js'
 import { LINEALES } from './lineales.js'
 import { MUESTREO } from './muestreo.js'
 import { PORCENTAJES } from './porcentajes.js'
@@ -34,5 +37,17 @@ export const TEMPLATES = {
     volumenes: VOLUMENES,
     plano: PLANO,
     triangulos: TRIANGULOS,
+  },
+  LC: {
+    contexto: CONTEXTO,
+    explicito: EXPLICITO,
+    tesis: TESIS,
+    funcion: FUNCION,
+    voces: VOCES,
+    discontinuo: DISCONTINUO,
+    validez: VALIDEZ,
+    estrategias: ESTRATEGIAS,
+    relacion: RELACION,
+    intencion: INTENCION,
   },
 }

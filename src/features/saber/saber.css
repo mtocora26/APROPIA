@@ -1357,7 +1357,7 @@
   }
 }
 
-/* ── Celular: inicio corto y navegación abajo, como en una app ── */
+/* ── Celular: inicio corto, como en una app ── */
 .saber-study {
   display: none;
 }
@@ -1424,44 +1424,13 @@
     font-size: var(--text-lg);
   }
 
-  .saber-head .saber-tabs {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 25;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--line-strong);
-    background: var(--bg);
-  }
-
-  .saber-head .saber-tabs a {
-    display: grid;
-    place-items: center;
-    min-height: 56px;
-    border-bottom: 0;
-    border-top: 2px solid transparent;
-  }
-
-  .saber-head .saber-tabs a[aria-current='page'] {
-    border-top-color: var(--accent);
-  }
-
-  /* Deja sitio a la barra de abajo; los botones de practicar van encima de ella. */
-  .saber:not(.saber--playing) {
-    padding-bottom: 72px;
-  }
-
   .saber:not(.saber--playing) .saber-dock {
-    bottom: calc(58px + env(safe-area-inset-bottom));
+    bottom: var(--tabbar, 0px);
     padding-bottom: var(--space-3);
   }
 
   .saber:not(.saber--playing) .saber-setup .saber-start {
-    bottom: calc(58px + env(safe-area-inset-bottom));
+    bottom: var(--tabbar, 0px);
   }
 }
 

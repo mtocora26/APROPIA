@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUNDS } from '../../core/arcade/bank.js'
 import { advance, canUndo, choose, createGame, current, currentRound, hint, judge, optionsOf, player, reveal, roundProgress, skip, topMissed, undo } from '../../core/arcade/engine.js'
+import { speechLang } from '../../core/speech/speech.js'
 import { parseNames } from '../../core/games/players.js'
 import Bi from '../games/practice/Bi.jsx'
 import Baskets from './mechanics/Baskets.jsx'
@@ -63,20 +64,22 @@ function Speech({ guide }) {
   )
 }
 
-function Setup({ game, names, onNames, onStart }) {
+function Setup({ game, solo, names, onNames, onStart }) {
   return (
     <div className="arcade-setup">
       <Bi en={game.mision.en} es={game.mision.es} className="arcade-setup__mission" />
-      <label className="arcade-setup__names">
-        <span>Nombres para los turnos (opcional, no se guardan)</span>
-        <input className="field" value={names} onChange={(event) => onNames(event.target.value)} placeholder="Yireth, Juana" />
-      </label>
+      {!solo && (
+        <label className="arcade-setup__names">
+          <span>Nombres para los turnos (opcional, no se guardan)</span>
+          <input className="field" value={names} onChange={(event) => onNames(event.target.value)} placeholder="Yireth, Juana" />
+        </label>
+      )}
       <button type="button" className="px-button px-button--go" onClick={onStart}><Bi en="Start" es="Empezar" /> <kbd>Espacio</kbd></button>
     </div>
   )
 }
 
-function EndScreen({ state, onAgain }) {
+function EndScreen({ state, exit, onAgain }) {
   const top = topMissed(state)
   const counted = state.log.filter((entry) => !entry.skipped)
   const hits = counted.filter((entry) => entry.ok).length
@@ -99,15 +102,23 @@ function EndScreen({ state, onAgain }) {
       )}
       <div className="arcade-end__actions">
         <button type="button" className="px-button" onClick={onAgain}><Bi en="Play again" es="Jugar otra vez" /></button>
-        <Link className="px-button" to={APLIKA_GAMES_PATH}><Bi en="Other games" es="Otros juegos" /></Link>
+        <Link className="px-button px-button--go" to={exit.to}><Bi en={exit.en} es={exit.es} /></Link>
       </div>
     </div>
   )
 }
 
-/** Shell of every arcade game: HUD, Apo, the mechanic, the shared controls and the keyboard. */
-function ArcadeGame({ game, topic }) {
+const TO_CATALOG = { to: APLIKA_GAMES_PATH, en: 'Other games', es: 'Otros juegos' }
+
+/**
+ * Shell of every arcade game: HUD, Apo, the mechanic, the shared controls and the keyboard.
+ * Studying alone: `solo` (no turns), `exit` (where the end screen leads) and `onFinish({ right, total })`.
+ * `game.idioma` sets the voice (English by default); outside English the guide speaks only Spanish.
+ */
+function ArcadeGame({ game, topic, solo = false, exit = TO_CATALOG, onFinish }) {
   const mechanic = MECHANICS[game.mecanica]
+  const language = game.idioma ?? 'en'
+  const ui = language === 'en' ? 'en' : 'es'
   const [names, setNames] = useState('')
   const [state, setState] = useState(null)
   const [muted, setMute] = useState(isMuted)
@@ -149,6 +160,10 @@ function ArcadeGame({ game, topic }) {
   function onAdvance() {
     const next = advance(state)
     act(next, next.phase === 'end' ? sfx.fanfare : sfx.blip)
+    if (next.phase === 'end' && next !== state) {
+      const counted = next.log.filter((entry) => !entry.skipped)
+      onFinish?.({ right: counted.filter((entry) => entry.ok).length, total: counted.length })
+    }
   }
   const onHint = () => act(hint(state), sfx.hint)
   const onReveal = () => act(reveal(state), sfx.door)
@@ -211,14 +226,14 @@ function ArcadeGame({ game, topic }) {
   const Mechanic = mechanic.Component
 
   return (
-    <div className="arcade" data-phase={state?.phase ?? 'setup'}>
+    <div className="arcade" data-ui={ui} data-phase={state?.phase ?? 'setup'}>
       <header className="arcade-hud">
         <span className="arcade-hud__title">{topic?.en ?? game.titulo}{topic && <small>{game.titulo}</small>}</span>
         {state && state.phase !== 'end' && (
           <ol className="arcade-hud__rounds" aria-label="Rondas">
             {state.rounds.map((item, index) => {
               const info = ROUNDS.find((r) => r.id === item.id)
-              return <li key={item.id} data-state={index < state.roundIndex ? 'done' : index === state.roundIndex ? 'now' : undefined}>{index + 1}. {info.en}</li>
+              return <li key={item.id} data-state={index < state.roundIndex ? 'done' : index === state.roundIndex ? 'now' : undefined}>{index + 1}. {info[ui]}</li>
             })}
           </ol>
         )}
@@ -234,23 +249,23 @@ function ArcadeGame({ game, topic }) {
         </aside>
 
         <section className="arcade-play">
-          {!state && <Setup game={game} names={names} onNames={setNames} onStart={start} />}
+          {!state && <Setup game={game} solo={solo} names={names} onNames={setNames} onStart={start} />}
           {state?.phase === 'intro' && (
             <div className="arcade-intro">
-              <p className="arcade-intro__round">{ROUNDS.find((r) => r.id === round.id).en}</p>
+              <p className="arcade-intro__round">{ROUNDS.find((r) => r.id === round.id)[ui]}</p>
               <Bi en={`${round.ids.length} exercises`} es={`${round.ids.length} ejercicios`} />
             </div>
           )}
           {exercise && (
-            <Mechanic key={`${exercise.id}-${state.log.length}`} exercise={exercise} options={options} last={state.phase === 'feedback' ? state.last : null} locked={locked} sign={sign} reading={reading} onReady={onReady} onChoose={onChoose} />
+            <Mechanic key={`${exercise.id}-${state.log.length}`} exercise={exercise} options={options} last={state.phase === 'feedback' ? state.last : null} locked={locked} sign={sign} reading={reading} lang={speechLang(language)} onReady={onReady} onChoose={onChoose} />
           )}
           {exercise && !options && state.phase === 'ask' && !reading && (
             <div className="judge">
-              <button type="button" className="px-button px-button--ok" onClick={() => onJudge(true)}><kbd>1</kbd> <Bi en="Said it right" es="Lo dijo bien" /></button>
+              <button type="button" className="px-button px-button--ok" onClick={() => onJudge(true)}><kbd>1</kbd> <Bi en="Said it right" es={solo ? 'Lo dije bien' : 'Lo dijo bien'} /></button>
               <button type="button" className="px-button px-button--no" onClick={() => onJudge(false)}><kbd>2</kbd> <Bi en="Not quite" es="No exactamente" /></button>
             </div>
           )}
-          {state?.phase === 'end' && <EndScreen state={state} onAgain={() => setState(null)} />}
+          {state?.phase === 'end' && <EndScreen state={state} exit={exit} onAgain={() => setState(null)} />}
         </section>
       </div>
 

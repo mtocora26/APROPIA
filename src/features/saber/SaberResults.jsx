@@ -128,7 +128,7 @@ function SaberResults({ session, previousSessions, goalMet, streak, onAgain, onH
       )}
 
       <div className="saber-actions">
-        <button type="button" className="btn-primary" onClick={onAgain}>Otra sesión igual</button>
+        {onAgain && <button type="button" className="btn-primary" onClick={onAgain}>Otra sesión igual</button>}
         <button type="button" className="btn-secondary" onClick={onHome}>Volver al inicio</button>
       </div>
     </section>

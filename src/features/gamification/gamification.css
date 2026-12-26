@@ -56,10 +56,3 @@
 .player-card__streak {
   font-size: var(--text-md);
 }
-
-/* Entre el menú plegable y el escritorio ancho no cabe: lo dominado queda en el inicio y en Saber. */
-@media (min-width: 768px) and (max-width: 1199px) {
-  .app-header .player-badge__level {
-    display: none;
-  }
-}

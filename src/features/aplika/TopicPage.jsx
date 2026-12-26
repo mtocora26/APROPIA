@@ -94,7 +94,7 @@ function TopicPage({ topic }) {
         <p className="games__sub">{topic.en !== topic.es && <span lang="en">{topic.en} · </span>}{topicPlace(topic)}</p>
       </header>
 
-      {error && <p role="alert">{error.message}. Se muestra solo el material de la academia.</p>}
+      {error && <p role="alert">{error.message}. No se muestran tus enlaces.</p>}
 
       <div className="topic__body">
         <div className="topic__side">
@@ -105,7 +105,7 @@ function TopicPage({ topic }) {
               <li key={item.id}>
                 <button type="button" className="topic-item" aria-pressed={item.id === openId} onClick={() => setOpenId(item.id)}>
                   <span>{item.titulo}</span>
-                  <small>{typeLabel(item.tipo)} · {item.own ? 'tuyo' : 'academia'}</small>
+                  <small>{typeLabel(item.tipo)} · {item.own ? 'tuyo' : item.external ? 'externo' : 'academia'}</small>
                 </button>
                 {item.own && <button type="button" className="topic-item__remove" aria-label={`Quitar ${item.titulo}`} onClick={() => remove(item)}>Quitar</button>}
               </li>

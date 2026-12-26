@@ -43,143 +43,223 @@
   text-decoration: none;
 }
 
-.app-header__panel {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.app-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.app-nav__link,
-.app-nav__cta,
-.app-header__toggle {
+.app-header__cta {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-decoration: none;
   text-transform: uppercase;
-}
-
-.app-nav__link {
-  border-bottom: 2px solid transparent;
-  color: var(--ink-muted);
-}
-
-.app-nav__link:hover {
-  color: var(--ink);
-}
-
-.app-nav__link--active {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
-}
-
-/* The one action the fair demo starts from. */
-.app-nav__cta {
-  padding-inline: var(--space-4);
-  background: var(--accent);
-  color: var(--on-accent);
   clip-path: var(--cut-shape);
 }
 
-.app-nav__cta:hover,
-.app-nav__cta--active {
+.app-header__cta:hover {
   background: var(--ink);
-  color: var(--on-accent);
 }
 
-.app-header__tools {
+/* ── Menu: sections on top (bottom below 1024px) and a side column that folds ── */
+.app-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-top .player-badge {
   margin-left: auto;
+  white-space: nowrap;
 }
 
-.app-header__toggle {
+.app-sections,
+.app-side,
+.app-tabbar {
   display: none;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
 }
 
-.app-nav a:focus-visible,
-.app-header__toggle:focus-visible {
+.app-body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.app-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.app-section,
+.app-tab {
+  color: var(--ink-muted);
+  font: 600 var(--text-sm) var(--font-display);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.app-section:focus-visible,
+.app-tab:focus-visible,
+.app-link:focus-visible,
+.app-side__toggle:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
-@media (max-width: 767px) {
-  .app-header__toggle {
-    display: inline-flex;
+@media (max-width: 1023px) {
+  :root:has(.app-tabbar) {
+    --tabbar: calc(60px + env(safe-area-inset-bottom));
   }
 
-  .app-header__panel {
+  /* While answering Saber, its own actions take the bottom edge. */
+  :root:has(.saber--playing) {
+    --tabbar: 0px;
+  }
+
+  :root:has(.saber--playing) .app-tabbar {
     display: none;
-    flex-basis: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    padding-top: var(--space-2);
   }
 
-  .app-header--open .app-header__panel {
-    display: flex;
+  .app-top {
+    gap: var(--space-2);
   }
 
-  .app-nav {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
+  .app-top .logo__word {
+    font-size: var(--text-md);
   }
 
-  .app-nav__cta {
-    justify-content: center;
-    margin: 0 0 var(--space-2);
-  }
-
-  .app-nav__link {
-    border-bottom: 1px solid var(--line);
-    border-left: 2px solid transparent;
-  }
-
-  .app-nav__link--active {
-    border-bottom-color: var(--line);
-    border-left-color: var(--accent);
-  }
-
-  .app-header__tools {
-    flex-direction: column;
-    align-items: stretch;
+  .app-top .player-badge {
     gap: var(--space-3);
-    margin-left: 0;
-    padding-top: var(--space-3);
+    font-size: var(--text-sm);
   }
 
-  .app-nav__cta {
+  .app-top .player-badge__level,
+  .app-top .profile__name,
+  .app-top .profile__button > .icon {
+    display: none;
+  }
+
+  .app-tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+
+  .app-tab {
+    display: flex;
+    min-height: 59px;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    margin: 0;
+    gap: 2px;
+    border-top: 2px solid transparent;
+    font-size: var(--text-xs);
+  }
+
+  .app-tab[aria-current] {
+    border-top-color: var(--accent);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 420px) {
+  .app-top .logo__word {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-sections {
+    display: flex;
+    align-self: stretch;
+    gap: var(--space-2);
+  }
+
+  .app-section {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 var(--space-3);
+    border-bottom: 2px solid transparent;
+  }
+
+  .app-section:hover {
+    color: var(--ink);
+  }
+
+  .app-section[aria-current] {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .app-side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    width: 200px;
+    height: 100vh;
+    flex: none;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: var(--space-2);
+    overflow-y: auto;
+    padding-block: var(--space-2);
+    border-right: 1px solid var(--line);
+  }
+
+  .app-side--closed {
+    width: 56px;
+  }
+
+  .app-side nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-link,
+  .app-side__toggle {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-left: 2px solid transparent;
+    background: none;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: var(--text-md);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .app-link:hover,
+  .app-side__toggle:hover {
+    color: var(--ink);
+  }
+
+  .app-link[aria-current='page'] {
+    border-left-color: var(--accent);
+    background: var(--surface);
+    color: var(--ink);
   }
 }
 
 .app-main {
   max-width: 880px;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-5);
+  padding: var(--space-8) var(--space-5) calc(var(--space-8) + var(--tabbar, 0px));
 }
 
 .app-back {
@@ -390,54 +470,4 @@
 
 .home__demo {
   font-size: var(--text-md);
-}
-
-/* Desktop: one row. Logo, sections, then the tools pinned to the right. */
-@media (min-width: 768px) {
-  .app-header:not(.app-header--compact) .app-header__panel {
-    flex-wrap: nowrap;
-    gap: var(--space-5);
-  }
-
-  .app-header__tools {
-    flex-wrap: nowrap;
-  }
-}
-
-/* Mode switch: Estudiar / Clase. Only the links of the active mode are shown next to it. */
-.app-modes {
-  display: inline-flex;
-  border: 1px solid var(--line-strong);
-}
-
-.app-modes__item {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding: 0 var(--space-4);
-  color: var(--ink-muted);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.app-modes__item:hover { color: var(--ink); }
-.app-modes__item[aria-current='true'] { background: var(--ink); color: var(--bg); }
-.app-modes__item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-@media (max-width: 767px) {
-  .app-modes { display: flex; margin-bottom: var(--space-2); }
-  .app-modes__item { flex: 1; justify-content: center; }
-}
-
-/* Keep the header on one line at laptop widths; below that it wraps. */
-.app-nav__cta, .app-nav__link, .app-modes__item, .app-header__tools * { white-space: nowrap; }
-@media (min-width: 1200px) {
-  .app-modes__item { padding-inline: var(--space-3); }
-  .app-nav { gap: 0; flex-wrap: nowrap; }
-  .app-nav__link { padding-inline: var(--space-2); }
-  .app-header__panel { flex-wrap: nowrap; gap: var(--space-4); }
 }

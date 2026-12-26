@@ -20,6 +20,8 @@ function seeded(seed) {
   }
 }
 
+export const isVariantId = (id) => String(id).startsWith(`${PREFIX}:`)
+
 export function buildVariant(templates, id) {
   const [prefix, moduleId, topic, templateId, seed] = String(id).split(':')
   const template = prefix === PREFIX && templates[moduleId]?.[topic]?.find((t) => t.id === templateId)

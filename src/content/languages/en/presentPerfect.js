@@ -1,0 +1,91 @@
+// Tema 5: presente perfecto o pasado simple. Elaboración propia.
+import { topicActivities } from './build.js'
+
+export const PRESENT_PERFECT = topicActivities(5, {
+  card: {
+    title: '¿I did o I have done?',
+    blocks: [
+      { title: 'La pregunta clave: ¿digo cuándo?', table: [['', 'Cuándo se usa', 'Ejemplo'], ['Present perfect', 'experiencia o resultado, sin decir cuándo', 'I have been to Peru.'], ['Past simple', 'momento terminado', 'I went to Peru in 2023.']] },
+      { title: 'Cómo se forma', body: 'have o has + participio. En los regulares es igual al pasado; en muchos irregulares cambia.', examples: ['work, worked, worked', 'go, went, gone', 'see, saw, seen', 'take, took, taken'] },
+      { title: 'Palabras de pista', table: [['Present perfect', 'Past simple'], ['ever, never, already, yet, just', 'yesterday, last week, ago'], ['for y since (sigue hoy)', 'in 2020, when I was a child']] },
+      { title: 'Contracciones', examples: ['I have → I’ve', 'she has → she’s', 'have not → haven’t'], body: 'Al hablar casi siempre se contraen.' },
+    ],
+  },
+  listen: {
+    title: '¿Qué oíste?',
+    pairs: [
+      ['I’ve finished the report.', 'I finished the report.', 'La «v» de I’ve es corta, pero cambia el tiempo verbal.'],
+      ['We’ve lived here for years.', 'We lived here for years.', 'Con have: seguimos aquí. Sin have: ya no.'],
+      ['She’s gone to work.', 'She goes to work.', 'she’s gone: ya salió. goes: rutina.'],
+      ['I’ve seen that film.', 'I saw that film.', 'seen va con have; saw va solo.'],
+      ['He’s been busy.', 'He was busy.', 'he’s been: hasta ahora. was: en ese momento.'],
+      ['They’ve taken the bus.', 'They took the bus.', 'taken es participio; took es pasado.'],
+      ['I haven’t eaten.', 'I didn’t eat.', 'haven’t eaten: todavía. didn’t eat: en un momento terminado.'],
+      ['Have you done it?', 'Did you do it?', 'Las dos son correctas; cambia el enfoque.'],
+    ],
+  },
+  first: {
+    title: 'La línea del tiempo',
+    titulo: 'Timeline: Done or did',
+    mecanica: 'linea',
+    mision: ['Then or up to now? Choose the stop.', '¿Terminado o hasta ahora? Elige la parada.'],
+    rows: [
+      ['reconocer', 'I ___ him yesterday.', 'Lo vi ayer.', 'saw', ['have seen'], 'yesterday is finished time.', 'yesterday es tiempo terminado.', 'past-simple'],
+      ['reconocer', 'I ___ sushi. Never!', 'Nunca he comido sushi.', 'have never eaten', ['never ate yet'], 'Experience up to now.', 'Experiencia hasta ahora.', 'present-perfect'],
+      ['reconocer', 'She ___ here since 2022.', 'Ella trabaja aquí desde 2022.', 'has worked', ['worked'], 'since: it continues today.', 'since: sigue hoy.', 'present-perfect'],
+      ['reconocer', 'We ___ to Cali two years ago.', 'Fuimos a Cali hace dos años.', 'went', ['have gone'], 'ago takes the past simple.', 'ago va con pasado simple.', 'past-simple'],
+      ['construir', 'I have already ___ my homework.', 'Ya hice mi tarea.', 'done', ['did', 'do'], 'have + past participle.', 'have + participio.', 'participle'],
+      ['construir', 'He has ___ to three countries.', 'Él ha estado en tres países.', 'been', ['was', 'be'], 'been: went and came back.', 'been: fue y volvió.', 'participle'],
+      ['construir', '___ you finished yet?', '¿Ya terminaste?', 'Have', ['Did', 'Are'], 'yet goes with the present perfect.', 'yet va con present perfect.', 'present-perfect'],
+      ['construir', 'When ___ you start this job?', '¿Cuándo empezaste este trabajo?', 'did', ['have', 'has'], 'When asks for a finished moment.', 'When pide un momento terminado.', 'past-simple'],
+      ['producir', 'I have gone there last year.', 'Fui allá el año pasado.', 'I went there last year.', null, 'last year takes the past simple.', 'last year va con pasado simple.', 'past-simple', ['Fix it and say it.', 'Corrígela y dila.']],
+      ['producir', 'I already forgot it.', 'Ya lo olvidé.', 'I have already forgotten it.', null, 'already with a present result.', 'already con resultado presente.', 'present-perfect', ['Use the present perfect.', 'Usa el present perfect.']],
+    ],
+  },
+  practice: {
+    title: 'Elige la forma',
+    rows: [
+      ['___ you ever been to Europe?', 'Have', ['Did', 'Are'], 'ever pregunta por experiencia.'],
+      ['I ___ that job in 2021.', 'left', ['have left', 'have leave'], 'in 2021: pasado simple.'],
+      ['I’ve ___ in customer service.', 'worked', ['work', 'working'], 'have + participio.'],
+      ['She has just ___ home.', 'got', ['get', 'getting'], 'just + participio.'],
+      ['I ___ my keys. I can’t find them.', 'have lost', ['lose', 'was losing'], 'El resultado se nota ahora.'],
+      ['We ___ a great class last Friday.', 'had', ['have had', 'have'], 'last Friday: terminado.'],
+      ['He hasn’t ___ me yet.', 'called', ['call', 'calling'], 'yet en negativo.'],
+      ['I have known her ___ five years.', 'for', ['since', 'ago'], 'for + duración; since + punto de inicio.'],
+      ['Have you ___ the new office?', 'seen', ['saw', 'see'], 'see, saw, seen.'],
+      ['What ___ you do last weekend?', 'did', ['have', 'were'], 'last weekend: pasado simple.'],
+    ],
+  },
+  second: {
+    title: 'El viaje largo en bus',
+    titulo: 'Counter: A long bus trip',
+    mecanica: 'mostrador',
+    mision: ['Your seatmate wants to know you. Answer well.', 'Tu compañero de viaje quiere conocerte. Responde bien.'],
+    rows: [
+      ['reconocer', 'Have you ever been to the coast?', '¿Has ido a la costa?', 'Yes, I have. I’ve been twice.', ['Yes, I did. I was twice.'], 'Answer Have with have.', 'A Have se responde con have.', 'present-perfect'],
+      ['reconocer', 'When did you go?', '¿Cuándo fuiste?', 'I went in January.', ['I’ve gone in January.'], 'A finished time: past simple.', 'Momento terminado: pasado simple.', 'past-simple'],
+      ['reconocer', 'Did you like it?', '¿Te gustó?', 'Yes, I loved it.', ['Yes, I have loved.'], 'We talk about that trip.', 'Hablamos de ese viaje.', 'past-simple'],
+      ['construir', 'What jobs have you done?', '¿Qué trabajos has tenido?', 'I’ve worked in a call centre.', ['I’ve work in a call centre.'], 'have + participle.', 'have + participio.', 'participle'],
+      ['construir', 'How long have you taught English?', '¿Hace cuánto enseñas inglés?', 'I’ve taught it for two years.', ['I teach it since two years.'], 'for + a period.', 'for + un periodo.', 'present-perfect'],
+      ['construir', 'Is there something you haven’t done yet?', '¿Algo que aún no hayas hecho?', 'I haven’t travelled abroad yet.', ['I didn’t travel abroad yet.'], 'yet: up to now.', 'yet: hasta ahora.', 'present-perfect'],
+      ['producir', 'Tell me a place you have visited.', 'Cuéntame un lugar que has visitado.', 'I’ve visited Medellín. I went last year.', null, 'First the experience, then the detail.', 'Primero la experiencia y luego el detalle.', 'present-perfect', ['Say the place, then when.', 'Di el lugar y luego cuándo.']],
+      ['producir', 'What do you want to try?', '¿Qué quieres probar?', 'I’ve never tried diving, but I want to.', null, 'never + participle.', 'never + participio.', 'present-perfect', ['Start with "I’ve never".', 'Empieza con «I’ve never».']],
+    ],
+  },
+  lines: [
+    ['I’ve worked in customer service.', 'He trabajado en servicio al cliente.', 'worked termina en /t/.'],
+    ['I’ve never been to Europe.', 'Nunca he estado en Europa.', 'been suena «bin».'],
+    ['She’s just finished her class.', 'Ella acaba de terminar su clase.', 'finished termina en /t/.'],
+    ['We haven’t seen the results yet.', 'Todavía no hemos visto los resultados.', 'haven’t: la «t» casi no suena. «the results» /ðə/.'],
+    ['I’ve known them for five years.', 'Los conozco hace cinco años.', 'known: la k no suena.'],
+    ['I went there last year and I loved it.', 'Fui el año pasado y me encantó.', 'loved termina en /d/ y se une: «lovd-it».'],
+  ],
+  talk: 'Conócense en un viaje largo',
+  mission: {
+    title: 'Cuenta tu experiencia',
+    intro: 'Habla un minuto: cosas que has hecho, con un detalle de cuándo, y algo que nunca has hecho. Grábate y escúchate.',
+    steps: ['I’ve…', 'I did it in…', 'I’ve worked…', 'I’ve never…', 'I want to…'],
+    checks: ['Usé have + participio', 'Cambié a pasado simple al decir cuándo', 'Usé for y since donde van', 'Contraje I’ve'],
+  },
+})

@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { usePlayerStats } from '../hooks/usePlayerStats.js'
 import { appEvents } from './appEvents.js'
-import AppHeader from './AppHeader.jsx'
+import AppHeader, { SideNav } from './AppHeader.jsx'
+import { rememberVisit } from './lastVisit.js'
+import { LANGUAGES_PATH, LEARN_PATH, TODAY_PATH } from './navigation.js'
 import {
   asksForDemoMode,
   DEMO_FORCED,
@@ -34,6 +36,10 @@ const DemoExercisePage = lazy(() => import('../features/exercises/demo/DemoExerc
 const LessonPage = lazy(() => import('../features/lessons/LessonPage.jsx'))
 const FlashcardReviewPage = lazy(() => import('../features/flashcards/FlashcardReviewPage.jsx'))
 const StudiedPage = lazy(() => import('../features/english/StudiedPage.jsx'))
+const EnglishRoutePage = lazy(() => import('../features/english/RoutePage.jsx'))
+const EnglishPlanPage = lazy(() => import('../features/languages/EnglishPlanPage.jsx'))
+const FrenchPlanPage = lazy(() => import('../features/languages/FrenchPlanPage.jsx'))
+const PronunciationPage = lazy(() => import('../features/english/PronunciationPage.jsx'))
 const PracticePage = lazy(() => import('../features/practice/PracticePage.jsx'))
 const VerbsPage = lazy(() => import('../features/verbs/VerbsPage.jsx'))
 const QuizzesPage = lazy(() => import('../features/english/QuizzesPage.jsx'))
@@ -44,6 +50,9 @@ const ClassesPage = lazy(() => import('../features/classes/ClassesPage.jsx'))
 const ClassModePage = lazy(() => import('../features/lessons/ClassModePage.jsx'))
 const StudentsPage = lazy(() => import('../features/students/StudentsPage.jsx'))
 const HomePage = lazy(() => import('./HomePage.jsx'))
+const TodayPage = lazy(() => import('./TodayPage.jsx'))
+const LearnPage = lazy(() => import('./MenuPages.jsx').then((module) => ({ default: module.LearnPage })))
+const LanguagesPage = lazy(() => import('./MenuPages.jsx').then((module) => ({ default: module.LanguagesPage })))
 const NotesUploadPage = lazy(() => import('../features/routes/NotesUploadPage.jsx'))
 const RoutePlanPage = lazy(() => import('../features/routes/RoutePlanPage.jsx'))
 const ChallengeHomePage = lazy(() => import('../features/challenge/ChallengeHomePage.jsx'))
@@ -58,10 +67,10 @@ import '../features/gamification/gamification.css'
 import '../features/students/students.css'
 import './App.css'
 
-/** The first page: the login, or Aplika when there is a session. */
+/** The first page: the login, or Hoy when there is a session. */
 function Home() {
   const { user } = useAuth()
-  return <Navigate to={user ? APLIKA_PATH : '/login'} replace />
+  return <Navigate to={user ? TODAY_PATH : '/login'} replace />
 }
 
 function AppShell() {
@@ -85,7 +94,10 @@ function AppShell() {
           }
         />
         <Route element={<AppLayout stats={stats} />}>
-          <Route path="/inicio" element={<HomePage stats={stats} />} />
+          <Route path={TODAY_PATH} element={<RequireAuth><TodayPage stats={stats} /></RequireAuth>} />
+          <Route path={LEARN_PATH} element={<RequireAuth><LearnPage /></RequireAuth>} />
+          <Route path={LANGUAGES_PATH} element={<RequireAuth><LanguagesPage /></RequireAuth>} />
+          <Route path="/inicio" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/apuntes" element={<RequireAuth><NotesUploadPage /></RequireAuth>} />
           <Route path="/ruta/:courseId" element={<RequireAuth><RoutePlanPage /></RequireAuth>} />
@@ -95,6 +107,10 @@ function AppShell() {
           <Route path="/laboratorio" element={<RequireAuth><LabPage /></RequireAuth>} />
           <Route path="/recap" element={<RequireAuth><RecapPage /></RequireAuth>} />
           <Route path="/tutoria" element={<RequireAuth><EndSessionPage /></RequireAuth>} />
+          <Route path="/ingles/plan/:topicId?/:activityId?" element={<RequireAuth><EnglishPlanPage /></RequireAuth>} />
+          <Route path="/frances/plan/:topicId?/:activityId?" element={<RequireAuth><FrenchPlanPage /></RequireAuth>} />
+          <Route path="/ingles/ruta/:week?" element={<RequireAuth><EnglishRoutePage /></RequireAuth>} />
+          <Route path="/ingles/pronunciacion" element={<RequireAuth><PronunciationPage /></RequireAuth>} />
           <Route path="/ingles/estudiado" element={<RequireAuth><StudiedPage /></RequireAuth>} />
           <Route path={APLIKA_PATH} element={<RequireAuth><AplikaHome /></RequireAuth>} />
           <Route path={APLIKA_CLASSES_PATH} element={<RequireAuth><ClassesPage /></RequireAuth>} />
@@ -161,6 +177,10 @@ function AppLayout({ stats }) {
   const onDeck = useMatch('/flashcards/:deckId')
   const onChallenge = useMatch('/reto/jugar/:topicId')
   const immersive = Boolean(onLesson || onDeck || onChallenge)
+  const { pathname } = useLocation()
+  const { user } = useAuth()
+
+  useEffect(() => rememberVisit(pathname), [pathname])
 
   return (
     <>
@@ -170,11 +190,16 @@ function AppLayout({ stats }) {
       <AppHeader stats={stats} immersive={immersive} demo={isDemoMode()} />
       <SyncNotice />
 
-      <main className="app-main" id="contenido" tabIndex={-1}>
-        <Suspense fallback={<p role="status">Cargando…</p>}>
-          <Outlet />
-        </Suspense>
-      </main>
+      <div className="app-body">
+        {!immersive && user && !isDemoMode() && <SideNav />}
+        <div className="app-content">
+          <main className="app-main" id="contenido" tabIndex={-1}>
+            <Suspense fallback={<p role="status">Cargando…</p>}>
+              <Outlet />
+            </Suspense>
+          </main>
+        </div>
+      </div>
     </>
   )
 }
