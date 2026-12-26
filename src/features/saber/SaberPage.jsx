@@ -42,6 +42,7 @@ function loadSnapshot() {
 function makeStage(mode, options) {
   const extra =
     mode === 'review' ? { dueIds: saberRepository.dueQuestionIds() }
+    : mode === 'training' && options.topic && !options.variants ? { seenIds: [...saberRepository.answeredIds()] }
     : mode === 'today' ? { dueIds: saberRepository.dueQuestionIds(), seenIds: [...saberRepository.answeredIds()], goal: saberRepository.getSettings().goal }
     : {}
   const session = startMode(SABER, mode, { ...options, ...extra })
@@ -86,6 +87,15 @@ function SaberPage({ view = 'practicar' }) {
     }
   }, [start])
 
+  const answered = useCallback((session) => {
+    try {
+      saberRepository.recordSession(session)
+      setSaveError('')
+    } catch (error) {
+      setSaveError(`${error.message}. Tu respuesta no se guardó.`)
+    }
+  }, [])
+
   const finished = useCallback((session) => {
     let previous = []
     try {
@@ -107,7 +117,10 @@ function SaberPage({ view = 'practicar' }) {
     setSnapshot(loadSnapshot())
   }, [])
 
-  const home = () => setStage({ name: 'home' })
+  const home = () => {
+    setSnapshot(loadSnapshot())
+    setStage({ name: 'home' })
+  }
 
   // Cada pantalla nueva (sesión, resultados, inicio) se abre desde arriba.
   useEffect(() => {
@@ -133,7 +146,7 @@ function SaberPage({ view = 'practicar' }) {
       {view === 'progreso' ? (
         <SaberProgress />
       ) : stage.name === 'play' ? (
-        <SaberPlay key={stage.session.id} session={stage.session} onFinish={finished} />
+        <SaberPlay key={stage.session.id} session={stage.session} onAnswer={answered} onFinish={finished} />
       ) : stage.name === 'results' ? (
         <SaberResults
           session={stage.session}

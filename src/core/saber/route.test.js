@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SABER } from '../../content/saber/index.js'
+import { createMemoryStorage } from '../storage/memoryStorage.js'
+import { advance, finish, submitAnswer } from './engine.js'
 import { startMode, trainingPool } from './modes.js'
 import { buildRoute, routeModules } from './route.js'
 import { SaberRepository } from './SaberRepository.js'
@@ -133,4 +135,44 @@ test('las respuestas de conjuntos, probabilidad y muestreo cumplen lo que dice e
       }
     }
   }
+})
+
+test('cada respuesta se guarda al momento y el tema se continúa donde quedaste', () => {
+  const repository = new SaberRepository({ storage: createMemoryStorage() })
+  const options = { moduleId: 'RC', topic: 'tablas' }
+  const first = startMode(SABER, 'training', options)
+  const total = first.questions.length
+
+  for (let i = 0; i < 5; i += 1) {
+    submitAnswer(first, first.questions[i].correctOption)
+    repository.recordSession(first)
+    advance(first)
+  }
+  // Sin terminar la sesión ya está todo guardado, una sola vez.
+  repository.recordSession(first)
+  assert.equal(repository.getSessions().length, 1)
+  assert.equal(repository.getSessions()[0].answers.length, 5)
+  assert.equal(topicOf(buildRoute(SABER, 'RC', { sessions: repository.getSessions() }), 'tablas').results.length, 5)
+
+  const next = startMode(SABER, 'training', { ...options, seenIds: [...repository.answeredIds()] })
+  assert.equal(next.offset, 5)
+  assert.equal(next.questions.length, total - 5)
+  assert.ok(next.questions.every((q) => !repository.answeredIds().has(q.id)))
+
+  // Con todas respondidas, se repasa el tema completo.
+  const done = startMode(SABER, 'training', { ...options, seenIds: first.questions.map((q) => q.id) })
+  assert.equal(done.offset, 0)
+  assert.equal(done.questions.length, total)
+})
+
+test('guardar tras cada respuesta no cuenta dos veces un fallo en el repaso', () => {
+  const repository = new SaberRepository({ storage: createMemoryStorage() })
+  const session = startMode(SABER, 'training', { moduleId: 'RC', topic: 'tablas' })
+  submitAnswer(session, null)
+  repository.recordSession(session)
+  const before = repository.getReviewState()
+  finish(session)
+  repository.recordSession(session)
+  assert.deepEqual(repository.getReviewState(), before)
+  assert.ok(repository.getSessions()[0].endedAt)
 })

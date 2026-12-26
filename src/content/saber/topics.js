@@ -26,7 +26,7 @@ export const TOPICS = {
     "name": "Fracciones, razones y proporciones",
     "icfes": "Fracciones, razones, números con decimales",
     "nivel": "Nivel 4: proporcionalidad y regla de tres en contextos con información implícita.",
-    "idea": "Una razón compara dos cantidades (a : b). Dos magnitudes son directamente proporcionales si al multiplicar una por un número, la otra queda multiplicada por el mismo número; entonces su cociente es constante.",
+    "idea": "Una razón compara dos cantidades dividiéndolas: «3 a 2», 3 : 2 o 3/2 quiere decir que por cada 3 de la primera hay 2 de la segunda. Dos magnitudes son directamente proporcionales si al multiplicar una por un número, la otra queda multiplicada por el mismo número; entonces su cociente es constante.",
     "pasos": [
      "Identifica las dos magnitudes que se relacionan (por ejemplo, mililitros y precio).",
      "Comprueba que el cociente sea constante en los datos (precio ÷ contenido da siempre lo mismo). Si lo es, la relación es proporcional.",
@@ -42,6 +42,24 @@ export const TOPICS = {
       "La arena son 2 partes: 2 × 4 = 8 m³."
      ]
     },
+    "masEjemplos": [
+     {
+      "enunciado": "En un salón hay 12 mujeres y 18 hombres. ¿Cuál es la razón de mujeres a hombres? ¿Qué fracción del salón son mujeres?",
+      "solucion": [
+       "La razón compara un grupo con el otro: 12 : 18. Divides los dos entre 6 y queda 2 : 3 (por cada 2 mujeres hay 3 hombres).",
+       "La fracción compara un grupo con el total: 12 + 18 = 30, así que las mujeres son 12/30 = 2/5 del salón.",
+       "2/3 y 2/5 no son lo mismo: fíjate si preguntan «respecto a los hombres» o «respecto al total»."
+      ]
+     },
+     {
+      "enunciado": "3 cuadernos cuestan $12.000. ¿Cuánto cuestan 5 cuadernos iguales?",
+      "solucion": [
+       "El precio es proporcional a la cantidad.",
+       "Un cuaderno cuesta 12.000 ÷ 3 = 4.000.",
+       "5 cuadernos cuestan 5 × 4.000 = $20.000."
+      ]
+     }
+    ],
     "trampa": "Confundir el orden de la razón (3 : 2 no es lo mismo que 2 : 3) o suponer proporcionalidad sin comprobar que el cociente sea constante."
    },
    {

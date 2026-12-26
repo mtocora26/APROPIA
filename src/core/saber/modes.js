@@ -55,7 +55,7 @@ function empty(message) {
 /**
  * Arma y arranca una sesión. `options` según el modo:
  *  practice {moduleId, competencia?} · simulation {moduleId} · express {durationMinutes, modules, sources}
- *  review {moduleFilter?, dueIds} · training {moduleId?, source?, topic?, competencia?} · simulacro2 {area?}
+ *  review {moduleFilter?, dueIds} · training {moduleId?, source?, topic?, competencia?, seenIds?} · simulacro2 {area?}
  */
 export function startMode(catalog, mode, options = {}, now = Date.now()) {
   const timers = buildModuleTimers(catalog.modules)
@@ -117,9 +117,15 @@ export function startMode(catalog, mode, options = {}, now = Date.now()) {
       }
       const list = trainingPool(catalog, options)
       if (!list.length) empty('No hay preguntas de entrenamiento para ese filtro. Prueba con otra fuente o tema.')
+      // Con tema se continúa donde quedaste: solo las que faltan. Si ya respondiste todas, se repasan completas.
+      const seen = new Set(options.topic ? options.seenIds ?? [] : [])
+      const pending = list.filter((q) => !seen.has(q.id))
+      const left = pending.length ? pending : list
       // Con tema: primero las oficiales (la referencia de cómo pregunta el ICFES) y luego las propias.
-      const questions = options.topic ? [...shuffle(list.filter((q) => !q.generated)), ...shuffle(list.filter((q) => q.generated))] : shuffle(list)
-      return begin({ mode, moduleFilter: !options.moduleId || options.moduleId === 'Todas' ? null : options.moduleId, topic: options.topic ?? null, moduleTimers: {}, questions })
+      const questions = options.topic ? [...shuffle(left.filter((q) => !q.generated)), ...shuffle(left.filter((q) => q.generated))] : shuffle(left)
+      const session = begin({ mode, moduleFilter: !options.moduleId || options.moduleId === 'Todas' ? null : options.moduleId, topic: options.topic ?? null, moduleTimers: {}, questions })
+      session.offset = list.length - left.length // ya respondidas, para numerar sobre el total del tema
+      return session
     }
     case 'simulacro2': {
       const area = options.area ?? 'Todas'
